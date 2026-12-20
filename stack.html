@@ -199,6 +199,7 @@ function boot(){
 boot();
 
 function startGame(){
+  if(window.qu33phRunStart)qu33phRunStart('stack');
   M.Composite.clear(world,false);
   plates=[]; plate=makePlate(CW/2);
   if(CW>CH) addSidePlates();                                  // landscape: left + right plates too
@@ -276,7 +277,7 @@ function update(){
   }
   if(state==='over' && overT>0) overT--;
 }
-function gameOver(){ if(state==='over')return; state='over'; overT=80; sfxCollapse(placed.length + (cur?1:0)); }
+function gameOver(){ if(state==='over')return; state='over'; if(window.qu33phSubmitScore)qu33phSubmitScore('stack',score); overT=80; sfxCollapse(placed.length + (cur?1:0)); }
 
 function drawBody(b){
   const im=IMG[b.color];
@@ -537,5 +538,6 @@ QC.bind('stack',{
 </script>
 <script src="qu33ph-tilt.js?v=4"></script>
 <script>QTilt.layers({nearBL:['#orientBtn']});</script>
+<script src="leaderboard-client.js"></script>
 </body>
 </html>
