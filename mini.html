@@ -561,7 +561,7 @@ function step(dt){
   if(shakeT>0){ shakeT-=dt; if(shakeT<=0){ shakeT=0; shakeAmt=0; } }
 }
 function gameOver(){
-  state='over'; live=null;
+  state='over'; live=null; if(window.qu33phSubmitScore)qu33phSubmitScore('mini',score);
   if(score>best){ best=score; try{ localStorage.setItem('qu33phMiniBest',best); }catch(e){} }
   coins=Math.max(0,Math.floor(score/10));
   payout();
@@ -777,7 +777,7 @@ window.addEventListener('pointerup',()=>{
   launch(Math.min(1,up/0.42), dx/0.28);
 });
 
-function startMatch(secs){ MATCH=secs; SUDDEN_AT=Math.round(secs*0.2); $('menu').classList.remove('on'); reset(); }
+function startMatch(secs){ if(window.qu33phRunStart)qu33phRunStart('mini'); MATCH=secs; SUDDEN_AT=Math.round(secs*0.2); $('menu').classList.remove('on'); reset(); }
 $('bStart').addEventListener('click',()=>startMatch(60));
 $('b90').addEventListener('click',()=>startMatch(90));
 $('b120').addEventListener('click',()=>startMatch(120));
@@ -817,5 +817,6 @@ QC.bind('mini',{
 <script src="qu33ph-tilt.js?v=4"></script>
 <script>QTilt.layers({farZoom:['#game']});</script>
 <script src="qu33ph-depth.js?v=3"></script>
+<script src="leaderboard-client.js"></script>
 </body>
 </html>
