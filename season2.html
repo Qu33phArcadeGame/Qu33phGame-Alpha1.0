@@ -97,6 +97,24 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 .t10-score{flex:1;text-align:left;font-family:'Arial Black',Arial,sans-serif;font-size:24px;color:#fff}
 .t10-date{color:#8fa6bf;font-size:12px;font-weight:bold;letter-spacing:1px}
 .t10-empty{color:#8fa6bf;font-weight:bold;letter-spacing:1px;line-height:1.8;padding:34px 10px;font-size:14px}
+.t10-games{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:-8px 0 18px}
+.t10-game{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#cfe0f2;
+ font-weight:bold;font-size:11px;letter-spacing:1px;padding:8px 12px;border-radius:999px;cursor:pointer;
+ -webkit-tap-highlight-color:transparent}
+.t10-game.sel{background:#ffd24a;border-color:#ffd24a;color:#241300}
+.t10-game:active{transform:translateY(2px)}
+.t10-name{flex:1;text-align:left;font-weight:bold;color:#fff;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t10-row.mine{border-color:#ffd24a;background:rgba(255,210,74,.14)}
+.t10-note{color:#8fa6bf;font-size:11px;font-weight:bold;letter-spacing:2px;padding:10px}
+.t10-namebar{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 16px;flex-wrap:wrap}
+.t10-namebar label{color:#ffd24a;font-weight:bold;font-size:12px;letter-spacing:2px}
+.t10-namebar input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:10px;
+ color:#fff;font-weight:bold;font-size:16px;letter-spacing:1px;padding:9px 12px;width:170px;text-align:center;outline:none}
+.t10-namebar input:focus{border-color:#ffd24a}
+.t10-namebar button{background:#ffd24a;border:none;border-radius:10px;color:#241300;font-weight:bold;
+ font-size:12px;letter-spacing:1px;padding:11px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.t10-namebar button:active{transform:translateY(2px)}
+.t10-saved{color:#7bd88f;font-size:11px;font-weight:bold;letter-spacing:2px;min-height:14px;margin:-8px 0 10px}
 /* fully empty slots — no art yet, so just the plain text, no cabinet-icon
    box treatment at all */
 .cab-card.empty-slot{ cursor:default; display:flex; align-items:flex-start; justify-content:center; border:none; background:none; box-shadow:none; }
@@ -405,9 +423,13 @@ document.addEventListener('dragstart', function(e){
   <button class="marker-btn" onclick="showMenu()">&larr; BACK</button>
   <div class="t10-wrap">
     <div class="t10-title">TOP 10</div>
-    <div class="t10-sub">YOUR BEST RUNS</div>
-    <div class="t10-tabs" id="t10Tabs"></div>
+    <div class="t10-sub">ONLINE LEADERBOARD</div>
+    <div class="t10-namebar"><label for="t10Name">YOUR NAME</label><input id="t10Name" maxlength="12" placeholder="ENTER NAME" autocomplete="off"><button onclick="t10SaveName()">SAVE</button></div>
+    <div class="t10-saved" id="t10Saved"></div>
+    <div class="t10-tabs" id="t10Seasons"></div>
+    <div class="t10-games" id="t10Games"></div>
     <div class="t10-list" id="t10List"></div>
+    <div class="t10-note">Only your username + scores are stored. No accounts, no tracking.</div>
   </div>
 </div>
 
@@ -881,6 +903,7 @@ function pbClearDead(){
   document.querySelectorAll('#pbField .pb-dead').forEach(el=>el.remove());
 }
 function pbStart(){
+  if(window.qu33phRunStart)qu33phRunStart('peef');
   pbRound=1; pbScore=0; pbRoundScores=[0,0,0]; pbLeft=3;
   pb$('pbTotalScreen').classList.add('hidden');
   pbClearDead();
@@ -1185,6 +1208,7 @@ function dtBack(){
   showMenu();
 }
 function dtStart(){
+  if(window.qu33phRunStart)qu33phRunStart('darts');
   dtRound=1; dtScore=0; dtRoundScores=[0,0,0]; dtLeft=3; dtHitTimer=0; dtDragMode=false; dtDirect=false; dtFall=false; dtDragHist=[];
   dt$('dtTotalScreen').classList.add('hidden');
   dt$('dtMarker').style.display='none';
@@ -1648,7 +1672,7 @@ applyTheme();
 
 function showMenu(){$('top10Screen').classList.add('hidden');$('selectScreen').classList.add('hidden');$('gameScreen').classList.add('hidden');$('peefScreen').classList.add('hidden');$('dtScreen').classList.add('hidden');$('stScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');}
 function openSelect(){$('menuScreen').classList.add('hidden');$('selectScreen').classList.remove('hidden');$('boardStage').classList.add('hidden');$('charChoices').classList.remove('hidden');buildCharChoices();}
-function startGame(charId, boardFile){$('selectScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden');
+function startGame(charId, boardFile){if(window.qu33phRunStart)qu33phRunStart('skate');$('selectScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden');
   skateChar=SKATE_CHARS.find(c=>c.id===charId)||SKATE_CHARS[0];
   if(boardFile && SKATE_BOARDS.indexOf(boardFile)>=0) skateBoard=boardFile;
   try{ localStorage.setItem(SKATE_CHAR_KEY, skateChar.id); localStorage.setItem(SKATE_BOARD_KEY, skateBoard); }catch(e){}
@@ -2902,78 +2926,117 @@ function render(){
 <script src="qu33ph-depth.js?v=3"></script>
 <script>QDepth.attach('#fieldImg', {strength:1, focus:0.5}); QDepth.attach(['.cab-card .cab-media','.s2logo'], {strength:1, focus:0.5});</script>
 
+<script src="leaderboard-client.js"></script>
 <script>
-/* ============ TOP 10 leaderboard (local runs) ============
-   The TOP 10 card keeps its original icon and label — it IS the
-   leaderboard. Each scored Season 2 game records finished runs to
-   localStorage qu33phTop10_<game> as {score,date}, best 10 kept.
-   Lists seed from the game's existing best key on first view so
-   scores earned before Top 10 existed still show. Local only for
-   now; the stored shape is what an online board would sync later. */
-const TOP10_GAMES=[
- {id:'skate',label:'SKATEBOARDING',bestKey:'qu33phSkateHigh'},
- {id:'peef',label:'PEEF BUCKETS',bestKey:'qu33phPeefBest'},
- {id:'adventures',label:'ADVENTURES',bestKey:'qu33phAdventuresBest'},
- {id:'darts',label:'QU33PH DARTS',bestKey:'qu33phDartsBest'},
- {id:'flight',label:'FLIGHT',bestKey:'qu33phFlightBest'}];
-let t10Sel='skate';
-function t10Read(id){
- try{const v=JSON.parse(localStorage.getItem('qu33phTop10_'+id)||'[]');
-  return Array.isArray(v)?v:[]}catch(e){return[]}
-}
-function t10Write(id,list){
- try{localStorage.setItem('qu33phTop10_'+id,JSON.stringify(list.slice(0,10)))}catch(e){}
-}
+/* TOP 10 online UI for season2.html — replaces the local-only TOP 10 script
+   block (the one starting "/* ============ TOP 10 leaderboard"). The hub card
+   keeps its exact qu33ph10.mp4 icon and TOP 10 label; only the screen behind
+   it changes. Requires client.js (qu33phFetchTop / qu33phPlayerName) loaded
+   before this, and the #top10Screen markup gaining #t10Seasons + #t10Games
+   containers (see PATCH-PLAN.md). recordTop10() is kept so existing
+   skate/peef/darts hooks keep working and also submit online. */
+const T10_SEASONS = [
+ {id:'original', label:'ORIGINAL', games:[
+   {id:'original', label:'QU33PH', bestKey:'qu33phHigh', half:true}]},
+ {id:'season1', label:'SEASON 1', games:[
+   {id:'slots', label:'SLOTS'},
+   {id:'plinqu33ph', label:'PLINQU33PH'},
+   {id:'jump', label:'QU33PH JUMP'},
+   {id:'pinball', label:'PINBALL', bestKey:'qu33phPinballHigh'},
+   {id:'bowling', label:'BOWLING', bestKey:'qu33phBowlingHigh'},
+   {id:'stack', label:'STACK', bestKey:'qu33phStackBest'},
+   {id:'flip', label:'FLIP', bestKey:'qu33phFlipBestScore'},
+   {id:'dozer', label:'DOZER', bestKey:'qu33phDozerBest'},
+   {id:'mini', label:'MINI QU33PH', bestKey:'qu33phMiniBest'}]},
+ {id:'season2', label:'SEASON 2', games:[
+   {id:'skate', label:'SKATEBOARDING', bestKey:'qu33phSkateHigh'},
+   {id:'peef', label:'PEEF BUCKETS', bestKey:'qu33phPeefBest'},
+   {id:'adventures', label:'ADVENTURES', bestKey:'qu33phAdventuresBest'},
+   {id:'darts', label:'QU33PH DARTS', bestKey:'qu33phDartsBest'},
+   {id:'flight', label:'FLIGHT', bestKey:'qu33phFlightBest'}]},
+];
+let t10Season = 'season2', t10Sel = 'skate';
+
+function t10Read(id){ try{const v=JSON.parse(localStorage.getItem('qu33phTop10_'+id)||'[]');
+  return Array.isArray(v)?v:[]}catch(e){return[]} }
+function t10Write(id,list){ try{localStorage.setItem('qu33phTop10_'+id,JSON.stringify(list.slice(0,10)))}catch(e){} }
+
+/* Existing season2 hooks call this. client.js qu33phSubmitScore does the
+   local record + online submit; the local block here is only a fallback for
+   if client.js failed to load, so a run is never double-recorded. */
 function recordTop10(id,score,bestKey){
- try{
-  const list=t10Read(id);
-  if(!list.length&&bestKey){
-   const prev=parseInt(localStorage.getItem(bestKey)||'0',10)||0;
-   if(prev>0)list.push({score:prev,date:null});
+  if(window.qu33phSubmitScore){ qu33phSubmitScore(id,score); return; }
+  try{
+    const list=t10Read(id);
+    if(!list.length&&bestKey){
+      const prev=parseInt(localStorage.getItem(bestKey)||'0',10)||0;
+      if(prev>0)list.push({score:prev,date:null});
+    }
+    list.push({score:score,date:new Date().toISOString().slice(0,10)});
+    list.sort((a,b)=>b.score-a.score); t10Write(id,list);
+  }catch(e){}
+}
+
+function t10Games(){ return T10_SEASONS.find(s=>s.id===t10Season).games; }
+function t10FmtDate(d){
+  if(!d) return 'BEST';
+  const dt=new Date(d+'T12:00:00');
+  return dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+}
+function t10RenderRows(el, rows, online){
+  const me = window.qu33phPlayerName ? qu33phPlayerName() : null;
+  if(!rows.length){
+    const g=t10Games().find(x=>x.id===t10Sel);
+    el.innerHTML='<div class="t10-empty">NO RUNS YET<br>Play '+(g?g.label:'')+' and the best runs land here.</div>';
+    return;
   }
-  list.push({score:score,date:new Date().toISOString().slice(0,10)});
-  list.sort((a,b)=>b.score-a.score);
-  t10Write(id,list);
- }catch(e){}
+  el.innerHTML=rows.map((e,i)=>{
+    const mine = online && me && e.name===me;
+    return '<div class="t10-row r'+(i+1)+(mine?' mine':'')+'"><div class="t10-rank">#'+(i+1)+
+      '</div><div class="t10-name">'+String(e.name||'YOU').replace(/[<>&"]/g,'')+
+      '</div><div class="t10-score">'+e.score+'</div><div class="t10-date">'+t10FmtDate(e.date)+'</div></div>';
+  }).join('') + (online?'':'<div class="t10-note">OFFLINE — YOUR LOCAL TOP 10</div>');
 }
-function t10SeedAll(){
- for(const g of TOP10_GAMES){
-  if(t10Read(g.id).length)continue;
-  let best=0;try{best=parseInt(localStorage.getItem(g.bestKey)||'0',10)||0}catch(e){}
-  if(best>0)t10Write(g.id,[{score:best,date:null}]);
- }
+async function t10Render(){
+  const sEl=document.getElementById('t10Seasons'), gEl=document.getElementById('t10Games'),
+        el=document.getElementById('t10List');
+  sEl.innerHTML='';
+  for(const s of T10_SEASONS){
+    const b=document.createElement('button');
+    b.className='t10-tab'+(s.id===t10Season?' sel':'');
+    b.innerHTML='<img src="st-black.png" alt=""><span>'+s.label+'</span>';
+    b.onclick=()=>{t10Season=s.id; t10Sel=t10Games()[0].id; t10Render();};
+    sEl.appendChild(b);
+  }
+  gEl.innerHTML='';
+  for(const g of t10Games()){
+    const b=document.createElement('button');
+    b.className='t10-game'+(g.id===t10Sel?' sel':'');
+    b.textContent=g.label;
+    b.onclick=()=>{t10Sel=g.id; t10Render();};
+    gEl.appendChild(b);
+  }
+  el.innerHTML='<div class="t10-empty">LOADING…</div>';
+  const online = window.qu33phFetchTop ? await qu33phFetchTop(t10Sel) : null;
+  if(online && online.length) t10RenderRows(el, online, true);
+  else t10RenderRows(el, t10Read(t10Sel), false); // offline / empty / unconfigured fallback
 }
-function t10Render(){
- const tabs=document.getElementById('t10Tabs');
- tabs.innerHTML='';
- for(const g of TOP10_GAMES){
-  const b=document.createElement('button');
-  b.className='t10-tab'+(g.id===t10Sel?' sel':'');
-  b.innerHTML='<img src="st-black.png" alt=""><span>'+g.label+'</span>';
-  b.onclick=()=>{t10Sel=g.id;t10Render()};
-  tabs.appendChild(b);
- }
- const list=t10Read(t10Sel);
- const el=document.getElementById('t10List');
- if(!list.length){
-  const g=TOP10_GAMES.find(x=>x.id===t10Sel);
-  el.innerHTML='<div class="t10-empty">NO RUNS YET<br>Play '+g.label+' and your best runs land here.</div>';
-  return;
- }
- el.innerHTML=list.map((e,i)=>{
-  let d='BEST';
-  if(e.date){const dt=new Date(e.date+'T12:00:00');
-   d=dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}).toUpperCase()}
-  return '<div class="t10-row r'+(i+1)+'"><div class="t10-rank">#'+(i+1)+
-   '</div><div class="t10-score">'+e.score+'</div><div class="t10-date">'+d+'</div></div>';
- }).join('');
+function t10SaveName(){
+  const inp=document.getElementById('t10Name');
+  const n=window.qu33phSetPlayerName?qu33phSetPlayerName(inp.value):null;
+  inp.value=n||'';
+  document.getElementById('t10Saved').textContent=n?('SAVED — SCORES POST AS '+n):'NAME CLEARED';
+  t10Render();
 }
 function openTop10(){
- t10SeedAll();
- document.getElementById('menuScreen').classList.add('hidden');
- document.getElementById('top10Screen').classList.remove('hidden');
- t10Render();
+  const inp=document.getElementById('t10Name');
+  if(inp)inp.value=(window.qu33phPlayerName&&qu33phPlayerName())||'';
+  document.getElementById('t10Saved').textContent='';
+  document.getElementById('menuScreen').classList.add('hidden');
+  document.getElementById('top10Screen').classList.remove('hidden');
+  t10Render();
 }
-window.__top10={recordTop10,openTop10,t10Read,TOP10_GAMES};
+window.__top10={recordTop10,openTop10,t10Read,T10_SEASONS};
+
 </script>
 </body></html>
