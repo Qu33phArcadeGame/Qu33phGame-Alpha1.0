@@ -521,6 +521,7 @@ function buildEndless(){
   for(let i=0;i<(CW>CH?16:10);i++) addPlatform();
 }
 function startRun(){
+  if(window.qu33phRunStart)qu33phRunStart('flip');
   camX=0; score=0; combo=0; popups=[]; settle=0; won=false; gradePts=0;
   marker={x:plats[0].x+plats[0].w*0.5, y:plats[0].y, vx:0, vy:0, rot:0, spin:0, pIdx:0, skipTo:-1};
   state='ready'; charge=0; charging=false;
@@ -683,7 +684,7 @@ function finishLevel(){
   show('overOvl',true);
 }
 function gameOver(reason){
-  state='over'; timerOn=false; combo=0;
+  state='over'; if(window.qu33phSubmitScore)qu33phSubmitScore('flip',score); timerOn=false; combo=0;
   if(reason!=='TIME UP') sfxMiss();
   if(marker.pIdx>bestP){ bestP=marker.pIdx; try{ localStorage.setItem('qu33phFlipBestP',bestP); }catch(e){} }
   if(score>bestScore){ bestScore=score; try{ localStorage.setItem('qu33phFlipBestScore',bestScore); }catch(e){} }
@@ -1079,5 +1080,6 @@ QC.bind('flip',{
 </script>
 <script src="qu33ph-tilt.js?v=4"></script>
 <script>QTilt.layers({nearBL:['#orientBtn']});</script>
+<script src="leaderboard-client.js"></script>
 </body>
 </html>
