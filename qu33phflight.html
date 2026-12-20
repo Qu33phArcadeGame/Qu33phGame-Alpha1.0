@@ -683,6 +683,7 @@ function show(id, on){
   $(id).classList.toggle("hidden", !on);
 }
 function startGame(){
+  if(window.qu33phRunStart)qu33phRunStart('flight');
   score = 0; timeLeft = GAME_SECS; elapsed = 0;
   player.x = lonToX(-98); player.y = latToY(39); player.z = 90; player.h = 0; // central North America
   camX = player.x; camY = player.y;
@@ -701,15 +702,7 @@ function startGame(){
 }
 function endGame(){
   state = "end";
-  /* TOP 10: record this run (seeded from the old best on first record) */
-  try {
-    var t10 = JSON.parse(localStorage.getItem("qu33phTop10_flight") || "[]");
-    if (!Array.isArray(t10)) t10 = [];
-    if (!t10.length && best > 0) t10.push({ score: best, date: null });
-    t10.push({ score: score, date: new Date().toISOString().slice(0, 10) });
-    t10.sort(function(a, b) { return b.score - a.score; });
-    localStorage.setItem("qu33phTop10_flight", JSON.stringify(t10.slice(0, 10)));
-  } catch (e) {}
+  if(window.qu33phSubmitScore)qu33phSubmitScore('flight',score);
   if (score > best) {
     best = score;
     try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
@@ -808,5 +801,6 @@ window.__flight = {
   step: step
 };
 </script>
+<script src="leaderboard-client.js"></script>
 </body>
 </html>
