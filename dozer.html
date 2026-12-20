@@ -433,7 +433,7 @@ function payout(){
   }catch(e){}
 }
 function endGame(){
-  state='over';
+  state='over'; if(window.qu33phSubmitScore)qu33phSubmitScore('dozer',coins);
   if(coins>best){ best=coins; try{ localStorage.setItem('qu33phDozerBest',best); }catch(e){} }
   payout();
   $('ovSub').innerHTML = coins+' COINS &middot; BEST '+best+'<br>+'+coins+' ADDED TO YOUR COINS';
@@ -504,7 +504,7 @@ $('buyBtn').onclick=e=>{ e.stopPropagation();
   spendWallet(10); grant(3); updateBuy();
   popups.push({txt:'+3 MARKERS',life:60,col:'#7bff9a'});
 };
-function begin(total){ reset(total); state='play'; $('menu').classList.remove('on'); $('overOvl').classList.remove('on'); updateBuy(); }
+function begin(total){ if(window.qu33phRunStart)qu33phRunStart('dozer'); reset(total); state='play'; $('menu').classList.remove('on'); $('overOvl').classList.remove('on'); updateBuy(); }
 $('b60').onclick =()=>begin(60);
 $('b90').onclick =()=>begin(90);
 $('b120').onclick=()=>begin(120);
@@ -864,5 +864,6 @@ QC.bind('dozer',{
 <script src="qu33ph-tilt.js?v=4"></script>
 <script>QTilt.layers({farZoom:['#game'], nearBL:['#orientBtn']});</script>
 <script src="qu33ph-depth.js?v=3"></script>
+<script src="leaderboard-client.js"></script>
 </body>
 </html>
