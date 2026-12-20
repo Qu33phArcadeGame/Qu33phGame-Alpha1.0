@@ -1,1844 +1,1243 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Qu33ph Adventures</title>
-<link href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css" rel="stylesheet" />
-<script src="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js"></script>
-<script type="importmap">
-{"imports":{
-  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-}}
-</script>
-
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>QU33PH Adventures</title>
+<link rel="icon" href="adventures3d/marker-green.png"><!-- blue marker art (source files green/blue are swapped) -->
 <style>
-img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:auto;}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:Helvetica,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;}
-.hidden{display:none!important;}
-#pano{position:fixed;inset:0;background:#0a1420;}
-/* Mapillary viewer chrome must never show (the Viewer is also created
-   with zoom/sequence/direction/bearing disabled). The attribution
-   credit is divs/links, not buttons, so it stays visible as required. */
-#pano button,
-#pano .mapillary-zoom-container, #pano .mapillary-sequence-container,
-#pano .mapillary-direction-container, #pano .mapillary-bearing-container,
-#pano .mapillary-cover-container, #pano .mapillary-slider-container
-{display:none!important;}
-.marker-btn{position:fixed;top:9px;left:22px;z-index:3000;display:inline-flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;
-  border:2.5px solid #fff;border-radius:4px 9px 9px 4px;
-  font-family:Helvetica,Arial,sans-serif;font-size:9.5px;font-weight:bold;letter-spacing:1px;
-  padding:5px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;
-  box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45);}
-.marker-btn::before{content:"";position:absolute;left:-15px;top:2px;bottom:2px;width:15px;
-  background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:2.5px solid #fff;border-radius:8px 2px 2px 8px;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45);}
-.marker-btn:active{transform:translateY(3px);}
-.btn{position:relative;margin-left:16px;border:2.5px solid #fff;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;font-size:11px;font-weight:bold;letter-spacing:1px;padding:8px 12px;border-radius:4px 9px 9px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.4);}
-.btn::before{content:"";position:absolute;left:-16px;top:2px;bottom:2px;width:16px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:2.5px solid #fff;border-radius:8px 2px 2px 8px;}
-.btn:active{transform:translateY(3px);}
-.btn.gold{border-color:#e8a83c;color:#ffd24a;}
-.btn.green{border-color:#4dff8a;color:#7bffa8;}
-.btn:disabled{opacity:.45;}
-/* HUD */
-#hud{position:fixed;top:46px;left:0;right:0;z-index:2000;display:flex;align-items:center;justify-content:center;gap:6px;
-  padding:0 10px;pointer-events:none;font-weight:bold;letter-spacing:1px;flex-wrap:wrap;}
-#hud .pill{background:rgba(0,0,0,.55);border:2px solid #fff;border-radius:8px;padding:3px 8px;font-size:12px;white-space:nowrap;}
-#hud .pill.gold{color:#ffd24a;border-color:#e8a83c;}
-#hud .pill.green{color:#7bffa8;border-color:#4dff8a;}
-#hud .pill.red{color:#ff8080;border-color:#ff4d4d;}
-#hud .pill.blue{color:#7fb4ff;border-color:#5b8fd8;}
-/* marker overlays in the Street View */
-#markers{position:fixed;inset:0;z-index:1500;pointer-events:none;overflow:hidden;}
-/* Forward-morph layer: the viewer cuts instantly between unrelated
-   photos (its native morph only runs for images in the same SfM
-   merge), so the current photo's thumbnail is shown full-screen over
-   the viewer and faded out once the new photo arrives — the eye sees
-   A blend into B. Below the markers/car/HUD so only the photo blends;
-   object-fit cover matches the viewer's Fill render mode. */
-#morphLayer{position:fixed;inset:0;z-index:900;pointer-events:none;overflow:hidden;opacity:0;}
-#morphLayer img{width:100%;height:100%;object-fit:cover;display:block;}
-#morphLayer.fade{transition:opacity .55s ease;}
-#markers img{position:absolute;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));will-change:left,top,width;}
-/* The marker art is pens drawn LYING DOWN (blue ~horizontal, green/red
-   diagonal ~48 deg), so shown unrotated they read as dropped pens lying
-   flat on the photo — the "floating sticker" defect. Each colour is
-   counter-rotated so the pen stands UPRIGHT, and the translate anchors
-   the pen's TIP at the ground point instead of the image box's
-   bottom-centre (tip measured from the pixels: green back end at
-   47.8%/94.0% after +42 deg, red at 48.0%/93.2% after +43 deg, blue cap
-   at 54.3%/155.8% after -80 deg — the blue pen is longer than its box
-   is tall, so its tip sits below the box). Blue is sized by width (its
-   pen is ~as long as the image is wide); green/red by height. */
-#markers img.mk-green{transform:translate(-47.8%,-94%) rotate(42deg);}
-#markers img.mk-red{transform:translate(-48%,-93.2%) rotate(43deg);}
-#markers img.mk-blue{transform:translate(-54.3%,-155.8%) rotate(-80deg);}
-/* car hood overlay */
-#carHood{position:fixed;left:0;right:0;bottom:0;z-index:1600;pointer-events:none;height:31vh;min-height:120px;}
-#carHood svg{position:absolute;left:0;bottom:0;width:100%;height:100%;}
-#car3d{position:absolute;left:0;bottom:0;width:100%;height:100%;}
-#car3d canvas{display:block;width:100%;height:100%;}
-#carBadge{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);background:rgba(0,0,0,.65);
-  border:2px solid #fff;border-radius:8px;padding:3px 12px;font-size:12px;font-weight:bold;letter-spacing:2px;white-space:nowrap;}
-/* drive controls */
-#driveCtrls{position:fixed;left:0;right:0;bottom:0;z-index:2100;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px 14px;pointer-events:none;}
-#driveCtrls .grp{display:flex;gap:10px;pointer-events:auto;}
-#driveCtrls .btn{margin-left:16px;min-width:64px;text-align:center;padding:12px 10px;font-size:13px;}
-#gasBtn{border-color:#4dff8a;color:#7bffa8;background:linear-gradient(180deg,#1d7a3a 0%,#0d5c26 46%,#063d17 100%);
-  min-width:96px;padding:16px 16px;font-size:16px;letter-spacing:2px;
-  box-shadow:0 3px 0 rgba(0,0,0,.55),0 0 16px rgba(77,255,138,.55),inset 0 1.5px 0 rgba(255,255,255,.4);}
-#gasBtn:active{transform:translateY(3px);}
-/* steering wheel (replaces the LEFT/RIGHT buttons): a ring of real
-   Qu33ph marker pens. The rim is 6 marker pens laid tangentially
-   (green/red alternate; the pens' long axis sits ~48 deg in their
-   images, so the -48 deg counter-rotation lays them flat along the
-   rim), 3 spokes, and the blue marker (with the Qu33ph logo) as the
-   hub. Drag around it to spin it; it springs back to centre when
-   released. */
-#steerWheel{position:relative;width:120px;height:120px;flex:0 0 auto;pointer-events:auto;touch-action:none;cursor:grab;
-  border:3px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(0,0,0,.35);}
-#steerWheel:active{cursor:grabbing;}
-#steerWheel .sw-spoke{position:absolute;left:50%;top:50%;width:52px;height:7px;margin:-3.5px 0 0 0;
-  background:linear-gradient(90deg,#777,#ddd,#777);border-radius:4px;transform-origin:0 50%;transform:rotate(var(--a));}
-#steerWheel .sw-rim{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;
-  transform:rotate(var(--a)) translateY(-44px) rotate(-48deg);}
-#steerWheel .sw-hub{position:absolute;left:50%;top:50%;width:50px;height:auto;transform:translate(-50%,-50%);z-index:2;
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
-/* circular loading timer: shows in the centre of the photo area
-   while a photo is being found/loaded, so the player sees it working
-   instead of a black screen. Two modes: indeterminate (API wait — a
-   sweeping arc + elapsed seconds) and determinate (a real download
-   with a known size — the ring fills 0-100% from byte progress). */
-#loadRing{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1900;width:132px;height:132px;pointer-events:none;text-align:center;}
-#loadRing svg{width:120px;height:120px;margin:6px;transform:rotate(-90deg);}
-#loadRing .ring-track{fill:none;stroke:rgba(255,255,255,.18);stroke-width:9;}
-#loadRing .ring-arc{fill:none;stroke:#7bffa8;stroke-width:9;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;}
-#loadRing.indet .ring-arc{stroke-dasharray:90 236.7;animation:ringspin 1.1s linear infinite;transform-box:fill-box;transform-origin:center;}
-@keyframes ringspin{to{transform:rotate(360deg);}}
-#loadRingLabel{position:absolute;left:0;right:0;top:52px;font-size:22px;font-weight:bold;color:#fff;text-shadow:0 2px 4px #000;}
-#loadRingSub{position:absolute;left:-40px;right:-40px;top:132px;font-size:10px;letter-spacing:1px;color:#ffd24a;text-shadow:0 2px 4px #000;}
-#toast{position:fixed;left:0;right:0;top:64px;z-index:2200;text-align:center;pointer-events:none;font-size:13px;font-weight:bold;letter-spacing:1px;color:#ffd24a;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .3s;}
-#pop{position:fixed;left:50%;top:42%;z-index:2100;pointer-events:none;font-weight:bold;font-size:26px;letter-spacing:1px;
-  text-shadow:0 2px 4px #000;opacity:0;transform:translate(-50%,-50%);}
-/* overlays */
-.overlay{position:fixed;inset:0;z-index:2500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;
-  background:rgba(0,0,0,.82);text-align:center;padding:18px 16px 24px;overflow-y:auto;}
-.overlay h1{margin:0;font-size:clamp(24px,7vw,40px);letter-spacing:6px;color:#fff;text-shadow:0 0 18px rgba(80,160,255,.8);}
-.overlay h1 .b{color:#7fb4ff;}
-.overlay p{margin:0;font-size:12px;letter-spacing:1px;color:#ddd;line-height:1.7;max-width:460px;}
-.overlay p .g{color:#7bffa8;font-weight:bold;}
-.overlay p .r{color:#ff8080;font-weight:bold;}
-.overlay p .b{color:#7fb4ff;font-weight:bold;}
-.overlay .big{font-size:clamp(30px,9vw,52px);font-weight:bold;color:#ffd24a;letter-spacing:2px;}
-.overlay .best{font-size:12px;letter-spacing:2px;color:#aaa;}
-.overlay .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-.overlay h2{margin:6px 0 0;font-size:12px;letter-spacing:3px;color:#ffd24a;}
-/* car select */
-.carRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-.carCard{width:150px;border:3px solid #555;border-radius:12px;background:#141414;padding:10px 8px;cursor:pointer;text-align:center;}
-.carCard.sel{border-color:#e8a83c;box-shadow:0 0 14px rgba(232,168,60,.6);}
-.carCard .swatch{height:34px;border-radius:8px;margin-bottom:8px;border:2px solid rgba(255,255,255,.35);}
-.carCard .swatch.audi{background:linear-gradient(180deg,#c9ccd2 0%,#8a8f98 45%,#4a4e55 100%);}
-.carCard .swatch.fiat{background:linear-gradient(180deg,#7ee787 0%,#2da44e 45%,#14532d 100%);}
-.carCard .nm{font-size:12px;font-weight:bold;letter-spacing:1px;}
-.carCard .sub{font-size:10px;letter-spacing:1px;color:#aaa;margin-top:3px;}
-/* globe picker */
-#globe{width:min(340px,92vw);height:170px;border:2px solid #fff;border-radius:12px;background:#0a1420;cursor:crosshair;touch-action:none;}
-#pickLabel{font-size:11px;letter-spacing:1px;color:#7fb4ff;min-height:15px;}
-.presetRow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
-.presetRow .btn{font-size:10px;padding:6px 9px;margin-left:14px;}
-</style>
-</head>
-<body>
-<div id="pano"></div>
-<div id="markers"></div>
-<div id="morphLayer"><img id="morphImg" alt=""></div>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#87b7d9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0}
+canvas{display:block}
+.hud{position:fixed;z-index:5;pointer-events:none}
+#topbar{top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+/* HUD pills are black QU33PH markers (st-black art) with the numbers on top */
+.pill{background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;border:none;
+ padding:9px 20px 11px;text-align:center;min-width:104px;min-height:56px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ filter:drop-shadow(0 5px 8px rgba(0,0,0,.5))}
+.pill .lab{font-size:9px;letter-spacing:.16em;opacity:.9;font-weight:800;text-shadow:0 1px 2px #000}
+.pill .val{font-size:clamp(18px,4.5vw,25px);font-weight:900;line-height:1.02;text-shadow:0 2px 3px #000}
+#timerPill.warn .val{color:#ff5a4e}
+#envToast{top:18%;left:50%;transform:translate(-50%,-8px);font-size:clamp(20px,5vw,34px);font-weight:900;letter-spacing:.18em;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px rgba(0,0,0,.35);opacity:0;transition:opacity .5s,transform .5s;white-space:nowrap}
+#envToast.show{opacity:1;transform:translate(-50%,0)}
+#popups{inset:0;overflow:hidden}
+.pop{position:absolute;font-weight:900;font-size:clamp(22px,6vw,36px);text-shadow:0 2px 0 rgba(0,0,0,.45);animation:poprise .9s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes poprise{0%{opacity:0;margin-top:26px;scale:.6}18%{opacity:1;scale:1.15}100%{opacity:0;margin-top:-70px;scale:1}}
+#speedo{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + min(40vw,186px));text-align:center;
+ background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;border:none;
+ padding:12px 26px 14px;min-width:132px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.5))}
+#speedo .mph{font-size:clamp(24px,6vw,38px);font-weight:900;line-height:1}
+#speedo .unit{font-size:10px;letter-spacing:.16em;font-weight:700;opacity:.85}
+#speedBarWrap{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:4px;overflow:hidden}
+#speedBar{height:100%;width:0;background:linear-gradient(90deg,#37d67a,#ffd23e,#ff5a4e);border-radius:3px}
+#menuBtn{pointer-events:auto;cursor:pointer;font:inherit;color:#fff}
+#menuBtn:active{transform:scale(.96)}
+/* ---- marker steering wheel ---- */
+#wheelWrap{left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(38vw,190px);height:min(38vw,190px);pointer-events:auto;perspective:520px}
+#wheel{position:absolute;inset:0;border-radius:50%;cursor:grab;touch-action:none;
+ background:radial-gradient(circle at 38% 32%,#4a5568,#232b38 58%,#141a24 100%);
+ border:5px solid #0d1119;box-shadow:0 14px 26px rgba(0,0,0,.5),inset 0 3px 8px rgba(255,255,255,.35),inset 0 -10px 18px rgba(0,0,0,.6);
+ transform:rotateX(15deg) rotateZ(var(--wa,0deg))}
+#wheel:active{cursor:grabbing}
+#wheel .ring{position:absolute;inset:9%;border-radius:50%;border:3px solid rgba(255,255,255,.16);box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+#wheel img.mk{position:absolute;left:50%;top:50%;width:19%;height:40%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));pointer-events:none}
+#wheel .hub{position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle at 38% 30%,#5b6b82,#2a3444 65%,#171e2a);border:3px solid #0d1119;
+ box-shadow:0 5px 12px rgba(0,0,0,.55),inset 0 2px 5px rgba(255,255,255,.4);
+ display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(9px,2.4vw,13px);letter-spacing:.04em;color:#ffd23e;text-shadow:0 1px 2px #000}
+#wheel .spoke{position:absolute;left:50%;top:50%;width:44%;height:11%;transform-origin:0 50%;background:linear-gradient(#3d4a5e,#202938);border-radius:6px;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+/* ---- pedals ---- */
+#pedals{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:6px;align-items:flex-end;pointer-events:auto}
+/* pedals ARE markers: green GAS, red BRAKE, blue JUMP (real marker art;
+   note the source art files marker-green/marker-blue are colour-swapped,
+   so GAS uses marker-blue.png which pictures the GREEN marker, and JUMP
+   uses marker-green.png which pictures the BLUE marker) */
+.pedal{position:relative;border:none;background:none;padding:0;color:#fff;font-weight:900;
+ letter-spacing:.06em;cursor:pointer;touch-action:none;font-family:inherit;
+ filter:drop-shadow(0 9px 12px rgba(0,0,0,.5));transition:transform .06s,filter .06s}
+.pedal img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pedal span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);
+ font-size:clamp(13px,3.4vw,18px);text-shadow:0 2px 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.45);
+ pointer-events:none;white-space:nowrap}
+.pedal.on{filter:drop-shadow(0 4px 6px rgba(0,0,0,.5)) brightness(1.4);transform:translateY(5px) scale(.96)}
+#gasBtn{width:min(20vw,92px);height:min(38vw,164px)}
+#brakeBtn{width:min(18vw,82px);height:min(32vw,140px)}
+#jumpBtn{width:min(18vw,82px);height:min(32vw,140px)}
+/* ---- overlays ---- */
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px;background:linear-gradient(rgba(8,12,22,.28),rgba(8,12,22,.55))}
+.card{background:rgba(12,18,30,.86);border:3px solid rgba(255,255,255,.22);border-radius:22px;padding:16px 18px;max-width:620px;width:100%;max-height:94dvh;overflow-y:auto;box-shadow:0 22px 50px rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+h1{margin:0;text-align:center;font-size:clamp(26px,6.5vw,42px);letter-spacing:.03em}
+h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
+.sub{text-align:center;opacity:.9;margin:4px 0 12px;font-size:clamp(12px,3vw,15px)}
+.secLab{font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.85;margin:12px 0 6px}
+#charRow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+#charRow::-webkit-scrollbar{display:none}
+.charBtn{flex:0 0 auto;width:74px;background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:14px;padding:6px 4px 4px;color:#fff;cursor:pointer;font-family:inherit}
+.charBtn img{width:100%;height:62px;object-fit:contain;pointer-events:none}
+.charBtn span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em}
+.charBtn.sel{border-color:#ffd23e;background:rgba(255,210,62,.16)}
+#carRow{display:flex;gap:10px}
+.carBtn{flex:1;background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:14px;padding:10px;color:#fff;cursor:pointer;font-family:inherit;text-align:left}
+.carBtn.sel{border-color:#5ec8ff;background:rgba(94,200,255,.15)}
+.carBtn .nm{font-weight:900;font-size:17px;letter-spacing:.06em}
+.carBtn .ds{font-size:12px;opacity:.88;margin-top:2px;line-height:1.35}
+.swatch{height:16px;border-radius:8px;margin-bottom:8px;box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -4px 6px rgba(0,0,0,.45)}
+.modeRow{display:flex;gap:10px;margin-top:16px}
+.modeBtn{flex:1;border:none;padding:20px 10px 22px;font-family:inherit;font-weight:900;
+ font-size:clamp(15px,4.2vw,20px);color:#fff;cursor:pointer;letter-spacing:.04em;
+ background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;
+ text-shadow:0 2px 3px #000;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.modeBtn:active{transform:translateY(3px) scale(.98)}
+#roundBtn{color:#5dff8f} #freeBtn{color:#6fc4ff}
+#againBtn{color:#5dff8f} #endMenuBtn{color:#6fc4ff}
+.legend{display:flex;justify-content:center;gap:16px;margin-top:12px;font-weight:800;font-size:14px;flex-wrap:wrap}
+.legend img{height:30px;vertical-align:-9px}
+.keys{text-align:center;font-size:12px;opacity:.8;margin-top:10px;line-height:1.5}
+.credits{text-align:center;font-size:10.5px;opacity:.65;margin-top:10px;line-height:1.5}
+.credits a{color:#9fd0f2}
+#endCard{text-align:center}
+#endScore{font-size:64px;font-weight:900;color:#ffd23e;line-height:1.05}
+.hidden{display:none!important}
+#loadOverlay{z-index:30;background:linear-gradient(rgba(8,12,22,.45),rgba(8,12,22,.7))}
+#loadCard{text-align:center}
+#loadBarWrap{height:14px;background:rgba(255,255,255,.18);border-radius:7px;overflow:hidden;margin:14px 0 8px}
+#loadBar{height:100%;width:0;background:linear-gradient(90deg,#37d67a,#ffd23e);border-radius:7px;transition:width .25s}
+#loadMsg{font-weight:800;letter-spacing:.06em}
+.carBtn:disabled{opacity:.45;cursor:default}
+@media (max-width:560px){
+ #topbar{gap:4px;left:4px;right:4px}
+ .pill{min-width:0;flex:1;padding:7px 6px 9px;min-height:50px}
+ .pill .val{font-size:17px}.pill .lab{font-size:8px}
+ #menuBtn .val{font-size:13px!important}
+ #speedo{min-width:112px;padding:10px 20px 12px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #wheelWrap{width:min(34vh,170px);height:min(34vh,170px)}
+ #gasBtn{height:min(44vh,164px)} #brakeBtn,#jumpBtn{height:min(38vh,140px)}
+ .pill{min-width:92px;min-height:50px;padding:7px 16px 9px}
+ #speedo{bottom:auto;top:76px}
+ .card{padding:10px 16px} .charBtn img{height:44px} h1{font-size:26px}
+}
+</style></head><body>
+<div id="gl"></div>
 
-<button class="marker-btn" id="backBtn" onclick="location.href='season2.html'">&larr; SEASON 2</button>
+<div class="hud" id="topbar">
+ <div class="pill"><div class="lab">SCORE</div><div class="val" id="scoreVal">0</div></div>
+ <div class="pill" id="timerPill"><div class="lab" id="timerLab">TIME</div><div class="val" id="timerVal">60</div></div>
+ <div class="pill"><div class="lab">BEST</div><div class="val" id="bestVal">0</div></div>
+ <button class="pill" id="menuBtn"><div class="lab">&nbsp;</div><div class="val" style="font-size:16px">MENU</div></button>
+</div>
+<div class="hud" id="envToast"></div>
+<div class="hud" id="popups"></div>
+<div class="hud" id="speedo"><span class="mph" id="mphVal">0</span> <span class="unit">MPH</span>
+ <div id="speedBarWrap"><div id="speedBar"></div></div></div>
 
-<div id="hud" class="hidden">
-  <span class="pill gold">SCORE <span id="scoreHud">0</span></span>
-  <span class="pill">TIME <span id="timeHud">60</span></span>
-  <span class="pill">BEST <span id="bestHud">0</span></span>
-  <span class="pill" id="carHud">AUDI</span>
-  <span class="pill red">RED +1</span>
-  <span class="pill green">GREEN +2</span>
-  <span class="pill blue">BLUE +3</span>
+<div class="hud" id="wheelWrap"><div id="wheel"><div class="ring"></div>
+ <div class="spoke" style="transform:rotate(90deg)"></div>
+ <div class="spoke" style="transform:rotate(210deg)"></div>
+ <div class="spoke" style="transform:rotate(330deg)"></div>
+ <div class="hub">QU33PH</div></div></div>
+
+<div class="hud" id="pedals">
+ <button class="pedal" id="jumpBtn" aria-label="Jump"><img src="adventures3d/marker-green.png" alt=""><span>JUMP</span></button>
+ <button class="pedal" id="brakeBtn" aria-label="Brake"><img src="adventures3d/marker-red.png" alt=""><span>BRAKE</span></button>
+ <button class="pedal" id="gasBtn" aria-label="Gas"><img src="adventures3d/marker-blue.png" alt=""><span>GAS</span></button>
 </div>
 
-<div id="carHood" class="hidden">
-  <!-- 3D car (Three.js) renders here when available; the drawn SVG hoods
-       below stay as the fallback if a 3D model fails to load.
-       Audi 3D model: "Audi TT Coupe 2003" — Sketchfab free model,
-       via the public osm-racing repo (car/models/audi_tt/audi_tt.glb).
-       Paint is re-tinted to Coby's dark Daytona Grey. The Fiat has no
-       obtainable free 3D model, so it keeps its drawn SVG hood. -->
-  <div id="car3d" aria-hidden="true"></div>
-  <!-- AUDI hood: wide, flat, angular; sharp LED daytime-running-light
-       strips; wide trapezoidal single-frame grille at the front edge. -->
-  <svg id="hoodAudi" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="hoodGradAudi" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#55585e" id="audiTop"/>
-        <stop offset=".55" stop-color="#33353a" id="audiMid"/>
-        <stop offset="1" stop-color="#1a1b1e" id="audiBot"/>
-      </linearGradient>
-    </defs>
-    <!-- TTS hood, driver POV: front edge at top, windshield base at bottom -->
-    <path d="M0,32 L6,14 L50,6 L94,14 L100,32 Z" fill="url(#hoodGradAudi)"/>
-    <!-- hood creases running front to windshield -->
-    <path d="M22,9 L14,30" stroke="rgba(255,255,255,.28)" stroke-width="0.7" fill="none"/>
-    <path d="M78,9 L86,30" stroke="rgba(255,255,255,.28)" stroke-width="0.7" fill="none"/>
-    <path d="M50,6 L50,30" stroke="rgba(255,255,255,.22)" stroke-width="0.6" fill="none"/>
-    <!-- single-frame grille: wide black trapezoid at the front edge -->
-    <path d="M33,7 L67,7 L70,13 L30,13 Z" fill="#0b0c0e" stroke="#c9ccd2" stroke-width="0.7"/>
-    <path d="M35,9 L65,9" stroke="#3a3d43" stroke-width="0.6"/>
-    <path d="M35.5,11 L64.5,11" stroke="#3a3d43" stroke-width="0.6"/>
-    <!-- four rings badge above the grille -->
-    <g stroke="#d7dae0" stroke-width="0.55" fill="none">
-      <circle cx="44" cy="8.6" r="1.1"/><circle cx="47.2" cy="8.6" r="1.1"/>
-      <circle cx="50.4" cy="8.6" r="1.1"/><circle cx="53.6" cy="8.6" r="1.1"/>
-    </g>
-    <!-- TTS angular LED headlights -->
-    <path d="M8,12 L26,8.5 L29,12.5 L12,15.5 Z" fill="#14171c" opacity="0.95"/>
-    <path d="M10,12.2 L25,9.6 L26.5,11.4 L12,14.2 Z" fill="#e8f6ff" opacity="0.98"/>
-    <path d="M92,12 L74,8.5 L71,12.5 L88,15.5 Z" fill="#14171c" opacity="0.95"/>
-    <path d="M90,12.2 L75,9.6 L73.5,11.4 L88,14.2 Z" fill="#e8f6ff" opacity="0.98"/>
-    <!-- TTS badge on the grille -->
-    <path d="M36,10.2 L39,10.2 L39,11.4 L36,11.4 Z" fill="#c00" opacity="0.9"/>
-  </svg>
-  <!-- FIAT 500 hood: rounder, higher, bubbly retro dome; big round
-       headlights with chrome rings; small chrome grille at the front. -->
-  <svg id="hoodFiat" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" style="display:none">
-    <defs>
-      <linearGradient id="hoodGradFiat" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#1e5c38" id="fiatTop"/>
-        <stop offset=".55" stop-color="#14532d" id="fiatMid"/>
-        <stop offset="1" stop-color="#0a2e1a" id="fiatBot"/>
-      </linearGradient>
-    </defs>
-    <!-- 124 Spider hood, driver POV: long flat hood, front edge at top -->
-    <path d="M0,32 Q3,10 50,3 Q97,10 100,32 Z" fill="url(#hoodGradFiat)"/>
-    <!-- long hood centre crease -->
-    <path d="M50,4 Q50,14 50,30" stroke="rgba(255,255,255,.25)" stroke-width="0.6" fill="none"/>
-    <path d="M30,6 Q22,16 18,30" stroke="rgba(255,255,255,.18)" stroke-width="0.6" fill="none"/>
-    <path d="M70,6 Q78,16 82,30" stroke="rgba(255,255,255,.18)" stroke-width="0.6" fill="none"/>
-    <!-- chrome front bumper line -->
-    <path d="M4,8 Q50,2 96,8" stroke="#dfe3e6" stroke-width="1.1" fill="none" opacity="0.9"/>
-    <!-- black grille with slats, round Fiat badge in the middle -->
-    <path d="M40,7 L60,7 L61,12 L39,12 Z" fill="#0b0c0e" stroke="#8a8f98" stroke-width="0.6"/>
-    <path d="M41,8.6 L59,8.6" stroke="#3a3d43" stroke-width="0.5"/>
-    <path d="M41,10.4 L59,10.4" stroke="#3a3d43" stroke-width="0.5"/>
-    <circle cx="50" cy="9.5" r="1.4" fill="#dfe3e6" stroke="#7a7f85" stroke-width="0.4"/>
-    <!-- round headlights with chrome rings -->
-    <circle cx="20" cy="12" r="4.6" fill="none" stroke="#dfe3e6" stroke-width="1"/>
-    <circle cx="20" cy="12" r="3.5" fill="#fff8c0" opacity="0.95"/>
-    <circle cx="20" cy="12" r="1.5" fill="#fff" opacity="0.9"/>
-    <circle cx="80" cy="12" r="4.6" fill="none" stroke="#dfe3e6" stroke-width="1"/>
-    <circle cx="80" cy="12" r="3.5" fill="#fff8c0" opacity="0.95"/>
-    <circle cx="80" cy="12" r="1.5" fill="#fff" opacity="0.9"/>
-  </svg>
-  <div id="carBadge">AUDI</div>
-</div>
+<div class="overlay" id="startOverlay"><div class="card">
+ <h1><span class="q">QU33PH</span> <span class="a">ADVENTURES</span></h1>
+ <div class="sub">Drive the generated roads, jump the gaps, ride the rooftops. Blue markers are worth the most — the best ones are up high!</div>
+ <div class="secLab">DRIVER</div><div id="charRow"></div>
+ <div class="secLab">CAR</div><div id="carRow">
+  <button class="carBtn" data-car="audi"><div class="swatch" style="background:linear-gradient(90deg,#23262b,#5a6068,#23262b)"></div>
+   <div class="nm">AUDI</div><div class="ds">Dark grey. Fast and grippy.</div></button>
+  <button class="carBtn" data-car="fiat"><div class="swatch" style="background:linear-gradient(90deg,#0d3520,#1f7a45,#0d3520)"></div>
+   <div class="nm">FIAT</div><div class="ds">Dark green open-top. Slidy and sunny.</div></button>
+ </div>
+ <div class="modeRow">
+  <button class="modeBtn" id="roundBtn">▶ 60-SECOND ROUND</button>
+  <button class="modeBtn" id="freeBtn">FREE DRIVE</button>
+ </div>
+ <div class="legend">
+  <span><img src="adventures3d/marker-red.png" alt=""> +1</span>
+  <span><img src="adventures3d/marker-blue.png" alt=""> +2</span>
+  <span><img src="adventures3d/marker-green.png" alt=""> +3</span>
+ </div>
+ <div class="keys">Drag the marker wheel to steer · green GAS · red BRAKE · blue JUMP<br>
+ Ramps and stairs take you up onto roofs and platforms — jump the gaps!<br>
+ Keyboard: ←→ or A/D steer · ↑/W gas · ↓/S brake · SPACE jump</div>
+ <div class="credits">Car models via Sketchfab:
+  <a href="https://sketchfab.com/3d-models/2015-audi-tts-coupe-b51f1c7dbdf64ff28551f3a2e27470d4" target="_blank" rel="noopener">"2015 Audi TTS Coupe" by Ddiaz Design</a> (CC BY-NC-SA 4.0) ·
+  <a href="https://sketchfab.com/3d-models/fiat-850-spider-8ea03b3cbb9f439ea82a68ddbeb5f6ae" target="_blank" rel="noopener">"Fiat 850 Spider" by Lucas Soler</a> (CC BY 4.0)</div>
+</div></div>
 
-<div id="driveCtrls" class="hidden">
-  <!-- Steering wheel made of real Qu33ph markers: 6 marker pens laid
-       tangentially as the rim (green/red alternate), 3 spokes, and the
-       blue marker (Qu33ph logo) as the hub. Drag around it to steer. -->
-  <div id="steerWheel" aria-label="Steering wheel — drag to steer">
-    <div class="sw-spoke" style="--a:90deg"></div>
-    <div class="sw-spoke" style="--a:210deg"></div>
-    <div class="sw-spoke" style="--a:330deg"></div>
-    <img class="sw-rim" src="green.png" alt="" style="--a:0deg">
-    <img class="sw-rim" src="red.png" alt="" style="--a:60deg">
-    <img class="sw-rim" src="green.png" alt="" style="--a:120deg">
-    <img class="sw-rim" src="red.png" alt="" style="--a:180deg">
-    <img class="sw-rim" src="green.png" alt="" style="--a:240deg">
-    <img class="sw-rim" src="red.png" alt="" style="--a:300deg">
-    <img class="sw-hub" src="blue.png" alt="">
-  </div>
-  <div class="grp">
-    <button class="btn" id="brakeBtn">BRAKE</button>
-    <button class="btn" id="gasBtn">GAS &#9650;</button>
-  </div>
-</div>
-<!-- Circular loading timer: shows while a photo is being found/loaded -->
-<div id="loadRing" class="hidden">
-  <svg viewBox="0 0 120 120" width="120" height="120">
-    <circle class="ring-track" cx="60" cy="60" r="52"/>
-    <circle class="ring-arc" cx="60" cy="60" r="52"/>
-  </svg>
-  <div id="loadRingLabel">0s</div>
-  <div id="loadRingSub">FINDING STREET PHOTOS&hellip;</div>
-</div>
-<div id="toast"></div>
-<div id="pop"></div>
+<div class="overlay" id="loadOverlay"><div class="card" id="loadCard">
+ <h1><span class="q">QU33PH</span> <span class="a">ADVENTURES</span></h1>
+ <div id="loadBarWrap"><div id="loadBar"></div></div>
+ <div id="loadMsg">LOADING CARS…</div>
+</div></div>
 
-<div class="overlay" id="startScreen">
-  <h1>QU33PH <span class="b">ADVENTURES</span></h1>
-  <p>Drive anywhere on Earth in real street-level photos (Mapillary). Pick a car, pick a place on the globe,
-  then drive the road and collect Qu33ph markers.<br>
-  <span class="r">RED</span> marker <span class="r">+1</span> &bull;
-  <span class="g">GREEN</span> marker <span class="g">+2</span> &bull;
-  <span class="b">BLUE</span> marker <span class="b">+3</span>.<br>
-  Points are the original Qu33ph marker points (red 1, green 2, blue 3). 60 seconds.</p>
+<div class="overlay hidden" id="endOverlay"><div class="card" id="endCard">
+ <h1>TIME!</h1><div class="sub">Markers collected score</div>
+ <div id="endScore">0</div><div class="sub" id="endBest"></div>
+ <div class="modeRow"><button class="modeBtn" id="againBtn">DRIVE AGAIN</button>
+ <button class="modeBtn" id="endMenuBtn">MENU</button></div>
+</div></div>
 
-  <h2>PICK YOUR CAR</h2>
-  <div class="carRow">
-    <div class="carCard sel" id="carAudi" data-car="audi">
-      <div class="swatch audi"></div>
-      <div class="nm">AUDI</div>
-      <div class="sub">DARK SILVER</div>
-    </div>
-    <div class="carCard" id="carFiat" data-car="fiat">
-      <div class="swatch fiat"></div>
-      <div class="nm">FIAT</div>
-      <div class="sub">GREEN</div>
-    </div>
-  </div>
-
-  <h2>PICK A PLACE ON THE GLOBE</h2>
-  <canvas id="globe" width="360" height="180"></canvas>
-  <div id="pickLabel">Tap the map to pick your spawn &mdash; default: New York</div>
-  <div class="presetRow">
-    <button class="btn" data-spot="tokyo">TOKYO</button>
-    <button class="btn" data-spot="la">LOS ANGELES</button>
-    <button class="btn" data-spot="london">LONDON</button>
-    <button class="btn" data-spot="paris">PARIS</button>
-    <button class="btn" data-spot="sydney">SYDNEY</button>
-    <button class="btn" data-spot="ny">NEW YORK</button>
-  </div>
-
-  <div class="row"><button class="btn gold" id="startBtn">START DRIVING</button></div>
-  <div class="best" id="startBest"></div>
-</div>
-
-<div class="overlay hidden" id="endScreen">
-  <h1>TIME UP</h1>
-  <div class="big" id="finalScore">0</div>
-  <div class="best" id="finalBest">BEST 0</div>
-  <p id="endCar"></p>
-  <div class="row">
-    <button class="btn green" id="againBtn">DRIVE AGAIN</button>
-    <button class="btn" id="menuBtn">MENU</button>
-  </div>
-</div>
-
-<script>
-"use strict";
-/* ═══════════════════════════════════════════════════════════════════
-   QU33PH ADVENTURES (MAPILLARY EDITION) — a driving simulator on
-   real street-level photos, using the free Mapillary API (v4) and the
-   MapillaryJS viewer. NO Google Maps, NO billing, NO API key entry.
-   Plain JS + fetch + MapillaryJS (WebGL viewer). NO 3D engine.
-   Scoring is the ORIGINAL Qu33ph marker points, from the GBA source
-   (qu33ph-gba-src/source/flip.c line 178):
-       int pts = p->color + 1;  // red 1, green 2, blue 3
-   So: RED marker = +1, GREEN marker = +2, BLUE marker = +3.
-   The markers are the REAL Qu33ph marker art (repo-root blue.png,
-   green.png, red.png), shown as overlays along the road in the
-   street photos. Drive into one to collect it.
-   TOKEN: the game needs ONE Mapillary client token (free, read-only).
-   Put it in MAPILLARY_TOKEN below (format "MLY|..."). Get one free at
-   mapillary.com/dashboard/developers — no card, no billing. The token
-   is visible in this file's source; that is normal for a Mapillary
-   client token (read-only, rate-limited per app).
-   HOW DRIVING WORKS (Mapillary has no road-link graph like Google):
-   images are fetched by bounding box from the Graph API and cached.
-   A "hop" moves to the cached image closest to the heading ray ahead
-   of the current photo. Markers are placed by walking that same
-   cached-image path ahead of the player. 360° (pano) images are
-   preferred so the view is a full panorama.
-   ═══════════════════════════════════════════════════════════════════ */
-var PTS_RED = 1;     // original Qu33ph: red = 1
-var PTS_GREEN = 2;   // original Qu33ph: green = 2
-var PTS_BLUE = 3;    // original Qu33ph: blue = 3
-var GAME_SECS = 60;
-var BEST_KEY = "qu33phAdventuresBest";
-/* MAPILLARY_TOKEN: paste a free Mapillary client token between the
-   quotes (format "MLY|..."). Register free at
-   mapillary.com/dashboard/developers. The game does not work without
-   it — START DRIVING will say so plainly. */
-var MAPILLARY_TOKEN = "MLY|29296214496698793|8723f4f9ca11ad2a607f64dd10e62ed4";
-var MAPILLARY_GRAPH = "https://graph.mapillary.com";
-var HOP_MS = 950;    // one photo hop per 950ms while GAS is held
-var HFOV = 80;       // horizontal field of view used to place marker overlays
-var MARKER_SPACING = 50; // metres of road between markers (photo gaps
-                         // vary 3-120 m, so every-Nth-photo spacing left
-                         // long stretches with no markers at all)
-var TOPUP_AHEAD = 6;     // keep at least this many live markers ahead
-var WARM_MIN_WALK = 25;  // warm the road until the cached walk is this long
-
-var CARS = {
-  audi: { name: "AUDI", top: "#55585e", mid: "#33353a", bot: "#1a1b1e", badge: "#d7dae0" },
-  fiat: { name: "FIAT", top: "#1e5c38", mid: "#14532d", bot: "#0a2e1a", badge: "#9ff0b3" }
-};
-var SPOTS = {
-  tokyo:  { lat: 35.68,  lng: 139.69,  name: "Tokyo" },
-  la:     { lat: 34.05,  lng: -118.24, name: "Los Angeles" },
-  london: { lat: 51.50,  lng: -0.12,   name: "London" },
-  paris:  { lat: 48.85,  lng: 2.35,    name: "Paris" },
-  sydney: { lat: -33.87, lng: 151.21,  name: "Sydney" },
-  ny:     { lat: 40.71,  lng: -74.00,  name: "New York" }
-};
-
-var car = "audi";
-var pick = { lat: SPOTS.ny.lat, lng: SPOTS.ny.lng, name: "New York" };
-var score = 0, best = 0, timeLeft = GAME_SECS;
-var running = false, ended = false;
-var heading = 0;                 // current driving heading, degrees 0-360
-var gasHeld = false, brakeHeld = false;
-// Steering: the wheel angle in degrees (-150..150, 0 = centred).
-// steerVal = steerAngle / STEER_MAX (-1..1) drives the heading and
-// the 3D car tilt. The wheel springs back to centre on release.
-var steerAngle = 0, steerHeld = false, keySteer = 0;
-var STEER_MAX = 150, STEER_RATE = 55; // deg of wheel lock, deg/sec at full lock
-var lastHop = 0, lastTick = 0;
-var viewer = null;               // MapillaryJS Viewer (the 360° photo view)
-var currentImage = null;         // {id, lat, lng, compassAngle, isPano}
-var currentPos = null;           // {lat, lng} of currentImage
-var imageCache = {};             // image id -> {id, lat, lng, compassAngle, isPano}
-var markers = [];                // {imageId, lat, lng, color, pts, img, done}
-var visitedImages = {};
-var warming = false, lastExtendMs = 0, hopBusy = false;
-var timerId = null, rafId = null;
-/* Round-timer gate (Nov 24, 2026 fix): a 60 s round must mean 60 s of
-   DRIVING, so the timer only starts once the first photo has actually
-   appeared (its "image" event fired) after the viewer moved to it.
-   timerStarted / firstPhotoSeen track the gate; timerFallbackId bounds
-   the wait so a missing event can never stall the round. hopWaiting /
-   hopWaitTimer drive the loading ring on a genuinely stuck hop. */
-var timerStarted = false, firstPhotoSeen = false, timerFallbackId = null;
-var hopWaiting = false, hopWaitTimer = null;
-var popTimer = null, toastTimer = null;
-
-function $(id){ return document.getElementById(id); }
-function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
-function angDiff(a, b){ var d = (a - b) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; }
-function norm360(a){ a = a % 360; return a < 0 ? a + 360 : a; }
-function fmt(n){ return (Math.round(n * 100) / 100).toString(); }
-
-try { best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch (e) { best = 0; }
-
-function bearing(a, b){
-  var la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
-  var dlo = (b.lng - a.lng) * Math.PI / 180;
-  var y = Math.sin(dlo) * Math.cos(la2);
-  var x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dlo);
-  return norm360(Math.atan2(y, x) * 180 / Math.PI);
-}
-function haversineM(a, b){
-  var R = 6371000, la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
-  var dLa = (b.lat - a.lat) * Math.PI / 180, dLo = (b.lng - a.lng) * Math.PI / 180;
-  var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-function destPoint(from, hd, meters){
-  var R = 6371000, d = meters / R;
-  var la1 = from.lat * Math.PI / 180, lo1 = from.lng * Math.PI / 180;
-  var br = hd * Math.PI / 180;
-  var la2 = Math.asin(Math.sin(la1) * Math.cos(d) + Math.cos(la1) * Math.sin(d) * Math.cos(br));
-  var lo2 = lo1 + Math.atan2(Math.sin(br) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
-  return { lat: la2 * 180 / Math.PI, lng: lo2 * 180 / Math.PI };
-}
-function showToast(msg, ms){
-  var t = $("toast");
-  t.textContent = msg; t.style.opacity = "1";
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.style.opacity = "0"; }, ms || 2200);
-}
-function showPop(txt, color){
-  var p = $("pop");
-  p.textContent = txt; p.style.color = color; p.style.opacity = "1";
-  if (popTimer) clearTimeout(popTimer);
-  popTimer = setTimeout(function(){ p.style.opacity = "0"; }, 900);
-}
-
-/* ── globe picker ─────────────────────────────────────────────── */
-var LAND = [ // rough continent blobs: [lng, lat, rx deg, ry deg]
-  [-100, 45, 28, 16], [-150, 64, 12, 7], [-88, 15, 7, 5],
-  [-60, -15, 14, 18],
-  [15, 52, 16, 8], [-2, 54, 3, 5], [-42, 74, 10, 8],
-  [18, 5, 17, 20], [47, -19, 3, 6],
-  [90, 50, 42, 16], [78, 21, 8, 10], [105, 12, 9, 8], [138, 37, 4, 7], [172, -42, 3, 6],
-  [134, -25, 13, 8]
-];
-function drawGlobe(){
-  var c = $("globe"), g = c.getContext("2d"), W = c.width, H = c.height;
-  g.fillStyle = "#0d2438"; g.fillRect(0, 0, W, H);
-  g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1;
-  var i;
-  for (i = -150; i <= 150; i += 30){ var x = (i + 180) / 360 * W; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
-  for (i = -60; i <= 60; i += 30){ var y = (90 - i) / 180 * H; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  g.fillStyle = "#3f7a3a";
-  LAND.forEach(function(b){
-    g.beginPath();
-    g.ellipse((b[0] + 180) / 360 * W, (90 - b[1]) / 180 * H, b[2] / 360 * W, b[3] / 180 * H, 0, 0, Math.PI * 2);
-    g.fill();
-  });
-  var px = (pick.lng + 180) / 360 * W, py = (90 - pick.lat) / 180 * H;
-  g.fillStyle = "#ff2f2f";
-  g.beginPath(); g.arc(px, py, 5, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = "#fff"; g.lineWidth = 2;
-  g.beginPath(); g.arc(px, py, 8, 0, Math.PI * 2); g.stroke();
-}
-function setPick(lat, lng, name){
-  pick.lat = clamp(lat, -85, 85); pick.lng = norm360(lng + 180) - 180; pick.name = name || null;
-  $("pickLabel").textContent = "SPAWN: " + (pick.name || (fmt(pick.lat) + ", " + fmt(pick.lng))) + "  (" + fmt(pick.lat) + ", " + fmt(pick.lng) + ")";
-  drawGlobe();
-}
-function globeTap(ev){
-  var c = $("globe"), r = c.getBoundingClientRect();
-  if (!r.width || !r.height) return; // no layout yet — ignore the tap
-  var t = (ev.touches && ev.touches[0]) || ev;
-  var x = (t.clientX - r.left) / r.width, y = (t.clientY - r.top) / r.height;
-  setPick(90 - y * 180, x * 360 - 180, null);
-}
-$("globe").addEventListener("pointerdown", globeTap);
-
-/* ── car select ───────────────────────────────────────────────── */
-function selectCar(which){
-  car = which;
-  $("carAudi").classList.toggle("sel", which === "audi");
-  $("carFiat").classList.toggle("sel", which === "fiat");
-  var c = CARS[which];
-  var pfx = which === "audi" ? "audi" : "fiat";
-  $(pfx + "Top").setAttribute("stop-color", c.top);
-  $(pfx + "Mid").setAttribute("stop-color", c.mid);
-  $(pfx + "Bot").setAttribute("stop-color", c.bot);
-  $("hoodAudi").style.display = which === "audi" ? "block" : "none";
-  $("hoodFiat").style.display = which === "fiat" ? "block" : "none";
-  $("carBadge").textContent = c.name;
-  $("carBadge").style.color = c.badge;
-  $("carHud").textContent = c.name;
-  if (window.Car3D) window.Car3D.select(which);
-}
-$("carAudi").addEventListener("click", function(){ selectCar("audi"); });
-$("carFiat").addEventListener("click", function(){ selectCar("fiat"); });
-Array.prototype.forEach.call(document.querySelectorAll(".presetRow .btn"), function(b){
-  b.addEventListener("click", function(){
-    var s = SPOTS[b.getAttribute("data-spot")];
-    if (s) setPick(s.lat, s.lng, s.name);
-  });
-});
-
-/* ── Mapillary Graph API ──────────────────────────────────────── */
-/* All calls are plain fetch() from the browser (CORS-friendly).
-   Search returns data[] with id, geometry {coordinates:[lng,lat]},
-   compass_angle (camera facing, degrees), is_pano (360° photo). */
-function tokenOk(){
-  return typeof MAPILLARY_TOKEN === "string" && MAPILLARY_TOKEN &&
-    MAPILLARY_TOKEN !== "MLY|PLACEHOLDER" && MAPILLARY_TOKEN.indexOf("MLY|") === 0;
-}
-function cacheImages(list){
-  (list || []).forEach(function(im){
-    if (!im || !im.id) return;
-    var g = im.geometry && im.geometry.coordinates;
-    if (!g || g.length < 2) return;
-    imageCache[im.id] = {
-      id: im.id,
-      lng: g[0], lat: g[1],
-      compassAngle: (typeof im.compass_angle === "number") ? im.compass_angle : 0,
-      isPano: !!im.is_pano,
-      thumb: im.thumb_1024_url || null // for prefetch + the loading ring
-    };
-  });
-}
-function fetchImages(bbox){
-  var url = MAPILLARY_GRAPH + "/images?access_token=" + encodeURIComponent(MAPILLARY_TOKEN) +
-    "&fields=id,geometry,compass_angle,is_pano,thumb_1024_url&bbox=" + bbox.join(",") + "&limit=50";
-  return fetch(url).then(function(r){ return r.json(); }).then(function(j){
-    var list = (j && j.data) || [];
-    cacheImages(list);
-    return list;
-  }).catch(function(){ return []; });
-}
-function bboxAround(lat, lng, meters){
-  var dLat = meters / 111320;
-  var dLng = meters / (111320 * Math.cos(lat * Math.PI / 180));
-  return [lng - dLng, lat - dLat, lng + dLng, lat + dLat];
-}
-/* Best next photo ahead of a point along a heading, from the cache.
-   Must be ahead (within 60° of the heading), 3-120 m away, closest to
-   the heading ray. 360° photos preferred (they give the full view). */
-function findNextAhead(from, hd, maxDistM){
-  var best = null, bestScore = 1e9, id;
-  for (id in imageCache){
-    var im = imageCache[id];
-    if (currentImage && im.id === currentImage.id) continue;
-    var d = haversineM(from, { lat: im.lat, lng: im.lng });
-    if (d < 3 || d > maxDistM) continue;
-    var brg = bearing(from, { lat: im.lat, lng: im.lng });
-    var diff = Math.abs(angDiff(brg, hd));
-    if (diff > 60) continue;
-    var score = diff * 2 + d * 0.05 + (im.isPano ? 0 : 25);
-    if (score < bestScore){ bestScore = score; best = im; }
-  }
-  return best;
-}
-/* Best next photo in the cone ahead of a point, skipping photos
-   already in `seen` (a walk-local set). Same scoring as findNextAhead. */
-function nextConeStep(from, chain, seen){
-  var best = null, bestScore = 1e9, id;
-  for (id in imageCache){
-    var im = imageCache[id];
-    if (seen[im.id]) continue;
-    var d = haversineM(from, { lat: im.lat, lng: im.lng });
-    if (d < 3 || d > 120) continue;
-    var brg = bearing(from, { lat: im.lat, lng: im.lng });
-    var diff = Math.abs(angDiff(brg, chain));
-    if (diff > 60) continue;
-    var score = diff * 2 + d * 0.05 + (im.isPano ? 0 : 25);
-    if (score < bestScore){ bestScore = score; best = im; }
-  }
-  return best;
-}
-/* Nearest cached photo to a point (any direction), skipping `seen`.
-   Used for turns and U-turns when the cone ahead is empty. */
-function nearestPhoto(from, maxDistM, seen){
-  var best = null, bestD = 1e9, id;
-  for (id in imageCache){
-    var im = imageCache[id];
-    if (seen && seen[im.id]) continue;
-    var d = haversineM(from, { lat: im.lat, lng: im.lng });
-    if (d < 3 || d > maxDistM) continue;
-    if (d < bestD){ bestD = d; best = im; }
-  }
-  return best;
-}
-/* Walk the cached photos ahead of a point (no API calls) to build the
-   road path used for marker placement and prefetch. Returns
-   [{id, lat, lng}]. This is a ROAD-FOLLOWING walk, not a fixed-heading
-   one: the chain bearing updates to each step's bearing, so the walk
-   follows the street as it bends instead of dying when the road
-   turns. If no photo lies ahead in the cone, it takes the nearest
-   photo not yet in this walk in any direction (a turn onto a side
-   street) rather than stopping. The seen set is local to this walk,
-   so it can pass through photos driven before to reach fresh road. */
-function walkPath(startIm, hd, maxSteps){
-  var path = [{ id: startIm.id, lat: startIm.lat, lng: startIm.lng }];
-  var seen = {}; seen[startIm.id] = true;
-  var cur = startIm, chain = hd, nxt;
-  while (path.length < maxSteps){
-    nxt = nextConeStep({ lat: cur.lat, lng: cur.lng }, chain, seen);
-    if (!nxt) nxt = nearestPhoto({ lat: cur.lat, lng: cur.lng }, 120, seen);
-    if (!nxt) break;
-    chain = bearing(cur, nxt);
-    cur = nxt;
-    seen[cur.id] = true;
-    path.push({ id: cur.id, lat: cur.lat, lng: cur.lng });
-  }
-  return path;
-}
-/* Make sure the cache holds photos near a point (fetch a bbox if thin). */
-function ensureImagesNear(lat, lng, meters){
-  var count = 0, id, p = { lat: lat, lng: lng };
-  for (id in imageCache){
-    if (haversineM(p, { lat: imageCache[id].lat, lng: imageCache[id].lng }) <= meters) count++;
-  }
-  if (count >= 10) return Promise.resolve();
-  return fetchImages(bboxAround(lat, lng, meters)).then(function(){});
-}
-/* Best drivable start from the photos currently cached: try the 12
-   photos nearest the pick point, each in 8 headings, and keep the
-   (photo, heading) with the longest road-following walk. Walk length
-   dominates the score — a long road beats a nearby or 360° photo —
-   because a spawn with no road ahead is a dead round. Returns
-   {spawn, heading, walkLen, score} or null when the cache is empty. */
-function bestRoadFrom(lat, lng, exclude){
-  var cands = [], id;
-  for (id in imageCache){
-    var im = imageCache[id];
-    if (exclude && exclude[id]) continue;
-    cands.push({ im: im, d: haversineM({ lat: lat, lng: lng }, { lat: im.lat, lng: im.lng }) });
-  }
-  if (!cands.length) return null;
-  cands.sort(function(a, b){ return a.d - b.d; });
-  cands = cands.slice(0, 12);
-  var best = null, i, h;
-  for (i = 0; i < cands.length; i++){
-    for (h = 0; h < 360; h += 45){
-      var p = walkPath(cands[i].im, h, 30);
-      /* Walk length dominates; a 360° photo is a small bonus, and
-         closeness to the pick breaks near-ties. */
-      var score = p.length * 1000 + (cands[i].im.isPano ? 100 : 0) - cands[i].d * 0.1;
-      if (!best || score > best.score){
-        best = { spawn: cands[i].im, heading: h, walkLen: p.length, score: score };
-      }
-    }
-  }
-  return best;
-}
-/* Spawn: the photo + heading with the longest drivable road near the
-   pick point, expanding the search radius when the cached photos hold
-   no road worth driving (walk under 8 steps). Returns the photo object
-   (with a roadHeading property) or null when no photos exist at all. */
-function findSpawn(lat, lng, exclude){
-  var radii = [0.005, 0.01, 0.02, 0.05, 0.1, 0.25, 0.5]; // degrees
-  var i = 0, bestOverall = null;
-  function toSpawnObj(b){
-    if (!b) return null;
-    var sp = b.spawn;
-    return { id: sp.id, lat: sp.lat, lng: sp.lng,
-      compassAngle: (typeof sp.compassAngle === "number") ? sp.compassAngle : 0,
-      isPano: !!sp.isPano, roadHeading: b.heading };
-  }
-  /* On a retry (exclude non-empty) the cache is already warm around
-     this pick from the just-finished search — if it still holds a road
-     worth driving, start there without another slow API fetch. */
-  if (exclude && Object.keys(exclude).length){
-    var b0 = bestRoadFrom(lat, lng, exclude);
-    if (b0 && b0.walkLen >= 8) return Promise.resolve(toSpawnObj(b0));
-  }
-  function tryNext(){
-    if (i >= radii.length) return Promise.resolve(toSpawnObj(bestOverall));
-    var r = radii[i++];
-    return fetchImages([lng - r, lat - r, lng + r, lat + r]).then(function(list){
-      var b = bestRoadFrom(lat, lng, exclude);
-      if (b && (!bestOverall || b.walkLen > bestOverall.walkLen)) bestOverall = b;
-      /* A road of 8+ steps is enough to start driving with markers
-         visible; longer roads come from background warming. */
-      if (bestOverall && bestOverall.walkLen >= 8) return toSpawnObj(bestOverall);
-      return tryNext();
-    });
-  }
-  return tryNext();
-}
-
-/* ── MapillaryJS viewer ───────────────────────────────────────── */
-function ensureViewer(){
-  if (viewer) return true;
-  if (typeof mapillary === "undefined" || !mapillary.Viewer){
-    showToast("STREET PHOTO VIEWER DID NOT LOAD \u2014 CHECK CONNECTION", 3500);
-    return false;
-  }
-  if (!tokenOk()){
-    showToast("MAPILLARY TOKEN NOT SET YET", 3500);
-    return false;
-  }
-  try {
-    viewer = new mapillary.Viewer({
-      accessToken: MAPILLARY_TOKEN,
-      container: $("pano"),
-      component: {
-        attribution: true,  // credit stays visible (Mapillary license)
-        bearing: false,     // no compass indicator
-        cover: false,
-        direction: false,   // no spatial direction arrows
-        sequence: false,    // no top sequence / play bar
-        zoom: false         // no + / - zoom buttons
-      }
-    });
-    viewer.on("image", onViewerImage);
-    return true;
-  } catch (e) {
-    showToast("COULD NOT START STREET PHOTO VIEWER", 3500);
-    return false;
-  }
-}
-/* Fires whenever the viewer shows a new photo (our moveTo, or the
-   viewer's own navigation). Keeps the game state in sync with it. */
-function onViewerImage(ev){
-  var img = ev && ev.image;
-  if (!img || !img.id) return;
-  /* A spawn photo that already failed its moveTo can still arrive
-     late — ignore it so it never hijacks a round that has since
-     started from a different spawn. (A deliberate hop onto that
-     photo clears it in doHop first.) */
-  if (spawnFailed[img.id]) return;
-  var cached = imageCache[img.id];
-  var lat, lng, compassAngle, isPano;
-  if (cached){
-    lat = cached.lat; lng = cached.lng; compassAngle = cached.compassAngle; isPano = cached.isPano;
-  } else {
-    var ll = img.lngLat;
-    if (!ll) return;
-    lat = ll.lat; lng = ll.lng;
-    compassAngle = (typeof img.compassAngle === "number") ? img.compassAngle : heading;
-    isPano = img.cameraType === "spherical";
-    imageCache[img.id] = { id: img.id, lat: lat, lng: lng, compassAngle: compassAngle, isPano: isPano };
-  }
-  /* The photo we were waiting for is here — hide the loading ring
-     FIRST, before any of the marker/projection work below: if any of
-     that throws, the ring must not be left stuck over the photo.
-     This event is also what starts the round timer (see
-     maybeStartTimer): the round only counts once a photo is shown. */
-  ringHide();
-  if (hopWaitTimer){ clearTimeout(hopWaitTimer); hopWaitTimer = null; }
-  hopWaiting = false;
-  firstPhotoSeen = true;
-  maybeStartTimer();
-  currentImage = { id: img.id, lat: lat, lng: lng, compassAngle: compassAngle, isPano: isPano };
-  currentPos = { lat: lat, lng: lng };
-  visitedImages[img.id] = true;
-  /* Prime the morph thumbnail: the next hop blends FROM this photo, so
-     its thumb should already be loaded in the <img> by then (the
-     browser cache + prefetch normally cover it; this makes it certain,
-     so the fade never runs on an empty layer). */
-  if (!isPano && cached && cached.thumb){
-    var mi = $("morphImg");
-    if (mi.getAttribute("src") !== cached.thumb) mi.setAttribute("src", cached.thumb);
-  }
-  setPov();
-  checkCollections();
-  projectMarkers();
-  extendMarkers(); // top markers up from the road ahead, every hop
-  morphFade();     // the new photo is showing — blend the old one out
-  prefetchAhead(); // warm up the road ahead while driving
-}
-/* Point the viewer along the driving heading. For a 360° photo the
-   equirectangular centre (basic x 0.5) faces the photo's compass
-   angle, so the centre for a desired heading is 0.5 + (heading -
-   compassAngle)/360. Flat photos are left as the viewer shows them. */
-function setPov(){
-  if (!viewer || !currentImage || !currentImage.isPano) return;
-  try {
-    var diff = angDiff(heading, currentImage.compassAngle); // -180..180
-    viewer.setCenter([0.5 + diff / 360, 0.5]);
-  } catch (e) {}
-}
-
-/* ── markers ──────────────────────────────────────────────────── */
-var MARKER_COLORS = [
-  { color: "green", pts: PTS_GREEN, img: "green.png", pop: "#7bffa8" },
-  { color: "red",   pts: PTS_RED,   img: "red.png",   pop: "#ff8080" },
-  { color: "blue",  pts: PTS_BLUE,  img: "blue.png",  pop: "#7fb4ff" }
-];
-function addMarker(imageId, latLng, idx){
-  var spec = MARKER_COLORS[idx % MARKER_COLORS.length];
-  var img = document.createElement("img");
-  img.src = spec.img;
-  img.alt = spec.color + " marker +" + spec.pts;
-  img.className = "mk-" + spec.color; // upright-pen rotation + tip anchor (see CSS)
-  img.style.display = "none";
-  $("markers").appendChild(img);
-  markers.push({ imageId: imageId, lat: latLng.lat, lng: latLng.lng, color: spec.color, pts: spec.pts, pop: spec.pop, img: img, done: false });
-}
-function markerOnPhoto(imageId){
-  var i;
-  for (i = 0; i < markers.length; i++) if (markers[i].imageId === imageId) return true;
-  return false;
-}
-/* Place markers along a road path, one every MARKER_SPACING metres of
-   road (not every Nth photo — photo gaps vary from 3 m to 120 m, so
-   index spacing left long stretches with no markers at all). Photos
-   that already have a marker are skipped, so a U-turn never stacks
-   two markers on one photo or re-scores a collected one. */
-function placeMarkersAlong(path, startIdx){
-  var placed = 0, i, acc = 0;
-  for (i = Math.max(1, startIdx); i < path.length; i++){
-    acc += haversineM(path[i - 1], path[i]);
-    if (acc < MARKER_SPACING) continue;
-    acc = 0;
-    if (markerOnPhoto(path[i].id)) continue;
-    /* Spread consecutive markers across the road (slalom: left /
-       centre / right, 3.5 m either side) so several markers at similar
-       distances do not pile on one screen spot. The offset is
-       perpendicular to the road's local direction, stays on the road,
-       and collection still works (12 m radius); the 360 deg project()
-       path grounds the offset point on the real road. */
-    var ll = path[i], lane = (((markers.length + placed) % 3) - 1) * 3.5;
-    if (lane && haversineM(path[i - 1], path[i]) > 1)
-      ll = destPoint(ll, bearing(path[i - 1], path[i]) + (lane > 0 ? 90 : -90), Math.abs(lane));
-    addMarker(path[i].id, ll, markers.length + placed);
-    placed++;
-  }
-  return placed;
-}
-/* Keep markers topped up from the cached road ahead. Runs after every
-   hop and every collection — not only on collection, so a round that
-   starts short of markers recovers instead of staying empty. Walks
-   the road from the current photo along the current heading (cache
-   only, no fetch); if the cached road is short, it warms the road in
-   the background and tops up again when the fetch lands. Throttled so
-   the walk runs at most once every 1.5 s. */
-function extendMarkers(){
-  if (!running || !currentImage || !currentPos) return;
-  var now = performance.now();
-  if (now - lastExtendMs < 1500) return;
-  lastExtendMs = now;
-  topUpMarkers();
-}
-function topUpMarkers(){
-  if (!running || !currentImage || !currentPos) return;
-  var i, active = 0;
-  for (i = 0; i < markers.length; i++){
-    var m = markers[i];
-    if (!m.done && haversineM(currentPos, { lat: m.lat, lng: m.lng }) <= 400) active++;
-  }
-  if (active >= TOPUP_AHEAD) return;
-  var path = walkPath(currentImage, heading, 40);
-  if (path.length > 1) placeMarkersAlong(path, 0);
-  /* Road ahead is short in the cache — warm it in the background so
-     the next top-up finds road. Fire-and-forget; the game never waits. */
-  if (path.length < WARM_MIN_WALK) warmRoadAhead();
-  projectMarkers();
-}
-/* Warm the road ahead in the background: while the cached road from
-   the current photo is short, fetch a small bbox at its tail and
-   re-walk. Bounded (3 fetches), guarded so only one warming runs at
-   a time, and never awaited by the game — hops and markers never
-   block on it. */
-function warmRoadAhead(){
-  if (warming || !currentImage || !currentPos) return Promise.resolve();
-  warming = true;
-  var fetches = 0;
-  function step(){
-    var path = walkPath(currentImage, heading, 60);
-    if (path.length >= WARM_MIN_WALK || fetches >= 3){
-      warming = false;
-      lastExtendMs = 0;
-      topUpMarkers();
-      prefetchAhead();
-      return Promise.resolve();
-    }
-    var tail = path[path.length - 1];
-    fetches++;
-    return fetchImages(bboxAround(tail.lat, tail.lng, 200)).then(step);
-  }
-  return step().catch(function(){ warming = false; });
-}
-function collectMarker(m){
-  if (m.done) return;
-  m.done = true;
-  m.img.style.display = "none";
-  score += m.pts;
-  $("scoreHud").textContent = score;
-  showPop("+" + m.pts + " " + m.color.toUpperCase(), m.pop);
-  extendMarkers();
-}
-function checkCollections(){
-  var i;
-  for (i = 0; i < markers.length; i++){
-    var m = markers[i];
-    if (m.done) continue;
-    if (m.imageId === (currentImage && currentImage.id) || visitedImages[m.imageId]) { collectMarker(m); continue; }
-    /* Hops can skip a photo (e.g. jumping to a farther 360° photo), so
-       also collect by proximity — driving within 12 m of a marker. */
-    if (currentPos && haversineM(currentPos, { lat: m.lat, lng: m.lng }) < 12) collectMarker(m);
-  }
-}
-/* ── marker projection: markers sit IN the 3D world ────────────── */
-/* The viewer's own project() maps a marker's ground position to canvas
-   pixels (ground plane), so the marker's base sits on the road. It
-   returns null for points behind the camera or >1000 m away — those
-   are hidden. project() is async, so results apply only if the photo
-   hasn't changed since the call (generation guard) and the marker is
-   still active. The guard is keyed to the PHOTO, not to every run:
-   project() can take longer than the 100 ms re-projection interval,
-   and invalidating a slow-but-valid result on every re-run starved
-   markers entirely — they only appeared once the car sat still. A
-   newer photo still invalidates stale results; a re-run for the same
-   photo does not. Throttled to ~100 ms so the drive loop stays fast.
-   If project() is missing, the improved bearing/distance fallback
-   below is used instead. */
-var projectGen = 0, lastProjectMs = 0, lastProjectImg = null;
-function markerHeight(dist){
-  return Math.round(64 * clamp(120 / (dist + 20), 0.45, 2.2));
-}
-function markerOpacity(dist){
-  return clamp(1.15 - dist / 400, 0.35, 1);
-}
-/* Size a marker img so the PEN is markerHeight tall: green/red are
-   sized by height (square art, pen ~87% of the box); blue is sized by
-   width (wide art, pen ~as long as the image is wide). */
-function sizeMarkerImg(m, hgt){
-  if (m.color === "blue"){ m.img.style.width = hgt + "px"; m.img.style.height = "auto"; }
-  else { m.img.style.height = hgt + "px"; m.img.style.width = "auto"; }
-}
-function projectMarkers(){
-  if (!currentPos || !running) return;
-  /* 360° photos are aimed along the driving heading (setPov), so the
-     viewer's projection grounds markers on the real photo. Flat photos
-     cannot be aimed — the viewer shows them as taken, looking along
-     the photo's own compass direction, which is often far from the
-     road heading — so projecting through the viewer puts the markers
-     far off-screen (measured Nov 24: projected left up to ±10000 px
-     on a 390 px viewport, while the markers were counted "visible").
-     For flat photos, draw markers by road geometry instead (the
-     bearing/distance fallback): always on screen, low on the road
-     ahead, rising toward the horizon with distance. */
-  if (!currentImage || !currentImage.isPano || !viewer || typeof viewer.project !== "function"){
-    projectMarkersFallback();
-    return;
-  }
-  if (viewer && typeof viewer.project === "function"){
-    var now = performance.now();
-    var imgChanged = !currentImage || currentImage.id !== lastProjectImg;
-    if (!imgChanged && now - lastProjectMs < 100) return;
-    lastProjectMs = now;
-    if (currentImage) lastProjectImg = currentImage.id;
-    /* Only a new photo invalidates pending projections — see above. */
-    if (imgChanged) projectGen++;
-    var gen = projectGen;
-    var mw = $("markers").offsetWidth, mh = $("markers").offsetHeight;
-    markers.forEach(function(m){
-      if (m.done){ m.img.style.display = "none"; return; }
-      var dist = haversineM(currentPos, { lat: m.lat, lng: m.lng });
-      if (dist > 400){ m.img.style.display = "none"; return; }
-      var brg = bearing(currentPos, { lat: m.lat, lng: m.lng });
-      var diff = angDiff(brg, heading);
-      if (Math.abs(diff) > HFOV / 2 + 15){ m.img.style.display = "none"; return; }
-      var hgt = markerHeight(dist), op = markerOpacity(dist);
-      viewer.project({ lat: m.lat, lng: m.lng }).then(function(pt){
-        if (gen !== projectGen || m.done) return;
-        if (!pt || !isFinite(pt[0]) || !isFinite(pt[1])){ m.img.style.display = "none"; return; }
-        /* The projection is in container CSS pixels, but a point
-           outside the view frustum projects far off-screen — hide it
-           instead of parking a "visible" marker no player can see.
-           The marker's tip sits at the projected point
-           (translate(-50%,-100%)), so it is on screen only while the
-           tip is inside the frame. */
-        if (pt[0] < -40 || pt[0] > mw + 40 || pt[1] < 0 || pt[1] > mh + hgt){ m.img.style.display = "none"; return; }
-        m.img.style.display = "block";
-        m.img.style.left = pt[0].toFixed(1) + "px";
-        m.img.style.top = pt[1].toFixed(1) + "px";
-        sizeMarkerImg(m, hgt);
-        m.img.style.opacity = op.toFixed(2);
-      }).catch(function(){ /* leave hidden this frame */ });
-    });
-  } else {
-    projectMarkersFallback();
-  }
-}
-/* Fallback when viewer.project is unavailable: bearing/distance math,
-   improved so markers ground on the road — base near the bottom of
-   the frame when close, up toward the horizon when far, much bigger
-   up close, fading with distance, hidden behind the camera or >400 m. */
-function projectMarkersFallback(){
-  if (!currentPos || !running) return;
-  var i;
-  for (i = 0; i < markers.length; i++){
-    var m = markers[i];
-    if (m.done){ m.img.style.display = "none"; continue; }
-    var dist = haversineM(currentPos, { lat: m.lat, lng: m.lng });
-    if (dist > 400){ m.img.style.display = "none"; continue; }
-    var brg = bearing(currentPos, { lat: m.lat, lng: m.lng });
-    var diff = angDiff(brg, heading);
-    /* Hide past the screen edge: x reaches 0/100% at exactly ±HFOV/2,
-       so anything further is off-screen even though it is "ahead". */
-    if (Math.abs(diff) > HFOV / 2){ m.img.style.display = "none"; continue; }
-    var xPct = clamp(50 + (diff / (HFOV / 2)) * 50, 0, 100);
-    var yPct = 80 - 30 * clamp(dist / 250, 0, 1);
-    m.img.style.display = "block";
-    m.img.style.left = xPct.toFixed(1) + "%";
-    m.img.style.top = yPct.toFixed(1) + "%";
-    sizeMarkerImg(m, markerHeight(dist));
-    m.img.style.opacity = markerOpacity(dist).toFixed(2);
-  }
-}
-
-/* ── loading ring + prefetch ──────────────────────────────────── */
-/* The first photo takes ~30 s (the Mapillary Graph API itself is
-   slow — 12–24 s per request — so the wait cannot be removed), but
-   the player should SEE it working instead of a black screen. The
-   ring in the centre of the photo area has two modes:
-   - indeterminate (API wait, no bytes flowing): a sweeping arc +
-     elapsed seconds, so it never looks frozen;
-   - determinate (an image download with a known size): the ring
-     fills 0–100% from real byte progress (fetch + ReadableStream).
-   Prefetch keeps the NEXT photos ready while driving: the metadata
-   (Graph API bbox) ahead of the player is fetched in the background
-   so hops find their next photo in the cache instead of waiting on
-   the API, and the next few photos' thumbnails are preloaded so the
-   browser cache is warm. Bounded: one metadata fetch ahead + at
-   most 6 thumb preloads per hop. */
-var ringEl = $("loadRing");
-var ringArc = ringEl.querySelector(".ring-arc");
-var ringLabel = $("loadRingLabel");
-var ringSub = $("loadRingSub");
-var ringTimer = null, ringStartMs = 0, ringMode = "";
-var RING_C = 326.7; // 2 * PI * 52
-var prefetchSet = {};
-function ringShow(sub){
-  ringEl.classList.remove("hidden");
-  ringStartMs = performance.now();
-  ringSetIndet(sub || "FINDING STREET PHOTOS\u2026");
-  if (ringTimer) clearInterval(ringTimer);
-  ringTimer = setInterval(function(){
-    if (ringMode === "indet"){
-      ringLabel.textContent = Math.floor((performance.now() - ringStartMs) / 1000) + "s";
-    }
-  }, 200);
-}
-function ringSetIndet(sub){
-  if (ringEl.classList.contains("hidden")) return;
-  ringMode = "indet";
-  ringEl.classList.add("indet");
-  ringArc.style.strokeDashoffset = "0";
-  ringLabel.textContent = "0s";
-  if (sub) ringSub.textContent = sub;
-}
-function ringSetProg(frac){
-  if (ringEl.classList.contains("hidden")) return;
-  ringMode = "prog";
-  ringEl.classList.remove("indet");
-  ringArc.style.strokeDashoffset = (RING_C * (1 - clamp(frac, 0, 1))).toFixed(1);
-  ringLabel.textContent = Math.round(clamp(frac, 0, 1) * 100) + "%";
-}
-function ringHide(){
-  ringEl.classList.add("hidden");
-  if (ringTimer){ clearInterval(ringTimer); ringTimer = null; }
-  ringMode = "";
-}
-/* Download a URL with byte progress (0..1) — drives the ring while
-   the photo data is actually flowing. Returns true when the whole
-   file arrived (the browser HTTP cache keeps it, so the viewer /
-   preloads can reuse it), null on any failure. */
-function fetchWithProgress(url, onProg){
-  return fetch(url).then(function(resp){
-    if (!resp.ok || !resp.body) return null;
-    var total = parseInt(resp.headers.get("Content-Length") || "0", 10) || 0;
-    var reader = resp.body.getReader();
-    var received = 0;
-    function pump(){
-      return reader.read().then(function(res){
-        if (res.done) return true;
-        received += res.value.length;
-        if (total > 0) onProg(received / total);
-        return pump();
-      });
-    }
-    return pump();
-  }).catch(function(){ return null; });
-}
-/* Prefetch the road ahead while driving: metadata for the photos
-   beyond the current one (so the next hops never wait on the slow
-   Graph API) + the next 4 photos' thumbnails (warms the browser
-   cache). Fire-and-forget, bounded, safe to call on every hop. */
-function prefetchAhead(){
-  if (!currentImage || !currentPos || !running) return;
-  var ahead = destPoint(currentPos, heading, 220);
-  ensureImagesNear(ahead.lat, ahead.lng, 300);
-  var path = walkPath(currentImage, heading, 10);
-  var n = 0, i;
-  for (i = 1; i < path.length && n < 6; i++){
-    var im = imageCache[path[i].id];
-    if (!im || !im.thumb || prefetchSet[im.id]) continue;
-    prefetchSet[im.id] = true;
-    var img = new Image();
-    img.src = im.thumb;
-    n++;
-  }
-}
-
-/* ── driving ──────────────────────────────────────────────────── */
-/* Forward morph: the viewer's own transition is motionless between
-   unrelated photos (MapillaryJS only morphs images in the same SfM
-   merge, close together — the game's hops jump between different
-   sequences/days, so every hop cut instantly). Instead, the CURRENT
-   photo's thumbnail (already in the browser cache from the spawn
-   download / prefetch) is shown full-screen over the viewer the
-   moment a hop starts, and faded out over 550 ms once the new photo
-   arrives — the eye sees A blend into B. The fade fits inside the
-   950 ms hop rhythm. Flat photos only: a 360 photo's thumbnail is
-   the full equirect, which does not match the panned view — pano hops
-   keep the viewer's native morph when the photos are connected. */
-var morphActive = false;
-function morphStart(){
-  if (!currentImage || currentImage.isPano) return;
-  var cached = imageCache[currentImage.id];
-  var thumb = cached && cached.thumb;
-  if (!thumb) return;
-  var layer = $("morphLayer"), img = $("morphImg");
-  if (img.getAttribute("src") !== thumb) img.setAttribute("src", thumb);
-  layer.classList.remove("fade"); // appear instantly — viewer still shows A
-  layer.style.opacity = "1";
-  morphActive = true;
-}
-function morphFade(){
-  if (!morphActive) return;
-  morphActive = false;
-  var layer = $("morphLayer");
-  layer.classList.add("fade");
-  layer.style.opacity = "0";
-}
-function morphHide(){ // instant hide, no fade (load failed / round reset)
-  morphActive = false;
-  var layer = $("morphLayer");
-  layer.classList.remove("fade");
-  layer.style.opacity = "0";
-}
-function doHop(im){
-  hopBusy = true;
-  delete spawnFailed[im.id]; // a deliberate hop honours this photo
-  morphStart();
-  /* If this hop is genuinely stuck (no new photo after 5 s — normal
-     hops take 2-4 s), show the loading ring so the player can see the
-     game is still working, instead of a frozen morph frame. It hides
-     the moment the hop's photo appears (onViewerImage). */
-  if (hopWaitTimer) clearTimeout(hopWaitTimer);
-  hopWaitTimer = setTimeout(function(){
-    hopWaitTimer = null;
-    if (hopBusy && running && !ended){
-      hopWaiting = true;
-      ringShow("LOOKING FOR THE NEXT PHOTO\u2026");
-    }
-  }, 5000);
-  viewer.moveTo(im.id).then(function(){
-    hopBusy = false; // state updates via the viewer's "image" event
-    if (hopWaitTimer){ clearTimeout(hopWaitTimer); hopWaitTimer = null; }
-    hopWaiting = false;
-  }).catch(function(){
-    hopBusy = false;
-    if (hopWaitTimer){ clearTimeout(hopWaitTimer); hopWaitTimer = null; }
-    hopWaiting = false;
-    morphHide();
-    showToast("COULD NOT LOAD THAT PHOTO \u2014 STEER AROUND");
-  });
-}
-function hopForward(){
-  if (!currentImage || hopBusy || !viewer) return;
-  var from = currentPos;
-  /* The road ahead is a photo chain, not a fixed heading: take the
-     best photo in the cone; if the road bends or ends, turn onto the
-     nearest photo not yet driven in any direction; if even that is
-     gone, U-turn onto the nearest photo at all (even one already
-     driven). The heading then follows the road actually driven, so
-     the car keeps morphing through photos instead of stopping. */
-  var nxt = findNextAhead(currentPos, heading, 120);
-  if (!nxt){
-    var seen = {}, id;
-    for (id in visitedImages) seen[id] = true;
-    nxt = nearestPhoto(currentPos, 120, seen);
-  }
-  if (!nxt) nxt = nearestPhoto(currentPos, 120, null);
-  if (nxt){
-    heading = norm360(bearing(from, { lat: nxt.lat, lng: nxt.lng }));
-    doHop(nxt);
-    return;
-  }
-  /* Nothing cached at all in any direction — warm the road in the
-     background and try again on the next hop tick. The game NEVER
-     blocks on the slow API: GAS keeps working and the photo keeps
-     showing while the fetch runs. */
-  warmRoadAhead();
-  showToast("FINDING THE ROAD\u2026");
-}
-function driveLoop(now){
-  if (!running) return;
-  rafId = requestAnimationFrame(driveLoop);
-  /* Safety net: the ring can never stay visible while driving on a
-     shown photo. (It hides in onViewerImage; this covers any path
-     where that hide was skipped.) Not while a hop is genuinely
-     waiting — then the ring is meant to show. */
-  if (!hopWaiting && !ringEl.classList.contains("hidden")) ringHide();
-  var dt = Math.min(100, now - (lastTick || now)); lastTick = now;
-  /* Steering: the wheel angle sets the turn rate smoothly (full lock
-     = 55 deg/sec, the old button rate), so the car drives toward the
-     markers it is aimed at. Keyboard drives the wheel to full lock;
-     the wheel springs back to centre on release. */
-  if (keySteer !== 0){
-    steerAngle = clamp(steerAngle + keySteer * 600 * dt / 1000, -STEER_MAX, STEER_MAX);
-  } else if (!steerHeld){
-    var back = 600 * dt / 1000;
-    if (steerAngle > 0) steerAngle = Math.max(0, steerAngle - back);
-    else if (steerAngle < 0) steerAngle = Math.min(0, steerAngle + back);
-  }
-  var steerVal = steerAngle / STEER_MAX;
-  if (steerVal !== 0){
-    heading = norm360(heading + steerVal * STEER_RATE * dt / 1000);
-    setPov();
-  }
-  setWheel(steerAngle);
-  if (window.Car3D && window.Car3D.setSteer) window.Car3D.setSteer(steerVal);
-  if (gasHeld && !brakeHeld && now - lastHop >= HOP_MS){
-    lastHop = now;
-    hopForward();
-  }
-  projectMarkers();
-}
-
-/* ── round flow ───────────────────────────────────────────────── */
-function endRound(){
-  if (ended) return;
-  ended = true; running = false;
-  if (timerId){ clearInterval(timerId); timerId = null; }
-  if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
-  if (timerFallbackId){ clearTimeout(timerFallbackId); timerFallbackId = null; }
-  if (hopWaitTimer){ clearTimeout(hopWaitTimer); hopWaitTimer = null; }
-  hopWaiting = false;
-  gasHeld = false; brakeHeld = false;
-  steerAngle = 0; steerHeld = false; keySteer = 0; setWheel(0);
-  if (window.Car3D && window.Car3D.setSteer) window.Car3D.setSteer(0);
-  ringHide();
-  if (score > best){
-    best = score;
-    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
-  }
-  $("finalScore").textContent = score;
-  $("finalBest").textContent = "BEST " + best;
-  $("endCar").textContent = "You drove the " + CARS[car].name + " from " + (pick.name || (fmt(pick.lat) + ", " + fmt(pick.lng))) + ".";
-  $("endScreen").classList.remove("hidden");
-  $("driveCtrls").classList.add("hidden");
-}
-function startTimer(){
-  timeLeft = GAME_SECS;
-  $("timeHud").textContent = timeLeft;
-  timerId = setInterval(function(){
-    timeLeft--;
-    $("timeHud").textContent = Math.max(0, timeLeft);
-    if (timeLeft <= 0) endRound();
-  }, 1000);
-}
-/* Start the round timer only once the first photo has actually
-   appeared: moveTo resolving means the viewer has the photo, and the
-   first "image" event means it is shown. Either can fire first, so
-   both paths call this; the first call that finds both true starts
-   the timer. A fallback (set where moveTo resolves) starts it anyway
-   12 s later so a missing event can never stall the round. */
-function maybeStartTimer(){
-  if (timerStarted || ended || !running || !firstPhotoSeen) return;
-  timerStarted = true;
-  if (timerFallbackId){ clearTimeout(timerFallbackId); timerFallbackId = null; }
-  startTimer();
-}
-function resetRun(){
-  score = 0; ended = false; running = false;
-  timerStarted = false; firstPhotoSeen = false;
-  if (timerId){ clearInterval(timerId); timerId = null; }
-  if (timerFallbackId){ clearTimeout(timerFallbackId); timerFallbackId = null; }
-  if (hopWaitTimer){ clearTimeout(hopWaitTimer); hopWaitTimer = null; }
-  hopWaiting = false;
-  markers.forEach(function(m){ if (m.img.parentNode) m.img.parentNode.removeChild(m.img); });
-  markers = []; visitedImages = {}; imageCache = {};
-  prefetchSet = {};
-  steerAngle = 0; steerHeld = false; keySteer = 0; setWheel(0);
-  currentImage = null; currentPos = null; hopBusy = false;
-  $("scoreHud").textContent = "0";
-  /* A popup from the last round (900 ms fade) could still be showing
-     when the next round starts at score 0 — hide it so a stale
-     "+1 RED" never reads as a score that did not change. */
-  if (popTimer){ clearTimeout(popTimer); popTimer = null; }
-  $("pop").style.opacity = "0";
-  morphHide(); // never leave a stale morph frame over the next round
-  $("timeHud").textContent = GAME_SECS;
-  $("bestHud").textContent = best;
-  $("endScreen").classList.add("hidden");
-  $("startScreen").classList.add("hidden");
-  $("hud").classList.remove("hidden");
-  $("carHood").classList.remove("hidden");
-  $("driveCtrls").classList.remove("hidden");
-  if (window.Car3D) window.Car3D.render();
-}
-/* First-photo load guard: the viewer's moveTo has no timeout of its
-   own, so a spawn photo whose image will not download (CDN timeout --
-   seen live Nov 24, 2026: the viewer logged "Request timeout" and the
-   game sat on FINDING STREET PHOTOS forever) used to hang the round
-   with no error and no way out. spawnAttempt guards a late moveTo
-   resolution from starting a round that has since moved on;
-   spawnFailed keeps a late-arriving failed spawn photo from hijacking
-   a round via the viewer's image event (see onViewerImage). */
-var spawnAttempt = 0, spawnFailed = {};
-function startDriving(){
-  if (!tokenOk()){
-    showToast("MAPILLARY TOKEN NOT SET YET — PASTE ONE IN MAPILLARY_TOKEN", 4000);
-    return;
-  }
-  if (!ensureViewer()) return;
-  resetRun();
-  ringShow("FINDING STREET PHOTOS…");
-  showToast("FINDING STREET PHOTOS NEAR " + (pick.name || "THAT SPOT") + "…", 2500);
-  var exclude = {}, triesLeft = 2; // first spawn + 2 retries
-  function backToStart(toast){
-    ringHide();
-    $("startScreen").classList.remove("hidden");
-    $("hud").classList.add("hidden"); $("carHood").classList.add("hidden"); $("driveCtrls").classList.add("hidden");
-    showToast(toast, 3500);
-  }
-  function trySpawn(){
-    findSpawn(pick.lat, pick.lng, exclude).then(function(spawn){
-      if (!spawn){
-        backToStart("NO STREET PHOTOS NEAR THAT SPOT — PICK ANOTHER PLACE");
-        return;
-      }
-      currentImage = spawn;
-      currentPos = { lat: spawn.lat, lng: spawn.lng };
-      visitedImages[spawn.id] = true;
-      /* Drive along the road the spawn was picked for -- the heading
-         findSpawn chose by walking the cached photos, not the photo's
-         own compass direction (which often points at a dead end). */
-      heading = (typeof spawn.roadHeading === "number") ? spawn.roadHeading : (spawn.compassAngle || 0);
-      /* Download the first photo's thumbnail with real byte progress
-         (drives the ring) in parallel with the viewer's own load -- the
-         ring hides when the photo actually appears. If the thumb
-         finishes first, the ring goes back to the elapsed-time sweep
-         until the photo shows. */
-      var thumb0 = (imageCache[spawn.id] && imageCache[spawn.id].thumb) || null;
-      if (thumb0){
-        fetchWithProgress(thumb0, function(frac){ ringSetProg(frac); }).then(function(ok){
-          if (ok && ringMode === "prog") ringSetIndet("LOADING PHOTO…");
-        });
-      }
-      /* Race the first photo's load against a 30 s timer: if it will
-         not load, try the next-best spawn already cached instead of
-         hanging forever. The retry reuses the warm cache, so it costs
-         no slow API fetch. */
-      var myAttempt = ++spawnAttempt, done = false;
-      var timer = setTimeout(function(){ fail(); }, 30000);
-      function fail(){
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        spawnFailed[spawn.id] = true;
-        exclude[spawn.id] = true;
-        if (triesLeft > 0){
-          triesLeft--;
-          showToast("THAT PHOTO WOULD NOT LOAD — TRYING ANOTHER SPOT…", 2500);
-          trySpawn();
-        } else {
-          backToStart("COULD NOT LOAD THE FIRST PHOTO — TRY ANOTHER PLACE");
-        }
-      }
-      viewer.moveTo(spawn.id).then(function(){
-        if (done || myAttempt !== spawnAttempt) return;
-        done = true;
-        clearTimeout(timer);
-        /* Markers go down immediately, from the road already cached
-           around the spawn -- placing them never waits on another slow
-           API fetch. The road keeps warming in the background. */
-        var path = walkPath(spawn, heading, 60);
-        if (path.length > 1) placeMarkersAlong(path, 0);
-        running = true;
-        lastHop = performance.now(); lastTick = 0;
-        /* The timer starts only once the first photo has actually
-           appeared (see maybeStartTimer) — never while it is still
-           loading. Fallback: start it 12 s from now if the photo
-           event never arrives, so the round can never stall. */
-        maybeStartTimer();
-        if (!timerStarted){
-          timerFallbackId = setTimeout(function(){
-            timerFallbackId = null;
-            if (!timerStarted && !ended && running){ timerStarted = true; startTimer(); }
-          }, 12000);
-        }
-        rafId = requestAnimationFrame(driveLoop);
-        projectMarkers();
-        prefetchAhead();
-        warmRoadAhead();
-      }).catch(function(){ fail(); });
-    });
-  }
-  trySpawn();
-}
-$("startBtn").addEventListener("click", startDriving);
-$("againBtn").addEventListener("click", function(){ startDriving(); });
-$("menuBtn").addEventListener("click", function(){ location.href = "season2.html"; });
-
-/* ── controls ─────────────────────────────────────────────────── */
-function holdBtn(el, on, off){
-  function dn(e){ e.preventDefault(); on(); }
-  function up(e){ e.preventDefault(); off(); }
-  el.addEventListener("pointerdown", dn);
-  el.addEventListener("pointerup", up);
-  el.addEventListener("pointerleave", up);
-  el.addEventListener("pointercancel", up);
-  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
-}
-holdBtn($("gasBtn"), function(){ gasHeld = true; }, function(){ gasHeld = false; });
-holdBtn($("brakeBtn"), function(){ brakeHeld = true; }, function(){ brakeHeld = false; });
-
-/* ── steering wheel ───────────────────────────────────────────── */
-/* The wheel is a ring of real Qu33ph marker pens (see the HTML).
-   Drag around it to spin it; the angle is the steering. It springs
-   back to centre when released (see driveLoop). */
-var wheelEl = $("steerWheel");
-var wheelGrab = null; // {id, startAng, startSteer}
-function setWheel(deg){
-  if (wheelEl) wheelEl.style.transform = "rotate(" + deg.toFixed(1) + "deg)";
-}
-function wheelAngleAt(e){
-  var r = wheelEl.getBoundingClientRect();
-  var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  return Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
-}
-function wheelAngDiff(a, b){ var d = (a - b) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; }
-wheelEl.addEventListener("pointerdown", function(e){
-  e.preventDefault();
-  if (wheelGrab) return;
-  try { wheelEl.setPointerCapture(e.pointerId); } catch (err) {}
-  wheelGrab = { id: e.pointerId, startAng: wheelAngleAt(e), startSteer: steerAngle };
-  steerHeld = true;
-});
-wheelEl.addEventListener("pointermove", function(e){
-  if (!wheelGrab || e.pointerId !== wheelGrab.id) return;
-  e.preventDefault();
-  steerAngle = clamp(wheelGrab.startSteer + wheelAngDiff(wheelAngleAt(e), wheelGrab.startAng), -STEER_MAX, STEER_MAX);
-});
-function wheelEnd(e){
-  if (!wheelGrab || (e && e.pointerId !== wheelGrab.id)) return;
-  wheelGrab = null; steerHeld = false;
-}
-wheelEl.addEventListener("pointerup", wheelEnd);
-wheelEl.addEventListener("pointercancel", wheelEnd);
-wheelEl.addEventListener("contextmenu", function(e){ e.preventDefault(); });
-document.addEventListener("keydown", function(e){
-  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W"){ gasHeld = true; e.preventDefault(); }
-  else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S"){ brakeHeld = true; e.preventDefault(); }
-  else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A"){ keySteer = -1; e.preventDefault(); }
-  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D"){ keySteer = 1; e.preventDefault(); }
-});
-document.addEventListener("keyup", function(e){
-  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") gasHeld = false;
-  else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") brakeHeld = false;
-  else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A"){ if (keySteer === -1) keySteer = 0; }
-  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D"){ if (keySteer === 1) keySteer = 0; }
-});
-
-/* ── init ─────────────────────────────────────────────────────── */
-selectCar("audi");
-setPick(SPOTS.ny.lat, SPOTS.ny.lng, "New York");
-$("bestHud").textContent = best;
-$("startBest").textContent = best > 0 ? "BEST " + best : "";
-</script>
-
+<!-- Three.js r160 vendored locally (MIT, see adventures3d/three-LICENSE.txt) so the prototype works offline -->
+<script type="importmap">{"imports":{"three":"./adventures3d/three.module.js","three/addons/utils/BufferGeometryUtils.js":"./adventures3d/BufferGeometryUtils.js","three/addons/loaders/GLTFLoader.js":"./adventures3d/GLTFLoader.js"}}</script>
 <script type="module">
-/* ── 3D cars (Three.js) ───────────────────────────────────────────
-   Real 3D models, rendered as the driver's-POV hood view at the
-   bottom of the screen (same spot/size as the drawn hood):
-   - AUDI: 2015 Audi TTS Coupe (Sketchfab model Coby downloaded),
-     paint re-tinted to his dark Daytona Grey.
-   - FIAT: Fiat 850 Spider (classic Fiat roadster, NOT a 124 —
-     no free 124 model was obtainable; Coby sent this one),
-     paint re-tinted to dark racing green.
-   Both models are normalised to 4 m long, centred, wheels at y=0.
-   THE TWO MODELS FACE OPPOSITE WAYS in their files (proven by
-   rendering each from +Z and -Z): the Audi's front (grille/
-   headlights) is at +Z, the Fiat's front is at -Z. The Fiat is
-   therefore rotated 180 deg in code (CAR3D.rotY) so BOTH fronts
-   point +Z and both cars face the same way on screen — hood at the
-   top, rear bumper at the bottom — with both chase cameras on the
-   -Z (rear) side. (The old build showed the Fiat from its FRONT
-   side instead, which put its headlights at the bottom of the
-   screen — Coby, Nov 23: "the fiat is backwards".) The Audi's
-   rear camera sits HIGH (y 6) so the windshield and hood clear the
-   roof — from a lower rear angle the roof hides them and only
-   roof/rear-window/trunk show. The Fiat's rear camera height is
-   chosen the same way (swept in the render-test harness): high
-   enough that the hood shows over the open cabin. Camera is a
-   HIGH chase view: behind/above the car, looking forward over
-   the whole model (hood, windshield, roof, rear window, trunk all
-   visible). Per-car camera framing: the Fiat 850 is
-   lower/narrower than the TTS, so its camera sits a touch
-   lower/closer to fill the frame the same way. Framing is
-   ASPECT-AWARE (fitFov): the vertical FOV is computed from the
-   model's real bounding-box corners projected onto the camera axes,
-   so the whole car fits at any viewport, and into the visible
-   region above the drive buttons. The old build fixed the
-   HORIZONTAL FOV at 30 deg, which collapsed the vertical FOV to
-   ~20 deg on a phone and ~5 deg on a wide screen — the car was
-   clipped top and bottom at every aspect. Never fix the horizontal
-   FOV again.
-   Rendering is on-demand only (the car never moves): one render when
-   the car is shown/selected/resized, or when the hood becomes
-   visible (a MutationObserver covers the START tap — the old build
-   rendered once while the hood was still hidden, then never again).
-   If a model fails to load, that car's drawn SVG hood returns. */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-var container = document.getElementById('car3d');
-var hoodEl = document.getElementById('carHood');
-var renderer = null, scene = null, camera = null;
-var models = {};                 // which -> THREE.Group
-var ready = { audi: false, fiat: false };
-var failed = { audi: false, fiat: false };
-var current3d = null;            // which car is shown in 3D, or null
+/* ============================== data ============================== */
+const CHARS=[
+ {id:'jump',name:'JUMP',crop:[0.42,0.58],h:1.02},{id:'coby',name:'COBY',crop:[0.50,0.50],h:1.05},
+ {id:'eph3',name:'EPH3',crop:[0.05,0.95],h:0.92},{id:'smok3y',name:'SMOK3Y',crop:[0.05,0.95],h:0.92},
+ {id:'b3ll',name:'B3LL',crop:[0.03,0.97],h:0.85},{id:'bo',name:'BO',crop:[0.03,0.97],h:0.85},
+ {id:'hem',name:'HEM',crop:[0.03,0.97],h:0.82}];
+const ENVS=[
+ {name:'HIGHWAY', width:16, curve:0.0016, hill:0.010, ground:0x5d8a4a, sky:0x8ec9ee, fog:0xa8d4f0, fogFar:340, traffic:0.9},
+ {name:'OPEN COUNTRY', width:8.4, curve:0.004, hill:0.022, ground:0x74a34e, sky:0x9fd3f2, fog:0xbfe0f2, fogFar:320, traffic:0.35},
+ {name:'WINDY BACKROADS', width:7.2, curve:0.011, hill:0.045, ground:0x4c7a3e, sky:0x8fc7e8, fog:0xa9cfae, fogFar:240, traffic:0.25},
+ {name:'SMALL TOWN', width:10.5, curve:0.0022, hill:0.006, ground:0x6f9a55, sky:0xa5d6f5, fog:0xc4e2f2, fogFar:300, traffic:0.55},
+ {name:'QU33PH CITY', width:13.5, curve:0.0012, hill:0.002, ground:0x565d66, sky:0x7f9fd6, fog:0x9db2d9, fogFar:300, traffic:0.85}];
+const ENV_LEN=650, SEG=10, NSEG=58;
+const MARK={red:{v:1,c:0xff4030},green:{v:2,c:0x2fd35f},blue:{v:3,c:0x2f7bff}};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const params=new URLSearchParams(location.search);
 
-// Steering tilt: the classic script feeds steerVal (-1..1) via
-// setSteer() (from the steering wheel). The car banks (roll) into
-// the turn and yaws slightly toward it, easing back to level when
-// the wheel centres. A tiny rAF loop applies the tilt and re-renders
-// only while it is changing — when the car is level and the wheel is
-// centred, no frames are drawn (the old on-demand behaviour).
-var steerVal = 0, tiltCur = 0, tiltLast = 0;
-function setSteer(v){ steerVal = Math.max(-1, Math.min(1, v || 0)); }
-function tiltTick(now){
-  requestAnimationFrame(tiltTick);
-  if (!current3d || !hoodVisible()) return;
-  var dt = Math.min(0.05, (now - (tiltLast || now)) / 1000); tiltLast = now;
-  var k = 1 - Math.pow(0.002, dt);
-  tiltCur += (steerVal - tiltCur) * k;
-  var wrap = models[current3d];
-  if (!wrap) return;
-  if (Math.abs(tiltCur) < 0.001 && Math.abs(steerVal) < 0.001){
-    if (wrap.rotation.z !== 0 || wrap.rotation.y !== 0){
-      wrap.rotation.z = 0; wrap.rotation.y = 0;
-      render();
+/* ============================== renderer/scene ============================== */
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.28;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$('gl').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xa8d4f0,60,340);
+const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.1,900);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+const sun=new THREE.DirectionalLight(0xfff2d8,2.6);
+sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
+sun.shadow.camera.far=220; sun.shadow.bias=-0.0006;
+scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(0xbfe3ff,0x5a7a4a,1.05));
+
+/* sky dome + sun disc + clouds + far hills (all procedural) */
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+/* environment reflections: procedural equirect sky/sun/ground -> PMREM,
+   so the car paint/chrome/glass read shiny like Sintow's cars */
+{const envTex=canvasTex(512,256,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'#2f6db3');gr.addColorStop(.42,'#9fd0f2');gr.addColorStop(.52,'#eaf6ff');
+  gr.addColorStop(.56,'#7d8a72');gr.addColorStop(1,'#3c463a');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const sunG=g.createRadialGradient(w*.72,h*.30,2,w*.72,h*.30,70);
+  sunG.addColorStop(0,'rgba(255,255,240,1)');sunG.addColorStop(.25,'rgba(255,244,200,.85)');
+  sunG.addColorStop(1,'rgba(255,244,200,0)');
+  g.fillStyle=sunG;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,255,255,.75)';
+  for(let i=0;i<9;i++){const y=h*(.30+((i*37)%18)/100);g.fillRect((i*67)%w,y,44+((i*29)%50),5)}});
+ envTex.mapping=THREE.EquirectangularReflectionMapping;
+ const pmrem=new THREE.PMREMGenerator(renderer);
+ scene.environment=pmrem.fromEquirectangular(envTex).texture;
+ envTex.dispose(); pmrem.dispose();}
+const skyTex=canvasTex(16,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
+ gr.addColorStop(0,'#3d7dc4');gr.addColorStop(.55,'#8ec9ee');gr.addColorStop(.8,'#d8eefb');gr.addColorStop(1,'#eef7ee');
+ g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(760,20,14),
+ new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));
+scene.add(sky);
+const hills=new THREE.Group();
+{const hm=new THREE.MeshLambertMaterial({color:0x6f9e7e,fog:false});
+ const hm2=new THREE.MeshLambertMaterial({color:0x7ea6c4,fog:false});
+ for(let i=0;i<26;i++){const a=i/26*Math.PI*2,r=430+((i*73)%140);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(120+((i*41)%90),55+((i*29)%55),7),i%2?hm:hm2);
+  cone.position.set(Math.cos(a)*r,8,Math.sin(a)*r);cone.rotation.y=i*1.7;hills.add(cone)}}
+scene.add(hills);
+const cloudTex=canvasTex(256,128,g=>{g.clearRect(0,0,256,128);
+ for(const[x,y,r]of[[70,82,42],[118,64,52],[168,80,44],[96,88,38],[148,90,36]]){
+  const gr=g.createRadialGradient(x,y,4,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}});
+const clouds=[];
+for(let i=0;i<22;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,opacity:.9,fog:false,depthWrite:false}));
+ s.scale.set(150+((i*53)%130),55+((i*31)%36),1);
+ s.position.set(((i*197)%900)-450,120+((i*47)%90),((i*311)%900)-450);clouds.push(s);scene.add(s)}
+
+/* ============================== procedural textures ============================== */
+function roadTexture(lanes,centerYellow){
+ return canvasTex(512,512,(g,w,h)=>{
+  g.fillStyle='#33373d';g.fillRect(0,0,w,h);
+  for(let i=0;i<5200;i++){g.fillStyle=`rgba(${140+Math.random()*90|0},${145+Math.random()*90|0},${150+Math.random()*90|0},${Math.random()*.16})`;
+   g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+  for(let i=0;i<26;i++){g.fillStyle=`rgba(0,0,0,${.05+Math.random()*.1})`;
+   g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*70,8+Math.random()*26,Math.random()*3,0,7);g.fill()}
+  // wheel-polish bands
+  for(let l=0;l<lanes;l++){const cx=(l+.5)/lanes*w;
+   g.fillStyle='rgba(0,0,0,.13)';g.fillRect(cx-w/lanes*.30,0,w/lanes*.16,h);g.fillRect(cx+w/lanes*.14,0,w/lanes*.16,h)}
+  g.fillStyle='#f4f6f2';g.fillRect(10,0,9,h);g.fillRect(w-19,0,9,h);           // edge lines
+  for(let l=1;l<lanes;l++){const x=l/lanes*w;
+   if(centerYellow&&l===lanes/2){g.fillStyle='#f2c531';g.fillRect(x-13,0,8,h);g.fillRect(x+5,0,8,h)}
+   else{g.fillStyle='#eef2ee';for(let y=0;y<h;y+=128)g.fillRect(x-5,y+8,10,64)}} // lane dashes
+ })}
+function buildingTexture(base,win,cols,rows,signBand){
+ return canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.08})`;g.fillRect(Math.random()*w,Math.random()*h,3,3)}
+  const top=signBand?46:16, cw=w/cols, ch=(h-top-14)/rows;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+   const lit=Math.random()<.28;
+   g.fillStyle=lit?'#ffe9a8':win;
+   g.fillRect(c*cw+cw*.22,top+r*ch+ch*.2,cw*.56,ch*.58);
+   g.fillStyle='rgba(255,255,255,.35)';g.fillRect(c*cw+cw*.22,top+r*ch+ch*.2,cw*.56,4)}
+  if(signBand){g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,0,w,40)}
+ })}
+const SIGN_WORDS=['QU33PH MART','PEEF DINER','MARKER MOTEL','BLUE CAP BAKERY','GREEN LINE GARAGE','RED TIP ARCADE',
+ 'COFFEE & CAPS','BOOKS','FARM STAND','HOTEL QU33PH','NOODLES','BIKE SHOP','PIZZA','MARKERS R US','TANEY TOWN CAFE','GROCERY'];
+const SIGN_COLS=['#c22e1f','#1c5fc4','#178a43','#d97a06','#6a3ec9','#0e7d86'];
+function signTexture(word,col){return canvasTex(512,96,(g,w,h)=>{
+ g.fillStyle='#f7f3e8';g.fillRect(0,0,w,h);g.strokeStyle=col;g.lineWidth=10;g.strokeRect(6,6,w-12,h-12);
+ g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+ let fs=54;g.font=`900 ${fs}px system-ui,sans-serif`;
+ while(g.measureText(word).width>w-44&&fs>18){fs-=3;g.font=`900 ${fs}px system-ui,sans-serif`}
+ g.fillText(word,w/2,h/2+2)})}
+const markerTex={},charTex={};
+const texLoader=new THREE.TextureLoader();
+/* NOTE: the source art files marker-green.png / marker-blue.png are colour-
+   swapped (the "green" file pictures a blue marker and vice versa), so load
+   them crossed — the marker you SEE is the colour that scores. */
+const MARKER_FILE={red:'marker-red.png',green:'marker-blue.png',blue:'marker-green.png'};
+for(const c of['red','green','blue']){markerTex[c]=texLoader.load(`adventures3d/${MARKER_FILE[c]}`);markerTex[c].colorSpace=THREE.SRGBColorSpace}
+for(const ch of CHARS){charTex[ch.id]=texLoader.load(`adventures3d/char-${ch.id}.png`,()=>{if(typeof applyChar==='function'&&selChar===ch.id)applyChar()});charTex[ch.id].colorSpace=THREE.SRGBColorSpace}
+
+/* ============================== instanced pools ============================== */
+const dummy=new THREE.Object3D(), tmpC=new THREE.Color(), ZERO=new THREE.Matrix4().makeScale(0,0,0);
+function inst(geo,mat,count,shadow=false){const m=new THREE.InstancedMesh(geo,mat,count);
+ m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;
+ if(shadow){m.castShadow=true}m.receiveShadow=true;scene.add(m);return m}
+const planeGeo=new THREE.PlaneGeometry(1,1); planeGeo.rotateX(-Math.PI/2);
+const boxGeo=new THREE.BoxGeometry(1,1,1);
+const lam=c=>new THREE.MeshLambertMaterial({color:c});
+
+const road2=inst(planeGeo,new THREE.MeshLambertMaterial({map:roadTexture(2,true)}),NSEG);
+const road4=inst(planeGeo,new THREE.MeshLambertMaterial({map:roadTexture(4,false)}),NSEG);
+const groundM=inst(planeGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG);
+const fieldM=inst(planeGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*2);
+const trunkM=inst(new THREE.CylinderGeometry(.16,.24,1.6,6),lam(0x6b4a2f),NSEG*5);
+const pineM=inst(new THREE.ConeGeometry(1.5,4.4,8),new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*5,true);
+const leafM=inst(new THREE.IcosahedronGeometry(1.7,1),new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*5,true);
+const buildM=inst(boxGeo,new THREE.MeshLambertMaterial({map:buildingTexture('#b8b0a2','#33414f',5,6,true)}),NSEG*4,true);
+const towerM=inst(boxGeo,new THREE.MeshLambertMaterial({map:buildingTexture('#8d99a8','#2c3e50',7,14,false)}),NSEG*4,true);
+const roofM=inst(new THREE.ConeGeometry(.78,1,4),new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*4,true);
+const awnM=inst(boxGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*4);
+const barnM=inst(boxGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*4,true);
+const poleM=inst(new THREE.CylinderGeometry(.07,.09,5.6,6),lam(0x3c454f),NSEG*2);
+const lampM=inst(new THREE.SphereGeometry(.24,8,6),new THREE.MeshBasicMaterial({color:0xfff3c4}),NSEG*2);
+const railM=inst(boxGeo,lam(0xb9c2ca),NSEG*2);
+const fenceM=inst(boxGeo,lam(0x8a6a44),NSEG*4);
+const baleM=inst(new THREE.CylinderGeometry(.85,.85,1.3,10),lam(0xd9b95e),NSEG*2,true);
+const coneM=inst(new THREE.ConeGeometry(.34,.8,8),lam(0xe8641e),NSEG*2);
+const rockM=inst(new THREE.IcosahedronGeometry(1,0),lam(0x8b9096),NSEG*2,true);
+const ringM=inst(new THREE.RingGeometry(.55,.8,24).rotateX(-Math.PI/2),
+ new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,side:THREE.DoubleSide}),120);
+const markerM={};
+for(const c of['red','green','blue'])
+ markerM[c]=inst(new THREE.PlaneGeometry(.95,1.7),
+  new THREE.MeshBasicMaterial({map:markerTex[c],transparent:true,alphaTest:.08,side:THREE.DoubleSide}),48);
+/* sign boards: small pool, shared original-sign textures */
+const signPool=[];
+{const geo=new THREE.PlaneGeometry(1,1);
+ for(let i=0;i<110;i++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+  m.visible=false;scene.add(m);signPool.push(m)}}
+const signTexes=SIGN_WORDS.map((w,i)=>signTexture(w,SIGN_COLS[i%SIGN_COLS.length]));
+const gantryPool=[];
+for(let i=0;i<10;i++){const g=new THREE.Group();
+ const pm=lam(0x4a545e);
+ for(const sx of[-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(.28,7.6,.28),pm);
+  post.position.set(sx*7.4,3.8,0);g.add(post)}
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(15.2,.3,.3),pm);bar.position.y=7.5;g.add(bar);
+ g.visible=false;scene.add(g);gantryPool.push(g)}
+let gantryCursor=0;
+/* ---- vertical world pools: slabs, tops, supports, curbs, buckets ---- */
+const platM=inst(boxGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*8,true);
+const platTopM=inst(planeGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*8);
+const supportM=inst(boxGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*16,true);
+const curbM=inst(boxGeo,new THREE.MeshLambertMaterial({color:0xffffff}),NSEG*16);
+const bucketM=inst(new THREE.CylinderGeometry(1,0.78,1,14,1,true),
+ new THREE.MeshLambertMaterial({color:0xb9c0c8,side:THREE.DoubleSide}),NSEG*2,true);
+const cabinetTex=canvasTex(256,256,(g,w,h)=>{
+ g.fillStyle='#3a2a63';g.fillRect(0,0,w,h);
+ g.fillStyle='#120e24';g.fillRect(28,24,w-56,128);
+ g.fillStyle='#5ec8ff';g.fillRect(40,36,w-80,104);
+ g.fillStyle='#ffd23e';g.beginPath();g.arc(w/2,88,26,0,7);g.fill();
+ g.fillStyle='#ff4030';g.fillRect(w/2-4,60,8,20);
+ g.fillStyle='#241a45';g.fillRect(20,166,w-40,66);
+ for(let i=0;i<4;i++){g.fillStyle=['#ff4030','#2fd35f','#2f7bff','#ffd23e'][i];
+  g.beginPath();g.arc(58+i*46,196,13,0,7);g.fill()}
+ g.fillStyle='#fff';g.font='900 24px system-ui';g.textAlign='center';
+ g.fillText('QU33PH',w/2,22)});
+const platSignPool=[];
+{const geo=new THREE.PlaneGeometry(1,1);
+ for(let i=0;i<36;i++){const m=new THREE.Mesh(geo,
+   new THREE.MeshBasicMaterial({transparent:true,alphaTest:.06,side:THREE.DoubleSide}));
+  m.visible=false;scene.add(m);platSignPool.push(m)}}
+let platSignCursor=0;
+
+/* ============================== road generation ============================== */
+let slots=[], markers=[], gen=null, signCursor=0;
+const envOf=dist=>ENVS[Math.floor(Math.max(0,dist)/ENV_LEN)%ENVS.length];
+const envIdxOf=dist=>Math.floor(Math.max(0,dist)/ENV_LEN)%ENVS.length;
+function segAt(idx){const s=slots[((idx%NSEG)+NSEG)%NSEG];return s&&s.idx===idx?s:null}
+function frameAt(dist,lat=0){
+ const idx=Math.floor(dist/SEG), s=segAt(idx); if(!s)return null;
+ const t=(dist-idx*SEG)/SEG, n=segAt(idx+1);
+ let cx,cy,cz,h;
+ if(n){cx=lerp(s.cx,n.cx,t);cy=lerp(s.cy,n.cy,t);cz=lerp(s.cz,n.cz,t);
+  let dh=n.heading-s.heading; while(dh>Math.PI)dh-=2*Math.PI; while(dh<-Math.PI)dh+=2*Math.PI;
+  h=s.heading+dh*t}
+ else{const fx=Math.sin(s.heading),fz=-Math.cos(s.heading);
+  cx=s.cx+fx*SEG*t;cz=s.cz+fz*SEG*t;cy=s.cy+s.slope*SEG*t;h=s.heading}
+ const rx=Math.cos(h),rz=Math.sin(h);
+ return{x:cx+rx*lat,y:cy,z:cz+rz*lat,heading:h,env:s.env,width:s.width,
+  slope:n?(n.cy-s.cy)/SEG:s.slope,seg:s};
+}
+function setInst(mesh,i,x,y,z,yaw,pitch,sx,sy,sz,color){
+ dummy.position.set(x,y,z);dummy.rotation.order='YXZ';
+ dummy.rotation.set(pitch||0,yaw||0,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
+ mesh.setMatrixAt(i,dummy.matrix); if(color!==undefined)mesh.setColorAt(i,tmpC.set(color));
+}
+function clearInst(mesh,i){mesh.setMatrixAt(i,ZERO)}
+
+/* ============================== vertical world ==============================
+   Every 30 segments (300 m) each environment builds an elevated route:
+   ramp up beside the road -> rooftop / elevated lane run -> a GAP to jump ->
+   bridge across the road -> other-side roofs -> ramp back down. The other
+   side gets a floating stair of QU33PH platforms (cabinets, buckets, giant
+   markers, hay bales, rock ledges) climbing to a blue marker. Pieces are
+   pure functions of the segment, so redecoration reproduces them exactly.
+   h0/h1 = height above the road surface at the piece ends. */
+function verticalPieces(s){
+ if(s.idx<6)return[];
+ const env=s.env.name,half=s.width/2,p=((s.idx%30)+30)%30,cycle=Math.floor(s.idx/30);
+ const r=rng(cycle*99991+envIdxOf(s.dist)*131+7);
+ const side=r()<.5?-1:1;
+ const d0=s.dist,d1=d0+SEG;
+ const routeLat=side*(half+4.4),routeW=6.6;
+ const pieces=[];
+ const routeKind=env==='SMALL TOWN'||env==='QU33PH CITY'?'roof':
+   env==='OPEN COUNTRY'?'barnroof':env==='HIGHWAY'?'lane':'ledge';
+ const routeCol={roof:env==='QU33PH CITY'?0x4a5568:0x7a4a3a,barnroof:0x8a3a2e,
+   lane:0x3a3f46,ledge:0x7d838a}[routeKind];
+ const topCol={roof:0x9a6a52,barnroof:0xa84a3a,lane:0x454b54,ledge:0x99a0a6}[routeKind];
+ const add=(dd0,dd1,lat,w,h0,h1,kind,col,top,solid)=>{
+  pieces.push({d0:dd0,d1:dd1,l0:lat-w/2,l1:lat+w/2,h0,h1,kind,col,top,solid:!!solid})};
+ /* main elevated route */
+ const H={0:[0,1.7],1:[1.7,3.4],2:[3.4,5],3:[5,5],4:[5,5],5:[5,5],6:[5,5],7:[5,5],
+  8:[5,5],10:[5,5],12:[5,5],13:[5,5],14:[5,5],15:[5,3.4],16:[3.4,1.7],17:[1.7,0]}[p];
+ if(H){
+  const lat=p>=12?-routeLat:routeLat;
+  const solid=routeKind==='roof'||routeKind==='barnroof';
+  add(d0-.3,d1+.3,lat,routeW,H[0],H[1],p<3||p>14?'ramp':routeKind,routeCol,topCol,solid&&p>=2&&p<=15);
+ }
+ if(p===11) /* bridge across the whole road, drive under it or over it */
+  add(d0-.3,d1+.3,0,Math.abs(routeLat)*2+routeW,5,5,'bridge',0x2e6fc2,0x4a90e0,false);
+ /* floating stair platforms on the opposite side, climbing to a blue */
+ const stairKinds={ 'HIGHWAY':['cabinet','bucket','markerplat','cabinet'],
+   'OPEN COUNTRY':['bale','bucket','bale','markerplat'],
+   'WINDY BACKROADS':['rock','bucket','rock','markerplat'],
+   'SMALL TOWN':['cabinet','bucket','cabinet','markerplat'],
+   'QU33PH CITY':['cabinet','markerplat','bucket','cabinet']}[env];
+ const stairAt={2:2.0,4:3.4,6:4.8,8:6.2};
+ if(stairAt[p]!==undefined){
+  const kind=stairKinds[(p/2-1)|0],h=stairAt[p];
+  const col={cabinet:0x3a2a63,bucket:0xb9c0c8,markerplat:0x2f7bff,bale:0xd9b95e,rock:0x8b9096}[kind];
+  add(d0-2.5,d1+2.5,-routeLat,6.2,h,h,kind,col,0xf2c531,
+   kind==='cabinet'||kind==='bucket'||kind==='bale'||kind==='rock');
+ }
+ if(p===10) /* top platform over the road edge, blue marker country */
+  add(d0-2,d1+2,-side*(half+1.5),6.4,6.2,6.2,'markerplat',0x2f7bff,0xffd23e,false);
+ return pieces;
+}
+/* highest drivable surface at (dist,lat) reachable from refY (step-up <=1.15,
+   so overhead bridges don't grab a car driving underneath them) */
+function groundH(dist,lat,refY){
+ let best=0;const idx=Math.floor(dist/SEG);
+ for(let j=idx-2;j<=idx+2;j++){const s=segAt(j);if(!s||!s.plats)continue;
+  for(const pc of s.plats){
+   if(dist<pc.d0-.4||dist>pc.d1+.4||lat<pc.l0-.5||lat>pc.l1+.5)continue;
+   const t=clamp((dist-pc.d0)/Math.max(1,pc.d1-pc.d0),0,1);
+   const h=lerp(pc.h0,pc.h1,t);
+   if(h<=refY+1.15&&h>best)best=h}}
+ return best;
+}
+/* solid structure side at (dist,lat) taller than the car can step onto */
+function wallAt(dist,lat,yOff){
+ const idx=Math.floor(dist/SEG);
+ for(let j=idx-2;j<=idx+2;j++){const s=segAt(j);if(!s||!s.plats)continue;
+  for(const pc of s.plats){
+   if(!pc.solid)continue;
+   if(dist<pc.d0||dist>pc.d1||lat<pc.l0||lat>pc.l1)continue;
+   const t=clamp((dist-pc.d0)/Math.max(1,pc.d1-pc.d0),0,1);
+   if(lerp(pc.h0,pc.h1,t)>yOff+1.15)return true}}
+ return false;
+}
+function decorateSegment(s){
+ const r=rng(s.idx*2654435761+97), env=s.env, slot=((s.idx%NSEG)+NSEG)%NSEG;
+ const fx=Math.sin(s.heading),fz=-Math.cos(s.heading),rx=Math.cos(s.heading),rz=Math.sin(s.heading);
+ const P=(lat,along,y)=>[s.cx+rx*lat+fx*along,s.cy+y,s.cz+rz*lat+fz*along];
+ const yaw=-s.heading, pitch=Math.atan(s.slope), half=s.width/2;
+ s.plats=verticalPieces(s);
+ const routeSide=s.plats.length?Math.sign((s.plats[0].l0+s.plats[0].l1)/2)||1:0;
+ /* road + ground */
+ const isHwy=env.name==='HIGHWAY'||env.name==='QU33PH CITY';
+ setInst(isHwy?road4:road2,slot,...P(0,SEG/2,.02),yaw,pitch,s.width,1,SEG+1.2);
+ clearInst(isHwy?road2:road4,slot);
+ setInst(groundM,slot,...P(0,SEG/2,-.06),yaw,pitch,140,1,SEG+1.4,
+  tmpC.set(env.ground).offsetHSL(0,0,(r()-.5)*.035).getHex());
+ /* field patches (country) / sidewalk slabs (town/city) */
+ for(let k=0;k<2;k++){const side=k?1:-1;
+  if(env.name==='OPEN COUNTRY'){
+   const cols=[0x86b356,0xc9b458,0x6da04c,0xa8a24e,0x7fae57];
+   setInst(fieldM,slot*2+k,...P(side*(half+26),SEG/2,-.02),yaw,pitch,46,1,SEG+1.2,cols[(s.idx>>2+k)%cols.length])}
+  else if(env.name==='SMALL TOWN'||env.name==='QU33PH CITY')
+   setInst(fieldM,slot*2+k,...P(side*(half+1.6),SEG/2,.05),yaw,pitch,3.2,1,SEG+1.1,0x9aa0a6);
+  else clearInst(fieldM,slot*2+k)}
+ /* guardrails on highway + sharp backroad bends */
+ for(let k=0;k<2;k++){const side=k?1:-1;
+  if(env.name==='HIGHWAY'||(env.name==='WINDY BACKROADS'&&Math.abs(s.curve)>.007))
+   setInst(railM,slot*2+k,...P(side*(half+.55),SEG/2,.55),yaw,pitch,.14,.5,SEG+.6);
+  else clearInst(railM,slot*2+k)}
+ /* streetlights town/city/highway */
+ for(let k=0;k<2;k++){const side=k?1:-1,i=slot*2+k;
+  if((env.name==='SMALL TOWN'||env.name==='QU33PH CITY'||isHwy)&&s.idx%2===k){
+   const[x,y,z]=P(side*(half+1.1),SEG/2,0);
+   setInst(poleM,i,x,y+2.8,z,0,0,1,1,1);
+   setInst(lampM,i,x,y+5.75,z,0,0,1,1,1)}
+  else{clearInst(poleM,i);clearInst(lampM,i)}}
+ /* trees */
+ for(let k=0;k<5;k++){const i=slot*5+k,side=r()<.5?-1:1;
+  const density={'HIGHWAY':.35,'OPEN COUNTRY':.4,'WINDY BACKROADS':.95,'SMALL TOWN':.45,'QU33PH CITY':.22}[env.name];
+  if(r()>density){clearInst(trunkM,i);clearInst(pineM,i);clearInst(leafM,i);continue}
+  let lat=side*(half+3.5+r()*22);
+  if(s.plats.length&&side===routeSide&&Math.abs(lat)<half+9)lat=side*(half+10+r()*16);
+  const along=r()*SEG,sc=.8+r()*1.15;
+  const[x,y,z]=P(lat,along,0);
+  setInst(trunkM,i,x,y+.8*sc,z,0,0,sc,sc,sc);
+  const green=tmpC.setHSL(.29+r()*.06,.5,.24+r()*.15).getHex();
+  if(r()<.5){setInst(pineM,i,x,y+(1.6+2.2)*sc,z,r()*3,0,sc,sc,sc,green);clearInst(leafM,i)}
+  else{setInst(leafM,i,x,y+3.1*sc,z,r()*3,0,sc,sc*.9,sc,green);clearInst(pineM,i)}}
+ /* buildings / barns / houses */
+ for(let k=0;k<4;k++){const i=slot*4+k,side=k%2?1:-1;
+  clearInst(buildM,i);clearInst(towerM,i);clearInst(roofM,i);clearInst(awnM,i);clearInst(barnM,i);
+  const along=(k>>1)*SEG/2+SEG/4+(r()-.5)*2;
+  if(env.name==='QU33PH CITY'){
+   if(s.plats.length&&side===routeSide){/* roof route building drawn below */}
+   else if(r()<.88){const w=9+r()*7,d=9+r()*7,hgt=13+r()*30,lat=side*(half+4.5+w/2);
+    const[x,y,z]=P(lat,along,0);
+    setInst(towerM,i,x,y+hgt/2,z,yaw,0,w,hgt,d,
+     tmpC.setHSL(.6,.06+r()*.1,.55+r()*.26).getHex());
+    if(r()<.4)placeSign(P,side*(half+4.25),along,5.2,yaw,6.5,r)}}
+  else if(env.name==='SMALL TOWN'){
+   if(s.plats.length&&side===routeSide){/* roof route building drawn below */}
+   else if(r()<.8){const w=7+r()*4,d=6+r()*3,hgt=4+r()*3.4,lat=side*(half+3.1+d/2);
+    const[x,y,z]=P(lat,along,0);
+    setInst(buildM,i,x,y+hgt/2,z,yaw,0,w,hgt,d,
+     tmpC.setHSL(r(),.32,.55+r()*.22).getHex());
+    setInst(roofM,i,x,y+hgt+1.0,z,yaw+Math.PI/4,0,w*.98,2.0,d*.98,
+     [0x8a4a3a,0x5a5f6a,0x74553a][(r()*3)|0]);
+    const[ax,ay,az]=P(side*(half+2.45),along,0);
+    setInst(awnM,i,ax,ay+2.55,az,yaw,.38,w*.72,.1,1.25,SIGN_COLS[(r()*6)|0]);
+    if(r()<.8)placeSign(P,side*(half+2.95),along,3.55,yaw,Math.min(w*.9,7),r)}}
+  else if(env.name==='OPEN COUNTRY'&&k<2&&r()<.16&&!(s.plats.length&&side===routeSide)){ /* barn */
+   const w=8+r()*3,d=6+r()*2,hgt=5+r()*1.5,lat=side*(half+13+r()*10);
+   const[x,y,z]=P(lat,along,0);
+   setInst(barnM,i,x,y+hgt/2,z,yaw,0,w,hgt,d,0xa83a2e);
+   setInst(roofM,i,x,y+hgt+1.2,z,yaw+Math.PI/4,0,w*.98,2.4,d*.98,0x6e6a63)}
+  else if(env.name==='HIGHWAY'&&k===0&&s.idx%14===0){ /* gantry sign */
+   placeSign(P,0,SEG/2,6.1,yaw,11,r,true)}}
+ /* fences country/backroads */
+ for(let k=0;k<4;k++){const i=slot*4+k,side=k<2?-1:1,railY=k%2?.78:.34;
+  if(env.name==='OPEN COUNTRY'||env.name==='WINDY BACKROADS')
+   setInst(fenceM,i,...P(side*(half+2.2),SEG/2,railY),yaw,pitch,.1,.16,SEG+.4);
+  else clearInst(fenceM,i)}
+ /* hay bales / rocks / cones */
+ for(let k=0;k<2;k++){const i=slot*2+k,side=r()<.5?-1:1;
+  if(env.name==='OPEN COUNTRY'&&r()<.4)
+   setInst(baleM,i,...P(side*(half+7+r()*16),r()*SEG,.85),r()*3,Math.PI/2,1,1,1);
+  else clearInst(baleM,i);
+  if(env.name==='WINDY BACKROADS'&&r()<.5){const sc=.5+r()*1.3;
+   setInst(rockM,i,...P(side*(half+2.5+r()*7),r()*SEG,sc*.4),r()*3,0,sc,sc*.75,sc)}
+  else clearInst(rockM,i);
+  if((env.name==='SMALL TOWN'||env.name==='QU33PH CITY')&&r()<.22)
+   setInst(coneM,i,...P(side*(half-1),r()*SEG,.4),0,0,1,1,1);
+  else clearInst(coneM,i)}
+ /* ---- vertical pieces: slabs, tops, supports, curbs ---- */
+ {let pi=slot*8,si=slot*16,ci=slot*16,bi=slot*2;
+  const platEnd=(slot+1)*8,supEnd=(slot+1)*16;
+  for(const pc of s.plats){
+   if(pi>=platEnd)break;
+   const midD=(pc.d0+pc.d1)/2,along=midD-s.dist,len=pc.d1-pc.d0;
+   const latC=(pc.l0+pc.l1)/2,w=pc.l1-pc.l0,hMid=(pc.h0+pc.h1)/2;
+   const slabPitch=Math.atan(s.slope+(pc.h1-pc.h0)/Math.max(1,len));
+   const[x,y,z]=P(latC,along,0);
+   const thick=pc.kind==='bridge'?.55:.45;
+   if(pc.kind==='bucket'&&bi<(slot+1)*2){
+    setInst(bucketM,bi++,x,y+hMid/2,z,yaw,0,w*.52,hMid,w*.52);
+    setInst(platM,pi,x,y+hMid-thick/2,z,yaw,slabPitch,w,thick,len,pc.col);
+    setInst(platTopM,pi,x,y+hMid+.03,z,yaw,slabPitch,w-.3,1,len-.3,0x8f979f);pi++;
+   }else{
+    setInst(platM,pi,x,y+hMid-thick/2,z,yaw,slabPitch,w,thick,len,pc.col);
+    setInst(platTopM,pi,x,y+hMid+.03,z,yaw,slabPitch,w-.25,1,len-.25,pc.top);pi++;
+    /* structure underneath */
+    if(pc.solid&&hMid>1.2){ /* building / cabinet / barn body */
+     if(si<supEnd)setInst(supportM,si++,x,y+(hMid-thick)/2,z,yaw,0,w-.5,hMid-thick,len-.5,
+       pc.kind==='cabinet'?0x3a2a63:pc.kind==='barnroof'?0xa83a2e:
+       env.name==='QU33PH CITY'?0x8d99a8:0xb8a888);
+     if(pc.kind==='cabinet'||pc.kind==='markerplat'){
+      const m=platSignPool[platSignCursor++%platSignPool.length];
+      const fx2=Math.sin(s.heading),fz2=-Math.cos(s.heading);
+      m.position.set(x+fx2*(len/2+.06),y+hMid/2,z+fz2*(len/2+.06));
+      m.rotation.set(0,yaw+Math.PI,0);m.scale.set(w*.92,hMid*.92,1);
+      m.material.map=pc.kind==='cabinet'?cabinetTex:markerTex.blue;
+      m.material.needsUpdate=true;m.visible=true;
+     }
+     if((pc.kind==='roof'||pc.kind==='barnroof')&&hMid>=4.9)
+      placeSign(P,routeSide*(half+.95),along,3.4,yaw,6.5,r);
+    }else if(hMid>1.4){ /* pillars — drive under between them */
+     for(const[dl,da]of[[-1,-1],[1,-1],[-1,1],[1,1]]){
+      if(si>=supEnd)break;
+      const[px,py,pz]=P(latC+dl*(w/2-.5),along+da*(len/2-.8),0);
+      const ph=Math.max(.5,hMid-thick);
+      setInst(supportM,si++,px,py+ph/2,pz,yaw,0,.42,ph,.42,0x5a646e);
+     }
     }
-    return;
-  }
-  // Bank into the turn (roll around the forward axis) + a slight yaw
-  // toward it, so the car is visibly leaning at the markers it is
-  // aimed at. Signs: left turn (steerVal<0) tips the top to the
-  // car's left (+X, screen-left) and points the nose left.
-  wrap.rotation.z = tiltCur * 0.10;   // ~6 deg max roll
-  wrap.rotation.y = -tiltCur * 0.08;  // ~5 deg max yaw
-  render();
-}
-requestAnimationFrame(tiltTick);
-
-// which -> { file, paint material name, paint colour, Y-rotation }
-// The two models face OPPOSITE ways in their files (Audi front +Z,
-// Fiat front -Z), so the Fiat is rotated 180 deg in code (rotY) so
-// BOTH fronts point +Z — both cars then face the same way on screen
-// (hood at the top, rear bumper at the bottom), with both chase
-// cameras on the -Z (rear) side. Coby, Nov 23: "the fiat is
-// backwards" — before this rotation the Fiat showed front-first.
-var CAR3D = {
-  audi: { file: 'models/audi-tts.glb', paint: 'carpaint', color: 0x3a3d43, rotY: 0 },
-  fiat: { file: 'models/fiat-850.glb', paint: 'paint',    color: 0x14532d, rotY: Math.PI }
-};
-
-// which -> high chase camera { pos, lookAt target }. BOTH cameras
-// sit on the -Z (rear) side now that the Fiat is rotated 180 deg in
-// code (see CAR3D.rotY) so its front points +Z like the Audi's.
-// Audi: HIGH (y 6) so the windshield and hood clear the roof —
-// proven by centreline sampling: from y 5 the hood is only a 28px
-// sliver, from y 6 it is a clear band above the windshield. Fiat:
-// rear (-Z) side at y 5.5 — swept in the render-test harness
-// (fiat-sweep.js, heights 3.5–6.5): the old claim that the hood
-// hides behind the cabin from the rear is WRONG — at y 5.5 the hood
-// is a clear green band above the windshield, with the whole car
-// (hood, windshield, cabin, rear deck, rear bumper) visible. At
-// y 3.5 the hood is only a thin strip; at y 6.5 the car shrinks
-// for no gain. fitFov() below handles the exact FOV per car and
-// viewport.
-var CAM3D = {
-  audi: { pos: [0, 6.0, -4.0], tgt: [0, 0.5, 0] },
-  fiat: { pos: [0, 5.5, -5.2], tgt: [0, 0.5, 0] }
-};
-var camFor = 'audi';
-function applyCam(which){
-  var c = CAM3D[which];
-  camFor = which;
-  camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
-  camera.lookAt(c.tgt[0], c.tgt[1], c.tgt[2]);
-}
-
-function hoodVisible(){
-  return hoodEl && !hoodEl.classList.contains('hidden') && container.clientWidth > 0;
-}
-function fitFov(){
-  // Fit the WHOLE car in the band at any aspect — and ABOVE the drive
-  // buttons. Project the model's real bounding-box corners onto the
-  // camera axes and set the VERTICAL FOV from the car's actual
-  // angular height (horizontal follows from the aspect; the car's
-  // width never binds). The visible region is the top of the band
-  // minus the drive-button strip at the bottom (#driveCtrls is
-  // measured live, so this holds on any phone): the car is fitted
-  // into that region with a small margin and raised so its centre
-  // sits at the region's centre — otherwise the rear bumper hides
-  // behind the buttons and the car still reads as "cut off", which
-  // is exactly what Coby's phone showed. Never fix the horizontal
-  // FOV: the old build fixed it at 30 deg, which collapsed the
-  // vertical FOV to ~20 deg on a phone and ~5 deg on a wide screen.
-  var aspect = container.clientWidth / Math.max(1, container.clientHeight);
-  camera.aspect = aspect;
-  var g = models[camFor];
-  if (!g) { camera.fov = 40; camera.updateProjectionMatrix(); return; }
-  var bandH = container.clientHeight;
-  var ctrls = document.getElementById('driveCtrls');
-  var btnH = (ctrls && !ctrls.classList.contains('hidden')) ? ctrls.offsetHeight : 0;
-  var visFrac = Math.max(0.5, Math.min(1, (bandH - btnH) / Math.max(1, bandH)));
-  var box = new THREE.Box3().setFromObject(g);
-  var base = CAM3D[camFor].tgt.slice();
-  var pos = camera.position;
-  var tanHalf = 0.3;
-  for (var pass = 0; pass < 3; pass++) {
-    camera.lookAt(base[0], base[1], base[2]);
-    var d = new THREE.Vector3(base[0]-pos.x, base[1]-pos.y, base[2]-pos.z).normalize();
-    var r = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0,1,0)).normalize();
-    var u = new THREE.Vector3().crossVectors(r, d);
-    var minU = Infinity, maxU = -Infinity, maxR = 0;
-    for (var i = 0; i < 8; i++) {
-      var p = new THREE.Vector3(
-        (i & 1) ? box.max.x : box.min.x,
-        (i & 2) ? box.max.y : box.min.y,
-        (i & 4) ? box.max.z : box.min.z);
-      var v = p.clone().sub(pos);
-      var depth = v.dot(d);
-      if (depth < 0.1) depth = 0.1;
-      var uR = v.dot(u) / depth, rR = Math.abs(v.dot(r)) / depth;
-      if (uR < minU) minU = uR;
-      if (uR > maxU) maxU = uR;
-      if (rR > maxR) maxR = rR;
+   }
+   /* low curbs along the long edges of high pieces */
+   if(hMid>=3&&pc.kind!=='bucket'){
+    for(const dl of[-1,1]){
+     if(ci>=supEnd)break;
+     const[cx2,cy2,cz2]=P(latC+dl*(w/2-.14),along,0);
+     setInst(curbM,ci++,cx2,cy2+hMid+.1,cz2,yaw,slabPitch,.26,.2,len,0xf2c531);
     }
-    var centerU = (minU + maxU) / 2, halfU = (maxU - minU) / 2;
-    var dist = Math.hypot(base[0]-pos.x, base[1]-pos.y, base[2]-pos.z);
-    if (pass === 0) {
-      // Centre the car's projected span (aim += camera-up *
-      // centerU * dist). Sign matters: the first version had it
-      // backwards and pushed the car out the bottom of the band.
-      base = [base[0] + u.x * centerU * dist,
-              base[1] + u.y * centerU * dist,
-              base[2] + u.z * centerU * dist];
-    } else if (pass === 1) {
-      // Fit into the visible region (top visFrac of the band) with
-      // an 8% margin, then raise the car so its centre sits at the
-      // visible region's centre (NDC 1-visFrac): move the aim DOWN
-      // by that NDC offset, which moves the image UP. Applied ONCE
-      // (pass 1 only): re-applying it every pass doubles the shift
-      // and pushes the car out the top of the band.
-      tanHalf = Math.max(halfU / (visFrac * 0.92), maxR / aspect);
-      var up = (1 - visFrac) * tanHalf * dist;
-      base = [base[0] - u.x * up,
-              base[1] - u.y * up,
-              base[2] - u.z * up];
-    } else {
-      // Pass 2: recompute the fit from the final aim (no more
-      // shifting) so the FOV matches where the camera now points.
-      tanHalf = Math.max(halfU / (visFrac * 0.92), maxR / aspect);
-    }
+   }
   }
-  camera.lookAt(base[0], base[1], base[2]);
-  var vfov = 2 * Math.atan(tanHalf) * 180 / Math.PI;
-  camera.fov = Math.max(18, Math.min(70, vfov));
-  camera.updateProjectionMatrix();
+  for(let i=pi;i<platEnd;i++){clearInst(platM,i);clearInst(platTopM,i)}
+  for(let i=si;i<supEnd;i++)clearInst(supportM,i);
+  for(let i=ci;i<supEnd;i++)clearInst(curbM,i);
+  for(let i=bi;i<(slot+1)*2;i++)clearInst(bucketM,i);
+ }
+ for(const m of[road2,road4,groundM,fieldM,trunkM,pineM,leafM,buildM,towerM,roofM,awnM,
+   poleM,lampM,railM,fenceM,baleM,coneM,rockM,barnM,platM,platTopM,supportM,curbM,bucketM]){
+  m.instanceMatrix.needsUpdate=true; if(m.instanceColor)m.instanceColor.needsUpdate=true}
 }
-function render(){
-  if (!renderer || !scene || !camera) return;
-  if (!hoodVisible()) return;
-  fitFov();
-  renderer.setSize(container.clientWidth, container.clientHeight, false);
-  renderer.render(scene, camera);
+function placeSign(P,lat,along,y,yaw,w,r,gantry=false){
+ const m=signPool[signCursor++%signPool.length];
+ const[x,yy,z]=P(lat,along,0);
+ m.position.set(x,yy+y,z); m.rotation.set(0,yaw+(lat<0?0:0),0);
+ m.scale.set(w,w*96/512,1);
+ m.material.map=gantry?signTexture('QU33PH CITY →','#1c5fc4'):signTexes[(r()*signTexes.length)|0];
+ m.material.needsUpdate=true; m.visible=true;
+ if(gantry){const g=gantryPool[gantryCursor++%gantryPool.length];
+  g.position.set(x,yy,z);g.rotation.y=yaw;g.visible=true}
 }
-function show3d(which){
-  var g = models[which];
-  if (!g) return false;
-  Object.keys(models).forEach(function(k){ models[k].visible = (k === which); });
-  document.getElementById('hoodAudi').style.display = 'none';
-  document.getElementById('hoodFiat').style.display = 'none';
-  container.style.display = 'block';
-  current3d = which;
-  tiltCur = 0; steerVal = 0;
-  g.rotation.z = 0; g.rotation.y = 0; // start level
-  applyCam(which);
-  render();
-  return true;
-}
-function showSvg(which){
-  container.style.display = 'none';
-  current3d = null;
-  document.getElementById('hoodAudi').style.display = which === 'audi' ? 'block' : 'none';
-  document.getElementById('hoodFiat').style.display = which === 'fiat' ? 'block' : 'none';
-}
-function select(which){
-  if (ready[which]) { show3d(which); return; }
-  showSvg(which); // still loading / failed: drawn hood
-}
-function loadCar(which){
-  var cfg = CAR3D[which];
-  new GLTFLoader().load(cfg.file, function(gltf){
-    var car = gltf.scene;
-    // Rotate first (Fiat 180 deg, see CAR3D.rotY) so the bounding
-    // box and centring below are computed on the rotated model.
-    if (cfg.rotY) car.rotation.y = cfg.rotY;
-    // Normalize: scale so the car is 4 m long, centre it, wheels at y=0.
-    var box = new THREE.Box3().setFromObject(car);
-    var size = new THREE.Vector3(); box.getSize(size);
-    var s = 4 / Math.max(size.z, 0.001);
-    car.scale.setScalar(s);
-    box = new THREE.Box3().setFromObject(car);
-    var c = new THREE.Vector3(); box.getCenter(c);
-    car.position.set(-c.x, -box.min.y, -c.z);
-    // Re-tint the body paint to Coby's colour. Paint is a dielectric,
-    // not bare metal: drop metalness so the colour reads instead of
-    // going black (no environment map in this scene).
-    car.traverse(function(o){
-      if (o.isMesh && o.material) {
-        var mats = Array.isArray(o.material) ? o.material : [o.material];
-        mats.forEach(function(m){
-          if (m && m.name === cfg.paint && m.color) {
-            m.color.set(cfg.color);
-            if ('metalness' in m) m.metalness = 0.15;
-            if ('roughness' in m) m.roughness = 0.4;
-          }
-        });
-      }
-    });
-    // Wrap the car so steering tilt (roll/yaw) can be applied to the
-    // wrapper without disturbing the model's own rotation (the Fiat's
-    // 180 deg rotY) or the bounding-box math. The WRAPPER starts
-    // invisible (it is the visibility switch); the car inside stays
-    // visible — setting car.visible = false here would hide it
-    // forever, because show3d() only toggles the wrapper.
-    var wrap = new THREE.Group();
-    wrap.add(car);
-    wrap.visible = false;
-    scene.add(wrap);
-    models[which] = wrap;
-    ready[which] = true;
-    var cur = (typeof window.car === 'string') ? window.car : 'audi';
-    if (cur === which) show3d(which);
-  }, undefined, function(){
-    failed[which] = true;
-    if (window.showToast) window.showToast('3D ' + which.toUpperCase() + ' DID NOT LOAD \u2014 SHOWING DRAWN HOOD', 3500);
-  });
-}
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x000000, 0);
-  container.appendChild(renderer.domElement);
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(45, 1.5, 0.1, 100);
-  // High rear chase view (per-car, see CAM3D): behind and above the
-  // car, looking forward-down over the whole model, front of the
-  // hood to the back windshield.
-  applyCam('audi');
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.15));
-  var sun = new THREE.DirectionalLight(0xffffff, 1.7);
-  sun.position.set(-2, 4, 3);
-  scene.add(sun);
-  var sun2 = new THREE.DirectionalLight(0xfff2dd, 0.7);
-  sun2.position.set(2, 2, -2);
-  scene.add(sun2);
-
-  window.Car3D = { select: select, render: render, setSteer: setSteer,
-                   tilt: function(){ return +tiltCur.toFixed(3); },
-                   ready: function(){ return ready.audi && ready.fiat; },
-                   readyCar: function(w){ return !!ready[w]; },
-                   fov: function(){ return camera ? +camera.fov.toFixed(1) : null; },
-                   // Test hook: override the current car's camera (used by
-                   // the render-test harness to sweep camera heights).
-                   setCam: function(pos, tgt){ CAM3D[camFor] = { pos: pos.slice(), tgt: tgt.slice() }; applyCam(camFor); render(); },
-                   debug: function(){
-                     var out = { camPos: camera.position.toArray(), camTarget: CAM3D[camFor].tgt.slice(), vfov: camera ? +camera.fov.toFixed(1) : null };
-                     Object.keys(models).forEach(function(k){
-                       var box = new THREE.Box3().setFromObject(models[k]);
-                       var sz = new THREE.Vector3(); box.getSize(sz);
-                       out[k] = { size: sz.toArray().map(function(v){ return +v.toFixed(2); }),
-                                  min: box.min.toArray().map(function(v){ return +v.toFixed(2); }),
-                                  max: box.max.toArray().map(function(v){ return +v.toFixed(2); }),
-                                  pos: models[k].position.toArray().map(function(v){ return +v.toFixed(2); }),
-                                  scale: models[k].scale.x };
-                     });
-                     return out;
-                   } };
-
-  loadCar('audi');
-  loadCar('fiat');
-
-  // Re-render the moment the hood becomes visible (START tap) — the
-  // models usually finish loading while the hood is still hidden.
-  if (window.MutationObserver && hoodEl) {
-    new MutationObserver(function(){
-      if (current3d && hoodVisible()) render();
-    }).observe(hoodEl, { attributes: true, attributeFilter: ['class'] });
+function spawnMarkersFor(s){
+ if(s.idx<4)return;
+ const r=rng(s.idx*40503+12345);
+ /* markers up on the vertical route / platforms — blue lives up high */
+ if(s.plats)for(const pc of s.plats){
+  const hMid=(pc.h0+pc.h1)/2;
+  if(hMid>=4.8&&s.idx%2===0){
+   markers.push({dist:(pc.d0+pc.d1)/2,lat:(pc.l0+pc.l1)/2,
+    col:hMid>=6||pc.kind==='bridge'?'blue':'green',taken:false,
+    phase:r()*6.28,h:hMid+.95});
   }
-
-  window.addEventListener('resize', function(){ if (current3d) render(); });
-  window.addEventListener('orientationchange', function(){ setTimeout(function(){ if (current3d) render(); }, 300); });
-} catch (e) {
-  // No WebGL / Three.js failed to start: the drawn SVG hoods stay visible.
-  window.Car3D = { select: select, render: function(){}, setSteer: function(){},
-                   tilt: function(){ return 0; }, ready: function(){ return false; },
-                   readyCar: function(){ return false; } };
+ }
+ /* jump-arc markers over the route gap (p=9) and between stair platforms */
+ {const p=((s.idx%30)+30)%30;
+  const half=s.width/2;
+  const rr=rng(Math.floor(s.idx/30)*99991+envIdxOf(s.dist)*131+7);
+  const side=rr()<.5?-1:1, routeLat=side*(half+4.4);
+  if(p===9)for(let k=0;k<3;k++)
+   markers.push({dist:s.dist+1.5+k*3.5,lat:routeLat,
+    col:k===1?'blue':'green',taken:false,phase:r()*6.28,
+    h:6.1+Math.sin(k/2*Math.PI)*1.5});
+  if(p===3||p===5||p===7)
+   markers.push({dist:s.dist+SEG/2,lat:-routeLat,col:'green',taken:false,
+    phase:r()*6.28,h:3.4+((p-3)/2)*1.4});
+ }
+ if(r()>0.46)return;
+ const lanes=s.env.name==='HIGHWAY'?[-6,-2,2,6]:[-s.width/4,s.width/4,0];
+ const baseLat=lanes[(r()*lanes.length)|0], pattern=(r()*3)|0;
+ const roll=r(), col=roll<.48?'red':roll<.82?'green':'blue';
+ for(let k=0;k<3;k++){
+  let lat=baseLat;
+  if(pattern===1)lat=baseLat+Math.sin(k/2*Math.PI)*2.2*(r()<.5?-1:1);      // arc
+  if(pattern===2)lat=(k%2?1:-1)*s.width/4;                                 // slalom
+  markers.push({dist:s.idx*SEG+2+k*3.2,lat:clamp(lat,-s.width/2+1,s.width/2-1),
+   col,taken:false,phase:r()*6.28,h:.95})}
 }
-</script>
-</body>
-</html>
+function generateSegment(idx){
+ const env=envOf(idx*SEG);
+ if(idx>gen.curveUntil){gen.curveTarget=(rng(idx*7919+3)()*2-1)*env.curve*(0.4+rng(idx*104729)());
+  gen.curveUntil=idx+4+((rng(idx*31)()*7)|0)}
+ if(idx>gen.hillUntil){gen.slopeTarget=(rng(idx*15485863)()*2-1)*env.hill;
+  gen.hillUntil=idx+5+((rng(idx*17)()*8)|0)}
+ gen.curve=lerp(gen.curve,gen.curveTarget,.16);
+ gen.slope=lerp(gen.slope,gen.slopeTarget,.14);
+ const s={idx,dist:idx*SEG,cx:gen.x,cy:gen.y,cz:gen.z,heading:gen.heading,
+  slope:gen.slope,curve:gen.curve,env,width:env.width};
+ /* blend width near env borders so the road breathes instead of snapping */
+ const prevEnv=envOf(idx*SEG-ENV_LEN*0+ -1), dIn=(idx*SEG)%ENV_LEN;
+ if(dIn<60&&idx*SEG>=ENV_LEN)s.width=lerp(envOf(idx*SEG-1).width,env.width,smooth(dIn/60));
+ slots[((idx%NSEG)+NSEG)%NSEG]=s;
+ decorateSegment(s); spawnMarkersFor(s);
+ gen.heading+=gen.curve*SEG;
+ gen.x+=Math.sin(gen.heading)*SEG; gen.z+=-Math.cos(gen.heading)*SEG;
+ gen.y+=gen.slope*SEG;
+ gen.nextIdx=idx+1;
+ return s;
+}
+function resetWorld(startDist){
+ slots=new Array(NSEG).fill(null); markers=[]; signCursor=0;
+ for(const m of signPool)m.visible=false;
+ gen={x:0,y:0,z:0,heading:0,curve:0,curveTarget:0,curveUntil:0,
+      slope:0,slopeTarget:0,hillUntil:0,nextIdx:Math.floor(startDist/SEG)-4};
+ const first=gen.nextIdx;
+ /* pre-roll heading/height so start segment sits at origin facing -Z */
+ for(let i=0;i<NSEG;i++)generateSegment(first+i);
+}
+
+/* ============================== cars: Coby's exact GLB models, shiny treatment ==============================
+   AUDI = models/audi-tts.glb, FIAT = models/fiat-850.glb (already live on the site).
+   The two files face opposite ways: Audi front +Z, Fiat front -Z. This game's car
+   forward is -Z, so the Audi gets rotY PI and the Fiat rotY 0. Both normalised to
+   ~4.2 m long, centred, wheels at y=0. Paint/chrome/glass/lamps rebuilt as physical
+   PBR with clearcoat + metallic flake + env reflections (Sintow shiny recipe, fresh code).
+   Wheel spin/steer: Audi wheels are merged into single tire/rim meshes and Fiat nodes
+   are unnamed parts, so per-wheel motion isn't cleanly possible — wheels stay fixed. */
+const flakeTex=(()=>{const t=canvasTex(256,256,g=>{g.fillStyle='#808080';g.fillRect(0,0,256,256);
+  for(let i=0;i<26000;i++){const v=70+Math.random()*175|0;
+   g.fillStyle=`rgba(${v},${v},${v},${.35+Math.random()*.6})`;
+   g.fillRect(Math.random()*256,Math.random()*256,.7+Math.random()*1.1,.7+Math.random()*1.1)}});
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return t})();
+function shinyPaint(color,metalness,roughness){
+ return new THREE.MeshPhysicalMaterial({color,metalness,roughness,
+  clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
+  bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
+const CAR_DEFS={
+ audi:{file:'models/audi-tts.glb',rotY:Math.PI,paintName:'carpaint',
+  paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
+  maxSpeed:56,accel:17,grip:1},
+ fiat:{file:'models/fiat-850.glb',rotY:0,paintName:'paint',
+  paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
+  maxSpeed:47,accel:14,grip:.82}};
+const carLoad={audi:'loading',fiat:'loading'};
+function makeCarShell(def){
+ const group=new THREE.Group(),body=new THREE.Group();group.add(body);
+ return{group,body,wheels:[],steerWheel:new THREE.Object3D(),seat:def.seat,
+  maxSpeed:def.maxSpeed,accel:def.accel,grip:def.grip,loaded:false};}
+function styleCarModel(root,def){
+ const paintMat=def.paint();
+ const glassMat=new THREE.MeshPhysicalMaterial({color:0x1c2b38,metalness:0,roughness:.05,
+  transparent:true,opacity:.42,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.9,
+  depthWrite:false,side:THREE.DoubleSide});
+ const chromeMat=new THREE.MeshPhysicalMaterial({color:0xd9e0e6,metalness:1,roughness:.16,
+  clearcoat:.6,envMapIntensity:1.7});
+ root.traverse(o=>{
+  if(!o.isMesh)return;
+  o.castShadow=true;o.receiveShadow=false;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  const styled=mats.map(m=>{
+   const name=(m&&m.name)||'';
+   if(name===def.paintName)return paintMat;
+   if(/glass|cristal/i.test(name)){o.castShadow=false;o.renderOrder=3;return glassMat}
+   if(/chrome/i.test(name))return chromeMat;
+   if(/red_glass/i.test(name))return new THREE.MeshPhysicalMaterial({color:0x550000,
+    emissive:0xff1a08,emissiveIntensity:1.5,roughness:.15,clearcoat:1,envMapIntensity:1.4});
+   if(/light|lightbulb|cluster/i.test(name))return new THREE.MeshPhysicalMaterial({color:0xfff6da,
+    emissive:0xffe9b0,emissiveIntensity:1.35,roughness:.12,clearcoat:1,envMapIntensity:1.5});
+   if(/rubber|tire|tyre/i.test(name)){if(m.isMeshStandardMaterial){m.roughness=.94;m.metalness=0;m.envMapIntensity=.35}return m}
+   if(/metal/i.test(name)){if(m.isMeshStandardMaterial){m.metalness=Math.max(m.metalness,.9);m.roughness=Math.min(m.roughness,.28);m.envMapIntensity=1.6}return m}
+   if(m&&m.isMeshStandardMaterial){m.envMapIntensity=1.15;
+    if(m.metalness>.4)m.roughness=Math.min(m.roughness,.4)}
+   return m});
+  o.material=Array.isArray(o.material)?styled:styled[0];
+ });
+}
+function loadCar(key){
+ const def=CAR_DEFS[key];
+ new GLTFLoader().load(def.file,gltf=>{
+  const model=gltf.scene;
+  styleCarModel(model,def);
+  const wrap=new THREE.Group();wrap.add(model);wrap.rotation.y=def.rotY;
+  const bb=new THREE.Box3().setFromObject(wrap);
+  const size=bb.getSize(new THREE.Vector3()),center=bb.getCenter(new THREE.Vector3());
+  const scale=4.2/Math.max(size.z,.001);
+  wrap.scale.setScalar(scale);
+  wrap.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
+  cars[key].body.add(wrap);
+  cars[key].loaded=true;carLoad[key]='ok';
+  updateLoadOverlay();
+ },xhr=>{
+  if(xhr.total){carLoad[key+'Pct']=xhr.loaded/xhr.total;updateLoadOverlay()}
+ },err=>{
+  carLoad[key]='fail';
+  const btn=document.querySelector(`.carBtn[data-car="${key}"]`);
+  if(btn){btn.disabled=true;btn.querySelector('.ds').textContent='Model failed to load.'}
+  if(selCar===key){const other=key==='audi'?'fiat':'audi';
+   if(carLoad[other]!=='fail'){selCar=other;applyCar()}}
+  updateLoadOverlay();
+ });
+}
+function updateLoadOverlay(){
+ const done=['audi','fiat'].filter(k=>carLoad[k]!=='loading').length;
+ const pct=Math.round((['audi','fiat'].reduce((a,k)=>
+  a+(carLoad[k]==='loading'?(carLoad[k+'Pct']||0):1),0)/2)*100);
+ $('loadBar').style.width=pct+'%';
+ if(done<2){$('loadMsg').textContent='LOADING CARS… '+pct+'%';return}
+ if(carLoad.audi==='fail'&&carLoad.fiat==='fail'){
+  $('loadMsg').textContent='CAR MODELS FAILED TO LOAD — CHECK CONNECTION AND RELOAD';return}
+ $('loadOverlay').classList.add('hidden');
+ if(params.get('auto')==='1'&&G.state==='menu'){ /* QA hook starts once cars are in */
+  startRun(params.get('mode')==='free'?'free':'round');
+  input.gas=true;
+  if(params.get('speed'))G.speed=parseFloat(params.get('speed'));}
+}
+/* traffic: merged-geometry original cars */
+function trafficGeometry(colHex){
+ const parts=[];
+ const add=(geo,x,y,z,c,rx=0,ry=0,rz=0)=>{geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);
+  geo.translate(x,y,z);
+  const n=geo.attributes.position.count,cols=new Float32Array(n*3),cc=new THREE.Color(c);
+  for(let i=0;i<n;i++){cols[i*3]=cc.r;cols[i*3+1]=cc.g;cols[i*3+2]=cc.b}
+  geo.setAttribute('color',new THREE.BufferAttribute(cols,3));parts.push(geo)};
+ add(new THREE.BoxGeometry(1.8,.62,4.3),0,.62,0,colHex);
+ add(new THREE.BoxGeometry(1.62,.55,2.1),0,1.18,.15,0x22303e);
+ add(new THREE.BoxGeometry(1.7,.3,.5),0,.5,-2.05,colHex);
+ for(const[wx,wz]of[[-.85,-1.4],[.85,-1.4],[-.85,1.45],[.85,1.45]])
+  add(new THREE.CylinderGeometry(.36,.36,.28,12),wx,.36,wz,0x14161a,0,0,Math.PI/2);
+ for(const sx of[-1,1]){add(new THREE.BoxGeometry(.44,.13,.06),sx*.55,.72,-2.18,0xeaf6ff);
+  add(new THREE.BoxGeometry(.44,.12,.06),sx*.55,.78,2.16,0xff2a22)}
+ return mergeGeometries(parts);
+}
+const TRAFFIC_COLS=[0xc23b2e,0x2e6fc2,0xe0a51e,0x3fae5a,0xe8e8ec,0x7a4fc9,0x2b2f36,0xd96c2c];
+const traffic=[];
+for(let i=0;i<13;i++){
+ const m=new THREE.Mesh(trafficGeometry(TRAFFIC_COLS[i%TRAFFIC_COLS.length]),
+  new THREE.MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.45}));
+ m.castShadow=true; scene.add(m);
+ traffic.push({mesh:m,dist:0,lat:0,speed:12,dir:1,active:false,truck:i%5===4});
+}
+
+/* ============================== player / game state ============================== */
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let selChar=store.get('qu33phAdv3dChar','jump'); if(!CHARS.find(c=>c.id===selChar))selChar='jump';
+let selCar=store.get('qu33phAdv3dCar','audi');
+if(selCar==='coupe')selCar='audi'; if(selCar==='roadster')selCar='fiat';
+if(!['audi','fiat'].includes(selCar))selCar='audi';
+if(['audi','fiat'].includes(params.get('car')))selCar=params.get('car');
+if(CHARS.find(c=>c.id===params.get('char')))selChar=params.get('char');
+let best=parseInt(store.get('qu33phAdventuresBest','0'))||0;
+$('bestVal').textContent=best;
+
+const cars={audi:makeCarShell(CAR_DEFS.audi),fiat:makeCarShell(CAR_DEFS.fiat)};
+loadCar('audi');loadCar('fiat');
+for(const k in cars){cars[k].group.visible=false;scene.add(cars[k].group)}
+let car=cars[selCar];
+/* character sprite (layered: dark backing + sprite, seated) */
+const charGroup=new THREE.Group();
+const charBack=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+ new THREE.MeshBasicMaterial({color:0x10131a,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));
+const charSprite=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+ new THREE.MeshBasicMaterial({transparent:true,alphaTest:.05,side:THREE.DoubleSide}));
+charBack.position.z=.035; charBack.scale.set(1.04,1.03,1); charBack.renderOrder=4; charSprite.renderOrder=5;
+charGroup.add(charBack,charSprite); charGroup.rotation.y=Math.PI; /* face the chase camera */
+scene.add(charGroup);
+function applyChar(){
+ const ch=CHARS.find(c=>c.id===selChar);
+ const tex=charTex[ch.id].clone(); tex.needsUpdate=true;
+ tex.repeat.set(1,ch.crop[1]); tex.offset.set(0,ch.crop[0]);
+ charSprite.material.map=tex; charSprite.material.needsUpdate=true;
+ charBack.material.map=tex; charBack.material.needsUpdate=true;
+ const img=charTex[ch.id].image;
+ const aspect=img?img.width/(img.height*ch.crop[1]):0.7;
+ const h=ch.h*(selCar==='fiat'?1.32:.88);
+ charGroup.scale.set(h*aspect,h,1); charGroup.userData.h=h;
+}
+function applyCar(){
+ for(const k in cars)cars[k].group.visible=(k===selCar);
+ car=cars[selCar]; applyChar();
+ document.querySelectorAll('.carBtn').forEach(b=>b.classList.toggle('sel',b.dataset.car===selCar));
+ document.querySelectorAll('.charBtn').forEach(b=>b.classList.toggle('sel',b.dataset.char===selChar));
+}
+/* char select UI */
+for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
+ b.innerHTML=`<img src="adventures3d/char-${ch.id}.png" alt=""><span>${ch.name}</span>`;
+ b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
+ $('charRow').appendChild(b)}
+document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
+ selCar=b.dataset.car;store.set('qu33phAdv3dCar',selCar);applyCar()});
+/* marker wheel art */
+{const wheel=$('wheel'),cols=['red','green','blue'];
+ for(let i=0;i<12;i++){const img=document.createElement('img');
+  img.className='mk';img.src=`adventures3d/marker-${cols[i%3]}.png`;img.alt='';
+  const a=i/12*360;
+  img.style.transform=`translate(-50%,-50%) rotate(${a}deg) translateY(-84%) rotate(90deg)`;
+  wheel.appendChild(img)}}
+
+const G={state:'menu',mode:'round',score:0,time:60,dist:0,lat:0,speed:0,steer:0,
+ wheelAngle:0,latVel:0,envIdx:-1,shake:0,menuT:0,collected:0,
+ yOff:0,vy:0,grounded:true,squash:0};
+const input={gas:false,brake:false,jump:false,keySteer:0,wheelHeld:false};
+const startEnv=clamp(parseInt(params.get('env')||'0')||0,0,4);
+
+function resetRun(mode){
+ G.mode=mode;G.score=0;G.collected=0;G.time=60;G.speed=0;G.lat=0;G.latVel=0;G.steer=0;G.wheelAngle=0;
+ G.yOff=0;G.vy=0;G.grounded=true;G.squash=0;
+ G.dist=startEnv*ENV_LEN+30; G.envIdx=-1;
+ resetWorld(G.dist);
+ for(const t of traffic){t.active=false;t.mesh.visible=false}
+ updateScoreHud();
+}
+function startRun(mode){
+ resetRun(mode); G.state='playing';
+ $('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');
+ $('timerLab').textContent=mode==='round'?'TIME':'FREE DRIVE';
+ showEnvToast(envOf(G.dist).name);
+}
+function toMenu(){G.state='menu';G.speed=0;
+ $('endOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');
+ resetRun('round')}
+function recordTop10(score){
+ try{
+  const key='qu33phTop10_adventures';
+  let list=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(list))list=[];
+  if(!list.length&&best>0)list.push({score:best,date:null}); /* seed old best */
+  list.push({score,date:new Date().toISOString().slice(0,10)});
+  list.sort((a,b)=>b.score-a.score);
+  localStorage.setItem(key,JSON.stringify(list.slice(0,10)));
+ }catch(e){}
+}
+function endRun(){G.state='ended';
+ recordTop10(G.score);
+ if(G.score>best){best=G.score;store.set('qu33phAdventuresBest',String(best))}
+ $('bestVal').textContent=best;$('endScore').textContent=G.score;
+ $('endBest').textContent=`Best: ${best} · ${G.collected} markers collected`;
+ $('endOverlay').classList.remove('hidden')}
+$('roundBtn').onclick=()=>startRun('round');
+$('freeBtn').onclick=()=>startRun('free');
+$('againBtn').onclick=()=>startRun(G.mode);
+$('endMenuBtn').onclick=toMenu;
+$('menuBtn').onclick=()=>{if(G.state==='playing')toMenu()};
+function updateScoreHud(){$('scoreVal').textContent=G.score}
+let toastTimer=0;
+function showEnvToast(name){const t=$('envToast');t.textContent=name;t.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+function popup(text,color,xPct=50,yPct=42){
+ const d=document.createElement('div');d.className='pop';d.textContent=text;
+ d.style.left=xPct+'%';d.style.top=yPct+'%';d.style.color=color;
+ $('popups').appendChild(d);setTimeout(()=>d.remove(),920)}
+
+/* ============================== input ============================== */
+function bindPedal(id,key){const el=$(id);
+ const on=e=>{e.preventDefault();input[key]=true;el.classList.add('on');
+  try{el.setPointerCapture(e.pointerId)}catch(err){}};
+ const off=e=>{input[key]=false;el.classList.remove('on')};
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+ el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)}
+bindPedal('gasBtn','gas');bindPedal('brakeBtn','brake');bindPedal('jumpBtn','jump');
+{const wheel=$('wheel');let lastA=null;
+ const angOf=e=>{const r=wheel.getBoundingClientRect();
+  return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+ wheel.addEventListener('pointerdown',e=>{e.preventDefault();input.wheelHeld=true;lastA=angOf(e);
+  try{wheel.setPointerCapture(e.pointerId)}catch(err){}});
+ wheel.addEventListener('pointermove',e=>{if(!input.wheelHeld||lastA===null)return;
+  const a=angOf(e);let d=a-lastA;
+  while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  lastA=a;G.wheelAngle=clamp(G.wheelAngle+d*180/Math.PI,-135,135)});
+ const end=()=>{input.wheelHeld=false;lastA=null};
+ wheel.addEventListener('pointerup',end);wheel.addEventListener('pointercancel',end)}
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+ if(e.code==='Enter'&&G.state!=='playing')startRun('round')});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+/* ============================== traffic & markers update ============================== */
+function spawnTraffic(t){
+ const env=envOf(G.dist+220);
+ const ahead=G.dist+150+Math.random()*260;
+ const e2=envOf(ahead);
+ t.dist=ahead;t.active=true;t.mesh.visible=true;
+ if(e2.name==='HIGHWAY'&&Math.random()<.42){t.dir=-1;t.lat=-2-Math.random()*4.5;t.speed=17+Math.random()*7}
+ else{t.dir=1;const lanes=e2.name==='HIGHWAY'?[2,6]:[-e2.width/4,e2.width/4];
+  t.lat=lanes[(Math.random()*lanes.length)|0]+(Math.random()-.5)*.5;
+  t.speed=(9+Math.random()*8)*(t.truck?.75:1)}
+ t.mesh.scale.set(t.truck?1.12:1,t.truck?1.5:1,t.truck?1.35:1);
+}
+function updateTraffic(dt){
+ const want=Math.round(4+envOf(G.dist).traffic*9);
+ let active=0;
+ for(const t of traffic){
+  if(!t.active){if(active<want&&G.state==='playing'&&Math.random()<dt*.7)spawnTraffic(t);continue}
+  active++;
+  t.dist+=t.speed*t.dir*dt;
+  if(t.dist<G.dist-45||t.dist>G.dist+520){t.active=false;t.mesh.visible=false;continue}
+  const f=frameAt(t.dist,t.lat); if(!f){t.mesh.visible=false;continue}
+  t.mesh.visible=true;
+  t.mesh.position.set(f.x,f.y+.02,f.z);
+  t.mesh.rotation.order='YXZ';
+  t.mesh.rotation.y=-f.heading+(t.dir<0?Math.PI:0);
+  t.mesh.rotation.x=Math.atan(f.slope)*(t.dir<0?-1:1);
+  /* collision */
+  if(G.state==='playing'&&G.yOff<1.6&&Math.abs(t.dist-G.dist)<3.6&&Math.abs(t.lat-G.lat)<1.65){
+   if(G.speed>t.speed*t.dir+2){G.speed=Math.max(t.speed*t.dir,G.speed*.45);
+    G.shake=Math.min(1,G.shake+.7);popup('BUMP!','#ffb03a',50,58)}
+   G.latVel+=(G.lat<t.lat?-1:1)*3.2*dt*8;
+  }
+ }
+}
+const markerCounts={red:0,green:0,blue:0};
+function updateMarkers(now){
+ markerCounts.red=markerCounts.green=markerCounts.blue=0;
+ let ring=0;
+ for(const m of markers){
+  if(m.taken||m.dist<G.dist-25||m.dist>G.dist+235)continue;
+  const f=frameAt(m.dist,m.lat); if(!f)continue;
+  const bob=Math.sin(now*2.6+m.phase)*.16, mh=m.h||.95;
+  const i=markerCounts[m.col]++;
+  if(i<48)setInst(markerM[m.col],i,f.x,f.y+mh+bob,f.z,camera.rotation.y,0,1,1,1);
+  if(ring<120)setInst(ringM,ring++,f.x,f.y+mh-.88,f.z,-f.heading,0,
+   1+Math.sin(now*3+m.phase)*.18,1,1+Math.sin(now*3+m.phase)*.18,MARK[m.col].c);
+  /* collect (height-aware: rooftop markers need the car up there) */
+  if(G.state==='playing'&&Math.abs(m.dist-G.dist)<2.6&&Math.abs(m.lat-G.lat)<1.55&&
+     Math.abs(mh-(G.yOff+.95))<1.9){
+   m.taken=true;G.score+=MARK[m.col].v;G.collected++;updateScoreHud();
+   const colCss={red:'#ff6a55',green:'#4dff7d',blue:'#5ec8ff'}[m.col];
+   popup('+'+MARK[m.col].v,colCss,50+(m.lat-G.lat)*7,44);
+   burst(f.x,f.y+mh+.4,f.z,MARK[m.col].c);
+  }
+ }
+ for(const c of['red','green','blue']){
+  for(let i=markerCounts[c];i<48;i++)clearInst(markerM[c],i);
+  markerM[c].instanceMatrix.needsUpdate=true}
+ for(let i=ring;i<120;i++)clearInst(ringM,i);
+ ringM.instanceMatrix.needsUpdate=true;
+ if(ringM.instanceColor)ringM.instanceColor.needsUpdate=true;
+}
+/* collect burst particles */
+const PMAX=240,pGeo=new THREE.BufferGeometry();
+const pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3),pVel=[],pLife=new Float32Array(PMAX);
+for(let i=0;i<PMAX;i++){pPos[i*3+1]=-50;pVel.push(new THREE.Vector3())}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
+const dotTex=canvasTex(64,64,g=>{const gr=g.createRadialGradient(32,32,2,32,32,30);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.7,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=gr;g.fillRect(0,0,64,64)});
+const points=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.22,map:dotTex,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));
+points.frustumCulled=false;scene.add(points);
+let pCursor=0;
+function burst(x,y,z,colHex){const c=new THREE.Color(colHex);
+ for(let k=0;k<16;k++){const i=pCursor++%PMAX;
+  pPos[i*3]=x;pPos[i*3+1]=y;pPos[i*3+2]=z;
+  pVel[i].set((Math.random()-.5)*7,2.5+Math.random()*5,(Math.random()-.5)*7);
+  pCol[i*3]=c.r;pCol[i*3+1]=c.g;pCol[i*3+2]=c.b;pLife[i]=.75}}
+function updateParticles(dt){
+ for(let i=0;i<PMAX;i++){if(pLife[i]<=0)continue;pLife[i]-=dt;
+  if(pLife[i]<=0){pPos[i*3+1]=-50;continue}
+  pVel[i].y-=11*dt;
+  pPos[i*3]+=pVel[i].x*dt;pPos[i*3+1]+=pVel[i].y*dt;pPos[i*3+2]+=pVel[i].z*dt}
+ pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true;
+}
+
+/* ============================== main loop ============================== */
+const camPos=new THREE.Vector3(6,3,8),camLook=new THREE.Vector3();
+let lastT=performance.now(),elapsed=0,prevSpeed=0,rollSm=0,pitchSm=0;
+const fogCol=new THREE.Color(),skyTint=new THREE.Color();
+
+function step(dt){
+ elapsed+=dt;
+ /* ---- steering input ---- */
+ const keySteer=((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0);
+ if(keySteer!==0)G.wheelAngle=clamp(G.wheelAngle+keySteer*420*dt,-135,135);
+ else if(!input.wheelHeld)G.wheelAngle*=Math.pow(.0018,dt); /* spring back to center */
+ if(Math.abs(G.wheelAngle)<.4&&!input.wheelHeld&&!keySteer)G.wheelAngle=0;
+ $('wheel').style.setProperty('--wa',G.wheelAngle+'deg');
+ const steerTarget=G.wheelAngle/120;
+ G.steer+=(clamp(steerTarget,-1,1)-G.steer)*Math.min(1,dt*10);
+
+ const gas=input.gas||keys.ArrowUp||keys.KeyW;
+ const brake=input.brake||keys.ArrowDown||keys.KeyS;
+ const jumpHeld=input.jump||keys.Space;
+ const here=frameAt(G.dist,G.lat);
+ const env=here?here.env:envOf(G.dist), halfW=(here?here.width:env.width)/2;
+ const onGround=G.grounded;
+ const offroad=onGround&&G.yOff<.5&&Math.abs(G.lat)>halfW-.4;
+
+ if(G.state==='playing'){
+  /* ---- longitudinal physics ---- */
+  const maxF=car.maxSpeed*(offroad?.42:1);
+  if(gas)G.speed+=car.accel*(onGround?1:.3)*(1-Math.max(0,G.speed)/car.maxSpeed*.72)*dt;
+  if(brake){if(G.speed>.6)G.speed-=26*dt;else G.speed=Math.max(-9,G.speed-9*dt)}
+  G.speed-=G.speed*(offroad?.5:.12)*dt;                 /* drag / offroad drag */
+  if(!gas&&!brake&&onGround)G.speed-=Math.sign(G.speed)*Math.min(Math.abs(G.speed),2.2*dt);
+  G.speed=clamp(G.speed,-9,maxF+6);
+  /* ---- lateral physics: speed-sensitive steering (less grip in the air) ---- */
+  const spdF=clamp(Math.abs(G.speed)/14,0,1)*(1-clamp(Math.abs(G.speed)/car.maxSpeed,0,1)*.38);
+  const latTarget=G.steer*11.5*spdF*(onGround?1:.45)*Math.sign(G.speed||1);
+  G.latVel+=(latTarget-G.latVel)*Math.min(1,dt*(onGround?6.5:2.2)*car.grip);
+  const prevDist=G.dist,prevLat=G.lat;
+  G.lat=clamp(G.lat+G.latVel*dt,-halfW-26,halfW+26);
+  G.dist+=G.speed*dt;
+  /* ---- JUMP + vertical physics ---- */
+  if(jumpHeld&&G.grounded){
+   G.vy=11+Math.abs(G.speed)*.045;G.grounded=false;G.squash=-.6;
+   popup('JUMP!','#5ec8ff',50,60);
+  }
+  if(!G.grounded){
+   const prevY=G.yOff;
+   G.vy-=22*dt;G.yOff+=G.vy*dt;
+   const gh=groundH(G.dist,G.lat,Math.max(prevY,G.yOff));
+   if(G.vy<=0&&G.yOff<=gh){
+    G.yOff=gh;G.grounded=true;G.squash=1;
+    G.shake=Math.min(1,G.shake+clamp(Math.abs(G.vy)*.03,.12,.5));
+    G.vy=0;
+   }
+   if(G.yOff<-2){G.yOff=0;G.vy=0;G.grounded=true}
+  }else{
+   const gh=groundH(G.dist,G.lat,G.yOff);
+   if(G.yOff-gh>1.05){G.grounded=false;G.vy=0}        /* drove off an edge/gap */
+   else G.yOff=gh;                                      /* follow ramps/roofs */
+  }
+  G.squash*=Math.pow(.0018,dt);if(Math.abs(G.squash)<.02)G.squash=0;
+  /* ---- solid structure sides: block, don't trap ---- */
+  if(wallAt(G.dist,G.lat,G.yOff)){
+   if(!wallAt(prevDist,G.lat,G.yOff)){G.dist=prevDist;G.speed*=.45}
+   else if(!wallAt(G.dist,prevLat,G.yOff)){G.lat=prevLat;G.latVel*=-.25}
+   else{G.dist=prevDist;G.lat=prevLat;G.speed*=.45}
+   G.shake=Math.min(1,G.shake+.45);
+  }
+  if(offroad&&Math.abs(G.speed)>6)G.shake=Math.max(G.shake,.22);
+  /* timer */
+  if(G.mode==='round'){G.time-=dt;
+   if(G.time<=0){G.time=0;endRun()}}
+  /* generate ahead / prune behind */
+  const needIdx=Math.floor(G.dist/SEG)+NSEG-8;
+  while(gen.nextIdx<=needIdx)generateSegment(gen.nextIdx);
+  if(markers.length>400)markers=markers.filter(m=>m.dist>G.dist-40);
+  /* env change toast + palette */
+  const ei=envIdxOf(G.dist);
+  if(ei!==G.envIdx){if(G.envIdx!==-1)showEnvToast(ENVS[ei].name);G.envIdx=ei}
+  /* world rebase for float precision on long drives */
+  const f0=frameAt(G.dist,0);
+  if(f0&&(Math.abs(f0.x)>2600||Math.abs(f0.z)>2600)){
+   for(const s of slots)if(s){s.cx-=f0.x;s.cz-=f0.z}
+   gen.x-=f0.x;gen.z-=f0.z;
+   for(let i=0;i<NSEG;i++){const s=slots[i];if(s)decorateSegment(s)}
+   camPos.x-=f0.x;camPos.z-=f0.z;
+  }
+ }
+ /* ---- place car + character ---- */
+ const f=frameAt(G.dist,G.lat)||{x:0,y:0,z:0,heading:0,slope:0};
+ const accel=(G.speed-prevSpeed)/Math.max(dt,.001);prevSpeed=G.speed;
+ const yawVis=G.steer*clamp(Math.abs(G.speed)/30,0,1)*.34;
+ const carY=f.y+G.yOff;
+ car.group.position.set(f.x,carY+.03+Math.abs(Math.sin(elapsed*22))*(offroad?clamp(Math.abs(G.speed)/90,0,.05):0),f.z);
+ car.group.rotation.order='YXZ';
+ car.group.rotation.y=-f.heading-yawVis*Math.sign(G.speed||1);
+ car.group.rotation.x=G.grounded?Math.atan(f.slope):clamp(-G.vy*.022,-.3,.34);
+ rollSm=lerp(rollSm,clamp(-G.latVel*.016,-.14,.14),Math.min(1,dt*6));
+ pitchSm=lerp(pitchSm,clamp(-accel*.004,-.06,.08),Math.min(1,dt*5));
+ car.body.rotation.z=rollSm; car.body.rotation.x=G.grounded?pitchSm:0;
+ car.body.position.y=Math.sin(elapsed*9)*.008*clamp(Math.abs(G.speed)/20,0,1);
+ const sq=1-G.squash*.16;
+ car.body.scale.set(1+G.squash*.07,sq,1+G.squash*.07);
+ for(const w of car.wheels){
+  w.spin.rotation.x-=G.speed*dt/.37;
+  if(w.front)w.pivot.rotation.y=-G.steer*.42}
+ car.steerWheel.rotation.z=-G.steer*2.1;
+ /* character seated: follow car frame, lean + bounce */
+ const seat=car.seat;
+ const cosH=Math.cos(-f.heading),sinH=Math.sin(-f.heading);
+ const lx=seat.x,lz=seat.z;
+ charGroup.position.set(
+  f.x+lx*cosH+lz*sinH,
+  carY+seat.y+(charGroup.userData.h||1)/2+Math.abs(Math.sin(elapsed*11))*.03*clamp(Math.abs(G.speed)/25,0,1),
+  f.z-lx*sinH+lz*cosH);
+ charGroup.rotation.y=Math.PI-f.heading-yawVis*.6;
+ charGroup.rotation.z=clamp(-G.latVel*.02,-.22,.22);
+ /* ---- camera ---- */
+ G.shake=Math.max(0,G.shake-dt*1.6);
+ const shakeAmp=G.shake*.14;
+ const shX=(Math.random()-.5)*shakeAmp,shY=(Math.random()-.5)*shakeAmp;
+ if(G.state==='menu'||G.state==='ended'){
+  G.menuT+=dt*.32;
+  const r=8.6, a=G.menuT;
+  const fx=Math.sin(f.heading),fz=-Math.cos(f.heading),rx=Math.cos(f.heading),rz=Math.sin(f.heading);
+  const tx=f.x+(rx*Math.sin(a)-fx*Math.cos(a))*r, tz=f.z+(rz*Math.sin(a)-fz*Math.cos(a))*r;
+  camPos.lerp(new THREE.Vector3(tx,f.y+2.5+Math.sin(elapsed*.6)*.35,tz),Math.min(1,dt*3));
+  camera.position.copy(camPos);
+  camLook.lerp(new THREE.Vector3(f.x,f.y+.85,f.z),Math.min(1,dt*5));
+  camera.lookAt(camLook);
+  camera.fov=lerp(camera.fov,55,dt*3);camera.updateProjectionMatrix();
+ }else{
+  const back=8.2+Math.abs(G.speed)*.055, height=3.25+Math.abs(G.speed)*.02;
+  const fb=frameAt(G.dist-back,G.lat*.72)||f;
+  const desired=new THREE.Vector3(fb.x,Math.max(fb.y,carY)+height,fb.z);
+  camPos.lerp(desired,Math.min(1,dt*(3.2+Math.abs(G.speed)*.05)));
+  camera.position.set(camPos.x+shX,camPos.y+shY,camPos.z);
+  const fa=frameAt(G.dist+15,G.lat*.85)||f;
+  camLook.lerp(new THREE.Vector3(fa.x,Math.max(fa.y,carY)+1.25,fa.z),Math.min(1,dt*7));
+  camera.lookAt(camLook.x+shX*2,camLook.y,camLook.z);
+  const targetFov=63+clamp(Math.abs(G.speed)/car.maxSpeed,0,1)*13+(!G.grounded?3:0);
+  camera.fov=lerp(camera.fov,targetFov,Math.min(1,dt*3));camera.updateProjectionMatrix();
+ }
+ /* ---- atmosphere follows env ---- */
+ fogCol.set(env.fog); scene.fog.color.lerp(fogCol,Math.min(1,dt*1.4));
+ scene.fog.far=lerp(scene.fog.far,env.fogFar,Math.min(1,dt*1.4));
+ skyTint.set(env.sky); sky.material.color.lerp(skyTint,Math.min(1,dt*1.4));
+ sky.position.copy(camera.position);
+ hills.position.set(camera.position.x,0,camera.position.z);
+ for(const c of clouds){c.position.x+=dt*1.6;
+  const dx=c.position.x-camera.position.x,dz=c.position.z-camera.position.z;
+  if(dx>520)c.position.x-=1040;if(dx<-520)c.position.x+=1040;
+  if(dz>520)c.position.z-=1040;if(dz<-520)c.position.z+=1040}
+ sun.position.set(f.x+55,f.y+85,f.z+30); sun.target.position.set(f.x,f.y,f.z);
+ /* ---- HUD ---- */
+ const mph=Math.round(Math.abs(G.speed)*2.237);
+ $('mphVal').textContent=mph;
+ $('speedBar').style.width=clamp(Math.abs(G.speed)/car.maxSpeed*100,0,100)+'%';
+ if(G.mode==='round'){const t=Math.ceil(G.time);
+  $('timerVal').textContent=t;
+  $('timerPill').classList.toggle('warn',G.state==='playing'&&t<=10)}
+ else $('timerVal').textContent='∞';
+ updateTraffic(dt); updateMarkers(elapsed); updateParticles(dt);
+}
+function loop(now){
+ requestAnimationFrame(loop);
+ const dt=clamp((now-lastT)/1000,0,.05); lastT=now;
+ step(dt);
+ renderer.render(scene,camera);
+}
+
+/* ============================== boot ============================== */
+applyCar();
+resetRun('round');
+G.state='menu';
+/* screenshot / QA hook (?auto=1) fires in updateLoadOverlay once the cars load */
+window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
+ groundH,wallAt,verticalPieces,endRun,
+ jump:()=>{input.jump=true;setTimeout(()=>input.jump=false,120)},
+ setSteer:v=>{G.wheelAngle=v*120},scene,camera,renderer,charGroup,cars,applyCar,carLoad,sel:()=>({selChar,selCar})};
+requestAnimationFrame(loop);
+</script></body></html>
