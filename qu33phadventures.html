@@ -909,6 +909,7 @@ function resetRun(mode){
  updateScoreHud();
 }
 function startRun(mode){
+ if(mode==='round'&&window.qu33phRunStart)qu33phRunStart('adventures');
  resetRun(mode); G.state='playing';
  $('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');
  $('timerLab').textContent=mode==='round'?'TIME':'FREE DRIVE';
@@ -929,7 +930,7 @@ function recordTop10(score){
  }catch(e){}
 }
 function endRun(){G.state='ended';
- recordTop10(G.score);
+ if(window.qu33phSubmitScore)qu33phSubmitScore('adventures',G.score);else recordTop10(G.score);
  if(G.score>best){best=G.score;store.set('qu33phAdventuresBest',String(best))}
  $('bestVal').textContent=best;$('endScore').textContent=G.score;
  $('endBest').textContent=`Best: ${best} · ${G.collected} markers collected`;
@@ -1240,4 +1241,5 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  jump:()=>{input.jump=true;setTimeout(()=>input.jump=false,120)},
  setSteer:v=>{G.wheelAngle=v*120},scene,camera,renderer,charGroup,cars,applyCar,carLoad,sel:()=>({selChar,selCar})};
 requestAnimationFrame(loop);
-</script></body></html>
+</script><script src="leaderboard-client.js"></script>
+</body></html>
