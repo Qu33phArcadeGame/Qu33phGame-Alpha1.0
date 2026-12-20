@@ -97,11 +97,15 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 .t10-score{flex:1;text-align:left;font-family:'Arial Black',Arial,sans-serif;font-size:24px;color:#fff}
 .t10-date{color:#8fa6bf;font-size:12px;font-weight:bold;letter-spacing:1px}
 .t10-empty{color:#8fa6bf;font-weight:bold;letter-spacing:1px;line-height:1.8;padding:34px 10px;font-size:14px}
-.t10-games{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:-8px 0 18px}
-.t10-game{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#cfe0f2;
- font-weight:bold;font-size:11px;letter-spacing:1px;padding:8px 12px;border-radius:999px;cursor:pointer;
- -webkit-tap-highlight-color:transparent}
-.t10-game.sel{background:#ffd24a;border-color:#ffd24a;color:#241300}
+.t10-games{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-8px 0 18px}
+.t10-game{position:relative;background:none;border:none;padding:0;cursor:pointer;width:168px;max-width:calc(50% - 4px);
+ -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.t10-game img{display:block;width:100%;height:40px;object-fit:fill;opacity:.55}
+.t10-game span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ color:#fff;font-weight:bold;font-size:11px;letter-spacing:1px;text-shadow:0 1px 3px #000;padding:0 16px;text-align:center}
+.t10-game.sel{filter:drop-shadow(0 0 10px rgba(255,210,74,.85)) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.t10-game.sel img{opacity:1}
+.t10-game.sel span{color:#ffd24a}
 .t10-game:active{transform:translateY(2px)}
 .t10-name{flex:1;text-align:left;font-weight:bold;color:#fff;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t10-row.mine{border-color:#ffd24a;background:rgba(255,210,74,.14)}
@@ -3012,7 +3016,7 @@ async function t10Render(){
   for(const g of t10Games()){
     const b=document.createElement('button');
     b.className='t10-game'+(g.id===t10Sel?' sel':'');
-    b.textContent=g.label;
+    b.innerHTML='<img src="st-black.png" alt=""><span>'+g.label+'</span>';
     b.onclick=()=>{t10Sel=g.id; t10Render();};
     gEl.appendChild(b);
   }
