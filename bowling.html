@@ -329,6 +329,7 @@ const MEGA_CHANCE=0.42;                  // otherwise the chair just barrels int
 let standingAtFrameStart=10;
 
 function newGame(){
+  if(window.qu33phRunStart)qu33phRunStart('bowling');
   // always red, green, red, green ... and blue last. Never shuffled, never theme-dependent.
   queue=['red','green','red','green','red','green','red','green','red','blue'];
   frame=0; roll=0; rolls=[]; gameOver=false; aimX=0;
@@ -634,6 +635,7 @@ let high=0;
 try{ high=parseInt(localStorage.getItem('qu33phBowlingHigh')||'0',10)||0; }catch(e){}
 function saveHigh(){
   const s=finalScore();
+  if(window.qu33phSubmitScore)qu33phSubmitScore('bowling',s);
   if(s>high){ high=s; try{ localStorage.setItem('qu33phBowlingHigh',String(high)); }catch(e){} }
 }
 
@@ -1090,5 +1092,6 @@ QC.bind('bowling',{
 <script>QTilt.layers({far:['#cv','#bg']});</script>
 <script src="qu33ph-depth.js?v=3"></script>
 <script>QDepth.attach('#bg', {strength:0.5, focus:0.55});   // pins & marker are drawn onto this lane</script>
+<script src="leaderboard-client.js"></script>
 </body>
 </html>
