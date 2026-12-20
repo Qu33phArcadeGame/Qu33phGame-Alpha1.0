@@ -2784,6 +2784,7 @@ function setReelImg(img, reelId, sym){
 }
 
 function spinSlot(bet){
+  if(window.qu33phRunStart)qu33phRunStart('slots');
   bet = bet||1;
   let cost = SLOT_COST*bet;
   if(slotSpinning||coins<cost) return;
@@ -2820,6 +2821,7 @@ function spinSlot(bet){
           let resultEl=document.getElementById("slotResult");
           if(won){
             let winAmt = won.win * bet;
+            if(window.qu33phSubmitScore)qu33phSubmitScore('slots',winAmt);
             addCoins(winAmt);
             slotWon+=winAmt; try{localStorage.setItem("qu33phSlotWon",slotWon);}catch(e){}
             document.getElementById("slotCoinCount").innerText=coins;
@@ -3520,6 +3522,7 @@ function playNextMatch(){
 
 // ─── GAME START ────────────────────────────────────────────────────────────
 function startGame(){
+  if(window.qu33phRunStart)qu33phRunStart('original');
   trackAch("game");
   markers=[];
   current=0;
@@ -4130,6 +4133,7 @@ function update(){
 
 // ─── END GAME ─────────────────────────────────────────────────────────────
 function endGame(){
+  if(gameMode==="single"&&window.qu33phSubmitScore)qu33phSubmitScore('original',Math.round(totalScore*2));
   if(xtimeApplied){ ROUND_TIME-=5; TOTAL_TIME=Math.round(ROUND_TIME*1.5); xtimeApplied=false; }
   paused=false;
   { var _pb=document.getElementById("pauseBtn"); if(_pb) _pb.style.display="none"; var _po=document.getElementById("pauseOverlay"); if(_po) _po.style.display="none"; }
@@ -5113,6 +5117,7 @@ function showPlinko(){
   if(!plinkoRAF) plinkoRAF=requestAnimationFrame(plinkoLoop);
 }
 function startPlinkoPlay(){
+  if(window.qu33phRunStart)qu33phRunStart('plinqu33ph');
   plinkoBalls=[]; plinkoDropIdx=0; plinkoPaid=false;
   plinkoActiveX=plinkoCanvas.width/2; plinkoState="aiming";
   plinkoFrames=0; plinkoSettleTimer=0;
@@ -5225,6 +5230,7 @@ function finishPlinko(){
   var pairs=(tch(0,1)?1:0)+(tch(0,2)?1:0)+(tch(1,2)?1:0);
   var bonus = pairs>=3?25:(pairs>=1?10:0);
   var total=base+bonus;
+  if(window.qu33phSubmitScore)qu33phSubmitScore('plinqu33ph',total);
   if(total>0){ addCoins(total); haptic(bonus>=25?[30,40,80]:[25,30,50]); }
   var msg="+"+total+" coins";
   if(pairs>=3) msg+="  (all 3 touch +25)";
@@ -5960,6 +5966,7 @@ function layoutPlatformer(){
   }
 }
 function resetPlatformer(){
+  if(window.qu33phRunStart)qu33phRunStart('jump');
   var W=pfCanvas.width, H=pfCanvas.height;
   pfBest=pfBestTable()[pfMode]||0;
   pfPlatforms=[]; pfObstacles=[]; pfCoinsWorld=[]; pfDeco=[];
@@ -6248,6 +6255,7 @@ function pfLoop(){ if(!pfActive){ pfRAF=null; return; }
 function pfResetStepClock(){ pfNextStep=performance.now(); }
 function pfGameOver(){
   pfState="over";
+  if(window.qu33phSubmitScore)qu33phSubmitScore('jump',pfScore);
   if(pfScore>pfBest){ pfBest=pfScore; pfBestTable()[pfMode]=pfScore; try{localStorage.setItem(pfBestKey(pfMode,pfClass()),pfBest);}catch(e){} }
   try{ if(pfScore>0) addCoins(Math.floor(pfScore/25)); }catch(e){}
   try{haptic([40,30,40]);}catch(e){}
@@ -6949,7 +6957,7 @@ function pbBuildTable(){ pbBumpers=[{x:0.325,y:0.0,r:0.105,hit:0},{x:0.485,y:-0.
 function pbResetGame(){ pbScore=0;pbBalls=3;pbMsg="";pbMsgT=0;pbBallSeq=0;pbNewBall(); }
 function pbNewBall(){ pbBall={x:1.10,y:1.14,vx:0,vy:0,launched:false,toMega:false,inChute:true,color:(pbBallSeq%2===0?"red":"green"),spin:0}; pbBallSeq++; pbState="ready"; }
 function pbDoLaunch(){ if(pbState==="over"){ pbResetGame(); return; } if(pbState==="ready"&&pbBall&&!pbBall.launched){ pbBall.vy=-0.055;pbBall.vx=-0.015;pbBall.launched=true;pbState="play"; try{haptic(20);}catch(e){} } }
-function launchPinball(){ try{ var _st=(typeof styleOf==="function"?styleOf():currentTheme); pbBlueImg.src=(_st==="cartoon")?"bluepaddleC.png":"bluepaddle.png"; var _ps=document.getElementById("pinballScreen"); _ps.classList.toggle("pb-comic", _st==="cartoon"); }catch(e){} document.getElementById("arcadeMenu").style.display="none"; document.getElementById("pinballScreen").style.display="block"; pbCanvas=document.getElementById("pinballCanvas"); arcadeGame="pinball"; setMusicScreen("pinball"); layoutPinball(); pbResetGame(); pbSetupControls(); pbActive=true; if(pbRAF)cancelAnimationFrame(pbRAF); pbLoop(); }
+function launchPinball(){ if(window.qu33phRunStart)qu33phRunStart('pinball'); try{ var _st=(typeof styleOf==="function"?styleOf():currentTheme); pbBlueImg.src=(_st==="cartoon")?"bluepaddleC.png":"bluepaddle.png"; var _ps=document.getElementById("pinballScreen"); _ps.classList.toggle("pb-comic", _st==="cartoon"); }catch(e){} document.getElementById("arcadeMenu").style.display="none"; document.getElementById("pinballScreen").style.display="block"; pbCanvas=document.getElementById("pinballCanvas"); arcadeGame="pinball"; setMusicScreen("pinball"); layoutPinball(); pbResetGame(); pbSetupControls(); pbActive=true; if(pbRAF)cancelAnimationFrame(pbRAF); pbLoop(); }
 function pbBack(){ pbActive=false; if(pbRAF){cancelAnimationFrame(pbRAF);pbRAF=null;} document.getElementById("pinballScreen").style.display="none"; stopMusic(); showArcadeMenu(); }
 function pbSetupControls(){ if(pbListenersSet) return; pbListenersSet=true;
   var L=document.getElementById("pbFlipLeft"),R=document.getElementById("pbFlipRight"),LB=document.getElementById("pbLaunchBtn");
@@ -7077,7 +7085,7 @@ function pbUpdate(){ var W=pbW,H=pbH,b=pbBall; if(!b)return;
   pbTriCollide(b);
   pbFlipperCollide(0.22,1.02, 0.5-pbFL*1.0, 0.20, b, pbFL);
   pbFlipperCollide(0.70,1.05, (Math.PI-0.5)+pbFR*1.0, 0.20, b, pbFR);
-  if(b.y>1.18){ pbBalls--; if(pbBalls<=0){pbState="over";pbMsg="GAME OVER";pbMsgT=999; if(pbScore>pbHigh){pbHigh=pbScore; try{localStorage.setItem("qu33phPinballHigh",pbHigh);}catch(e){}} } else pbNewBall(); }
+  if(b.y>1.18){ pbBalls--; if(pbBalls<=0){pbState="over";if(window.qu33phSubmitScore)qu33phSubmitScore('pinball',pbScore);pbMsg="GAME OVER";pbMsgT=999; if(pbScore>pbHigh){pbHigh=pbScore; try{localStorage.setItem("qu33phPinballHigh",pbHigh);}catch(e){}} } else pbNewBall(); }
 }
 function pbDrawFlipper(px,py,ang,len,mirror){ var c=pbctx,tx=px+Math.cos(ang)*len,ty=py+Math.sin(ang)*len,A=pbProject(px,py),B=pbProject(tx,ty);
   var mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)*1.08,a=Math.atan2(dy,dx),th=pbSizePx(0.145,py);
@@ -8451,5 +8459,6 @@ QDepth.attach(['#logoImg','#arcadeLogo','#arcadeMenu .cab-card > img'], {strengt
 QDepth.attach('#slotMachineImg', {strength:0.6, focus:0.7});   // reels sit on top of it: keep them aligned
 QDepth.attach('#pinballBg',      {strength:0.5, focus:0.6});   // the ball rolls on this table
 </script>
+<script src="leaderboard-client.js"></script>
 </body>
 </html>
