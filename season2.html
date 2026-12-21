@@ -81,12 +81,16 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
  text-shadow:0 4px 0 rgba(0,0,0,.6),0 0 26px rgba(255,210,74,.35)}
 .t10-sub{color:#9fb4cc;font-size:11px;letter-spacing:3px;font-weight:bold;margin:2px 0 16px}
 .t10-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
-.t10-tab{position:relative;background:none;border:none;padding:0;cursor:pointer;width:158px;
- -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-.t10-tab img{display:block;width:100%;height:44px;object-fit:fill;opacity:.55}
-.t10-tab span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
- color:#fff;font-weight:bold;font-size:12px;letter-spacing:1px;text-shadow:0 1px 3px #000;padding:0 14px}
-.t10-tab.sel img{opacity:1}
+/* Top 10 tabs/games: main-menu bars (glossy black, white outline, cap block) */
+.t10-tab{position:relative;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:4px 8px 8px 4px;
+ padding:0 10px;cursor:pointer;width:140px;height:44px;margin-left:18px;
+ -webkit-tap-highlight-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45);opacity:.72}
+.t10-tab::before{content:"";position:absolute;left:-19px;top:2px;bottom:2px;width:19px;box-sizing:border-box;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:6px 2px 2px 6px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+.t10-tab span{display:flex;align-items:center;justify-content:center;height:100%;
+ color:#fff;font-weight:bold;font-size:12px;letter-spacing:1px;padding:0 4px;text-align:center}
+.t10-tab.sel{opacity:1;border-color:#ffd24a;box-shadow:0 0 12px rgba(255,210,74,.8),0 3px 0 rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.4)}
+.t10-tab.sel::before{border-color:#ffd24a}
 .t10-tab.sel span{color:#ffd24a}
 .t10-tab:active{transform:translateY(2px)}
 .t10-list{display:flex;flex-direction:column;gap:7px}
@@ -98,13 +102,15 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 .t10-date{color:#8fa6bf;font-size:12px;font-weight:bold;letter-spacing:1px}
 .t10-empty{color:#8fa6bf;font-weight:bold;letter-spacing:1px;line-height:1.8;padding:34px 10px;font-size:14px}
 .t10-games{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-8px 0 18px}
-.t10-game{position:relative;background:none;border:none;padding:0;cursor:pointer;width:168px;max-width:calc(50% - 4px);
- -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-.t10-game img{display:block;width:100%;height:40px;object-fit:fill;opacity:.55}
-.t10-game span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
- color:#fff;font-weight:bold;font-size:11px;letter-spacing:1px;text-shadow:0 1px 3px #000;padding:0 16px;text-align:center}
-.t10-game.sel{filter:drop-shadow(0 0 10px rgba(255,210,74,.85)) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-.t10-game.sel img{opacity:1}
+.t10-game{position:relative;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:4px 8px 8px 4px;
+ padding:0 8px;cursor:pointer;width:calc(50% - 22px);max-width:150px;height:40px;margin-left:18px;
+ -webkit-tap-highlight-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45);opacity:.72}
+.t10-game::before{content:"";position:absolute;left:-19px;top:2px;bottom:2px;width:19px;box-sizing:border-box;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:6px 2px 2px 6px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+.t10-game span{display:flex;align-items:center;justify-content:center;height:100%;
+ color:#fff;font-weight:bold;font-size:11px;letter-spacing:1px;padding:0 2px;text-align:center}
+.t10-game.sel{opacity:1;border-color:#ffd24a;box-shadow:0 0 12px rgba(255,210,74,.85),0 3px 0 rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.4)}
+.t10-game.sel::before{border-color:#ffd24a}
 .t10-game.sel span{color:#ffd24a}
 .t10-game:active{transform:translateY(2px)}
 .t10-name{flex:1;text-align:left;font-weight:bold;color:#fff;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -563,7 +569,7 @@ document.addEventListener('dragstart', function(e){
     <button class="st-marker" onclick="stTap(0)"><img src="st-blue.png"><span id="stW0"></span></button>
     <button class="st-marker" onclick="stTap(1)"><img src="st-red.png"><span id="stW1"></span></button>
     <button class="st-marker" onclick="stTap(2)"><img src="st-green.png"><span id="stW2"></span></button>
-    <button class="st-marker st-black" onclick="stSaveTap()"><img src="st-black.png"><span>save</span></button>
+    <button class="st-black" onclick="stSaveTap()"><span class="st-save-t">SAVE</span><span class="st-save-d">keep this story</span></button>
   </div>
   <div id="stTitleDlg" style="display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.5);align-items:center;justify-content:center;">
     <div style="background:#fff;border-radius:12px;padding:16px;width:82%;max-width:340px;">
@@ -604,8 +610,15 @@ document.addEventListener('dragstart', function(e){
 .st-marker{position:relative;background:none;border:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .st-marker img{display:block;width:260px;height:auto;max-height:64px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));}
 .st-marker span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:17px;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:0 20px;text-align:center;line-height:1.1;}
-.st-black{margin-top:10px;}
-.st-black img{width:220px;max-height:52px;}
+/* Story Time save: main-menu bar like BREAK THE RACK */
+.st-black{position:relative;width:min(260px,72vw);min-height:52px;margin:10px 0 0 34px;padding:8px 14px 8px 18px;
+ border:3px solid #fff;border-radius:4px 8px 8px 4px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;cursor:pointer;text-align:left;
+ font-family:Helvetica,Arial,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+.st-black::before{content:"";position:absolute;left:-34px;top:2px;bottom:2px;width:36px;box-sizing:border-box;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:6px 2px 2px 6px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+.st-black:active{background:linear-gradient(180deg,#161616 0%,#000 100%);transform:translateY(3px)}
+.st-black .st-save-t{display:block;font-weight:bold;font-size:15px;letter-spacing:1.5px;color:#fff}
+.st-black .st-save-d{display:block;font-size:9px;color:#888;letter-spacing:1px;margin-top:2px;font-weight:bold}
 </style>
 <script>
 // ============ QU33PH STORY TIME — whiteboard stories ============
@@ -3014,7 +3027,7 @@ async function t10Render(){
   for(const s of T10_SEASONS){
     const b=document.createElement('button');
     b.className='t10-tab'+(s.id===t10Season?' sel':'');
-    b.innerHTML='<img src="st-black.png" alt=""><span>'+s.label+'</span>';
+    b.innerHTML='<span>'+s.label+'</span>';
     b.onclick=()=>{t10Season=s.id; t10Sel=t10Games()[0].id; t10Render();};
     sEl.appendChild(b);
   }
@@ -3022,7 +3035,7 @@ async function t10Render(){
   for(const g of t10Games()){
     const b=document.createElement('button');
     b.className='t10-game'+(g.id===t10Sel?' sel':'');
-    b.innerHTML='<img src="st-black.png" alt=""><span>'+g.label+'</span>';
+    b.innerHTML='<span>'+g.label+'</span>';
     b.onclick=()=>{t10Sel=g.id; t10Render();};
     gEl.appendChild(b);
   }
