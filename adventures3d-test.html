@@ -10,13 +10,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87b7d9;font-family:sy
 canvas{display:block}
 .hud{position:fixed;z-index:5;pointer-events:none}
 #topbar{top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-/* HUD pills are black QU33PH markers (st-black art) with the numbers on top */
-.pill{background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;border:none;
- padding:9px 20px 11px;text-align:center;min-width:104px;min-height:56px;
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- filter:drop-shadow(0 5px 8px rgba(0,0,0,.5))}
-.pill .lab{font-size:9px;letter-spacing:.16em;opacity:.9;font-weight:800;text-shadow:0 1px 2px #000}
-.pill .val{font-size:clamp(18px,4.5vw,25px);font-weight:900;line-height:1.02;text-shadow:0 2px 3px #000}
+/* HUD pills: compact main-menu bars (glossy black, white outline, cap block) */
+.pill{position:relative;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:4px 8px 8px 4px;
+ padding:7px 14px 8px 28px;text-align:center;min-width:104px;min-height:56px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45)}
+.pill::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15px;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border-right:3px solid #fff;border-radius:1px 2px 2px 1px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+.pill .lab{font-size:9px;letter-spacing:.16em;color:#9a9a9a;font-weight:800}
+.pill .val{font-size:clamp(18px,4.5vw,25px);font-weight:900;line-height:1.02;color:#fff}
 #timerPill.warn .val{color:#ff5a4e}
 #envToast{top:18%;left:50%;transform:translate(-50%,-8px);font-size:clamp(20px,5vw,34px);font-weight:900;letter-spacing:.18em;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px rgba(0,0,0,.35);opacity:0;transition:opacity .5s,transform .5s;white-space:nowrap}
 #envToast.show{opacity:1;transform:translate(-50%,0)}
@@ -24,8 +25,10 @@ canvas{display:block}
 .pop{position:absolute;font-weight:900;font-size:clamp(22px,6vw,36px);text-shadow:0 2px 0 rgba(0,0,0,.45);animation:poprise .9s ease-out forwards;transform:translate(-50%,-50%)}
 @keyframes poprise{0%{opacity:0;margin-top:26px;scale:.6}18%{opacity:1;scale:1.15}100%{opacity:0;margin-top:-70px;scale:1}}
 #speedo{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + min(40vw,186px));text-align:center;
- background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;border:none;
- padding:12px 26px 14px;min-width:132px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.5))}
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:4px 8px 8px 4px;
+ padding:9px 18px 10px 32px;min-width:132px;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45)}
+#speedo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15px;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border-right:3px solid #fff;border-radius:1px 2px 2px 1px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
 #speedo .mph{font-size:clamp(24px,6vw,38px);font-weight:900;line-height:1}
 #speedo .unit{font-size:10px;letter-spacing:.16em;font-weight:700;opacity:.85}
 #speedBarWrap{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:4px;overflow:hidden}
@@ -82,14 +85,20 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 .carBtn .nm{font-weight:900;font-size:17px;letter-spacing:.06em}
 .carBtn .ds{font-size:12px;opacity:.88;margin-top:2px;line-height:1.35}
 .swatch{height:16px;border-radius:8px;margin-bottom:8px;box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -4px 6px rgba(0,0,0,.45)}
-.modeRow{display:flex;gap:10px;margin-top:16px}
-.modeBtn{flex:1;border:none;padding:20px 10px 22px;font-family:inherit;font-weight:900;
- font-size:clamp(15px,4.2vw,20px);color:#fff;cursor:pointer;letter-spacing:.04em;
- background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;
- text-shadow:0 2px 3px #000;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
-.modeBtn:active{transform:translateY(3px) scale(.98)}
-#roundBtn{color:#5dff8f} #freeBtn{color:#6fc4ff}
-#againBtn{color:#5dff8f} #endMenuBtn{color:#6fc4ff}
+.modeRow{display:flex;gap:8px;margin:16px 27px 0}
+/* mode buttons: exact main-menu style (game.html .mode-btn), split pair —
+   left button cap on the left, right button cap on the right */
+.modeBtn{position:relative;flex:1;min-height:58px;padding:9px 12px;border:3px solid #fff;
+ border-radius:4px 8px 8px 4px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;cursor:pointer;text-align:left;
+ font-family:Helvetica,Arial,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+.modeBtn .mt{display:block;font-weight:bold;font-size:clamp(13px,3.9vw,17px);letter-spacing:1px;color:#fff}
+.modeBtn .md{display:block;font-size:9px;color:#888;letter-spacing:1px;margin-top:2px;font-weight:bold}
+#roundBtn::before,#againBtn::before{content:"";position:absolute;left:-27px;top:2px;bottom:2px;width:27px;
+ box-sizing:border-box;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:6px 2px 2px 6px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+#freeBtn,#endMenuBtn{border-radius:8px 4px 4px 8px;text-align:right}
+#freeBtn::after,#endMenuBtn::after{content:"";position:absolute;right:-27px;top:2px;bottom:2px;width:27px;
+ box-sizing:border-box;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:2px 6px 6px 2px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+.modeBtn:active{background:linear-gradient(180deg,#161616 0%,#000 100%);transform:translateY(3px)}
 .legend{display:flex;justify-content:center;gap:16px;margin-top:12px;font-weight:800;font-size:14px;flex-wrap:wrap}
 .legend img{height:30px;vertical-align:-9px}
 .keys{text-align:center;font-size:12px;opacity:.8;margin-top:10px;line-height:1.5}
@@ -106,15 +115,15 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 .carBtn:disabled{opacity:.45;cursor:default}
 @media (max-width:560px){
  #topbar{gap:4px;left:4px;right:4px}
- .pill{min-width:0;flex:1;padding:7px 6px 9px;min-height:50px}
+ .pill{min-width:0;flex:1;padding:6px 6px 7px 24px;min-height:50px}
  .pill .val{font-size:17px}.pill .lab{font-size:8px}
  #menuBtn .val{font-size:13px!important}
- #speedo{min-width:112px;padding:10px 20px 12px}
+ #speedo{min-width:112px;padding:8px 14px 9px 28px}
 }
 @media (orientation:landscape) and (max-height:520px){
  #wheelWrap{width:min(34vh,170px);height:min(34vh,170px)}
  #gasBtn{height:min(44vh,164px)} #brakeBtn,#jumpBtn{height:min(38vh,140px)}
- .pill{min-width:92px;min-height:50px;padding:7px 16px 9px}
+ .pill{min-width:92px;min-height:50px;padding:6px 12px 7px 26px}
  #speedo{bottom:auto;top:76px}
  .card{padding:10px 16px} .charBtn img{height:44px} h1{font-size:26px}
 }
@@ -124,10 +133,12 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 #frNear{font-weight:900;font-size:11px;letter-spacing:.05em;margin-top:3px;
  text-shadow:0 2px 3px #000;white-space:nowrap}
 #frBtns{display:flex;gap:6px;justify-content:center;margin-top:5px;pointer-events:auto}
-.frBtn{background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;border:none;
- color:#fff;font:inherit;font-weight:900;font-size:11px;letter-spacing:.05em;
- padding:10px 16px 12px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
-.frBtn:active{transform:scale(.95)}
+.frBtn{position:relative;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:2.5px solid #fff;border-radius:4px 8px 8px 4px;
+ color:#fff;font:inherit;font-weight:bold;font-size:10px;letter-spacing:1px;
+ padding:8px 10px 8px 24px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+.frBtn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border-right:2.5px solid #fff;border-radius:1px 2px 2px 1px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+.frBtn:active{transform:translateY(2px)}
 @media (orientation:landscape) and (max-height:520px){
  #frHud{top:70px}#frMap{width:104px;height:104px}}
 </style></head><body>
@@ -174,8 +185,8 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
    <div class="nm">FIAT</div><div class="ds">Dark green open-top. Slidy and sunny.</div></button>
  </div>
  <div class="modeRow">
-  <button class="modeBtn" id="roundBtn">▶ 60-SECOND ROUND</button>
-  <button class="modeBtn" id="freeBtn">🌍 FREE ROAM</button>
+  <button class="modeBtn" id="roundBtn"><span class="mt">▶ 60-SECOND ROUND</span><span class="md">timed · generated roads</span></button>
+  <button class="modeBtn" id="freeBtn"><span class="mt">🌍 FREE ROAM</span><span class="md">explore QU33PH WORLD</span></button>
  </div>
  <div class="legend">
   <span><img src="adventures3d/marker-red.png" alt=""> +1</span>
@@ -200,8 +211,8 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 <div class="overlay hidden" id="endOverlay"><div class="card" id="endCard">
  <h1>TIME!</h1><div class="sub">Markers collected score</div>
  <div id="endScore">0</div><div class="sub" id="endBest"></div>
- <div class="modeRow"><button class="modeBtn" id="againBtn">DRIVE AGAIN</button>
- <button class="modeBtn" id="endMenuBtn">MENU</button></div>
+ <div class="modeRow"><button class="modeBtn" id="againBtn"><span class="mt">DRIVE AGAIN</span><span class="md">another 60 seconds</span></button>
+ <button class="modeBtn" id="endMenuBtn"><span class="mt">MENU</span><span class="md">change driver / car</span></button></div>
 </div></div>
 
 <!-- Three.js r160 vendored locally (MIT, see adventures3d/three-LICENSE.txt) so the prototype works offline -->
