@@ -146,6 +146,35 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 @media (orientation:landscape) and (max-height:520px){
  #frHud{top:56px;width:128px}#frMap{width:128px;height:128px}
  #envToast{top:54px;font-size:19px}#frHint{top:104px}}
+
+@media (orientation:landscape) and (max-height:560px){
+ .overlay{padding:6px}
+ .card{padding:8px 16px;max-height:97dvh}
+ h1{font-size:24px}
+ .sub{font-size:11.5px;margin:2px 0 4px;line-height:1.35}
+ .secLab{margin:6px 0 3px}
+ #charRow{padding:2px 2px 4px}
+ .charBtn{width:64px;padding:4px 3px 2px}
+ .charBtn img{height:38px}
+ .carBtn{padding:6px 10px}
+ .swatch{height:10px;margin-bottom:4px}
+ .carBtn .nm{font-size:15px}
+ .carBtn .ds{font-size:11px}
+ .modeRow{margin-top:10px}
+ .modeBtn{min-height:46px;padding:6px 12px}
+ .legend{margin-top:7px;font-size:12px}
+ .legend img{height:22px;vertical-align:-6px}
+ .keys{margin-top:5px;font-size:10.5px;line-height:1.4}
+ .credits{margin-top:5px;font-size:9.5px}
+ #endScore{font-size:44px}
+}
+
+@media (orientation:landscape) and (max-height:560px){
+ .keys{display:none}
+ .legend{margin-top:5px}
+ .credits{margin-top:4px;font-size:8.5px;line-height:1.3}
+ .sub{font-size:11px}
+}
 </style></head><body>
 <div id="gl"></div>
 
@@ -1133,7 +1162,7 @@ const FR_DISTRICTS=[
  {id:'story',   name:'STORY TIME',       sign:'STORY TIME',     col:'#8a4a7a', a:135, ring:2, pad:0x6a7a4a, mc:['red','red','green']},
  {id:'darts',   name:'DARTS PUB',        sign:'QU33PH DARTS',   col:'#7a2e1f', a:165, ring:2, pad:0x5e4a3a, mc:['red','green','green']},
  {id:'flight',  name:'FLIGHT FIELD',     sign:'FLIGHT',         col:'#2e6fc2', a:195, ring:2, pad:0x4a5a4e, mc:['red','green','green']},
- {id:'pool',    name:'PEEF BUCKET POOL', sign:'PEEF BUCKET POOL',col:'#14532d',a:225, ring:2, pad:0x2e6a4a, mc:['red','red','green']},
+ {id:'pool',    name:'PEEF BUCKETS POOL', sign:'PEEF BUCKETS POOL',col:'#14532d',a:225, ring:2, pad:0x2e6a4a, mc:['red','red','green']},
  {id:'music',   name:'MUSIC STAGE',      sign:'MUSIC',          col:'#3ec9b8', a:255, ring:2, pad:0x2a3a4e, mc:['red','green','blue']},
 ];
 for(const d of FR_DISTRICTS){
@@ -1685,7 +1714,7 @@ pool(c){ /* pool hall + giant table with bucket pockets */
   {map:buildingTexture('#14532d','#ffe9a8',6,3,true)}));
  hall.position.set(0,4.5,-19);hall.scale.set(28,9,7);hall.castShadow=true;c.g.add(hall);
  c.solid(0,-19,28,7,9);c.plat(0,-19,28,7,9.05,0x0f3d22,0x14532d);
- c.sign('PEEF BUCKET POOL','#14532d',0,7.4,-15.3,17);
+ c.sign('PEEF BUCKETS POOL','#14532d',0,7.4,-15.3,17);
  c.plat(0,-2,17,10,2.2,0x5a3a26,0x1f7a45);                 /* table */
  c.box(0,2.75,-7.3,17.6,.9,.8,0x3a2618);c.box(0,2.75,3.3,17.6,.9,.8,0x3a2618);
  c.box(-8.7,2.75,-2,.8,.9,10.6,0x3a2618);c.box(8.7,2.75,-2,.8,.9,10.6,0x3a2618);
@@ -2291,7 +2320,7 @@ let frHintTimer=0;
 function showHint(text){const el=$('frHint');if(!el)return;
  el.textContent=text;el.classList.add('show');
  clearTimeout(frHintTimer);frHintTimer=setTimeout(()=>el.classList.remove('show'),4200)}
-/* new-design bucket (same as Peef Bucket Pool): tapered body, thick rim,
+/* new-design bucket (same as Peef Buckets Pool): tapered body, thick rim,
    white band, ridges, foot ring, dark liner, chrome handle */
 function frBucket2(parent,x,y,z,r,h,colHex){
  const g=new THREE.Group();g.position.set(x,y,z);
