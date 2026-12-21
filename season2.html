@@ -371,6 +371,40 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
   .choice img{ height:calc(100vh - 250px); min-height:90px; }
   .hint{ margin-top:8px; font-size:8.5px; line-height:1.6; }
 }
+
+/* ══ LANDSCAPE FIT PASS (Dec 21): hub grid, skate select, peef camera ══ */
+@media (orientation:landscape) and (max-height:560px){
+  .menu{padding-top:40px;padding-bottom:6px;}
+  .cab-row{gap:6px 2vw;}
+  .cab-card .cab-media{height:min(88px,22.5vh);}
+  .cab-card .cab-label{padding:3px 2px;font-size:clamp(8px,2.6vh,12px);}
+  #selectScreen{padding:38px 12px 6px;overflow:hidden;}
+  .select-wrap{width:min(980px,97vw);}
+  #charChoices{grid-template-columns:repeat(4,1fr);gap:8px;}
+  #charChoices .choice-pic{padding:4px;}
+  #charChoices .choice-pic img{height:min(104px,27vh);}
+  #charChoices .choice-pic:last-child:nth-child(odd){grid-column:auto;justify-self:auto;}
+  .select-rules{margin-top:6px;font-size:10px;line-height:1.45;}
+  #boardStage .s2mk{min-height:38px;padding:7px 14px;}
+  #boardChoices{grid-template-columns:repeat(3,1fr);gap:10px;margin:8px auto 0!important;width:min(780px,94vw);}
+  #boardChoices .choice{min-height:0;padding:6px 4px;}
+  #boardChoices .choice .rider-prev .rp-char{height:64px;}
+  #boardChoices .choice .rider-prev .rp-board-wrap{height:34px;}
+  .pb-hint{bottom:6px;}
+}
+#peefScreen{overflow:hidden;background:#0a0f0d;}
+#pbField{transform-origin:0 0;will-change:transform;}
+
+@media (orientation:landscape) and (max-height:560px){
+  #boardChoices{padding-left:20px;}
+  #boardChoices .choice::before{left:-20px;width:20px;}
+  .t10-title{font-size:30px!important;}
+  .t10-sub{margin-bottom:4px!important;}
+  .t10-namebar{margin:4px 0!important;}
+  .t10-tab,.t10-game{padding:6px 10px!important;min-height:34px!important;}
+  .t10-games{gap:6px!important;}
+  .t10-list{min-height:44px!important;margin-top:6px!important;}
+}
 </style>
 </head>
 <body>
@@ -436,8 +470,8 @@ document.addEventListener('dragstart', function(e){
       </div>
       <div class="cab-card" onclick="location.href='peefbucketpool.html'">
         <div class="cab-marquee"></div>
-        <img class="cab-media" src="peefbucketpool.png" alt="Peef Bucket Pool">
-        <div class="cab-label">PEEF BUCKET POOL</div>
+        <img class="cab-media" src="peefbucketpool.png" alt="Peef Buckets Pool">
+        <div class="cab-label">PEEF BUCKETS POOL</div>
       </div>
     </div>
   </div>
@@ -904,9 +938,43 @@ function pbMetrics(){
   // the original game's REALISTIC-theme field (the photo room in the screenshots):
   // LEFT 18.5%, RIGHT 51.88% - 6px, launch at 97.5% height — NOT the 20%/75%/H-40
   // values of the other theme. CX is the middle of that field.
-  const f=pb$('pbField'); PB_W=f.clientWidth; PB_H=f.clientHeight;
+  const f=pb$('pbField'); if(pbIsLand()){ f.style.width='420px'; f.style.height='900px'; } PB_W=f.clientWidth; PB_H=f.clientHeight;
   PB_LEFT=PB_W*0.185; PB_RIGHT=PB_W*0.5188-6; PB_CX=(PB_LEFT+PB_RIGHT)/2; PB_LAUNCH=PB_H*0.975; PB_END=PB_H*0.11;
 }
+
+/* Landscape follow camera, same recipe as the original game: the field is a
+   fixed portrait world (420x900), zoomed to fill 62% of the wide screen and
+   scrolled to follow the thrown marker; idle view sits at the launch area. */
+let pbCamY=0, pbCamInit=false, pbCamRaf=0;
+function pbIsLand(){ return window.innerWidth>window.innerHeight; }
+function pbCamApply(){
+  const f=pb$('pbField');
+  if(!pbIsLand()){
+    f.style.width=''; f.style.height=''; f.style.transform='';
+    pbCamInit=false; return;
+  }
+  f.style.width='420px'; f.style.height='900px';
+  const SW=window.innerWidth, SH=window.innerHeight;
+  const k=(SW*0.62)/420, visH=SH/k, tx=(SW-420*k)/2;
+  let target=900-visH;
+  if(pbFlying) target=pbY-visH*0.45;
+  target=Math.max(0,Math.min(900-visH,target));
+  if(!pbCamInit){ pbCamY=target; pbCamInit=true; }
+  const ease=(target>pbCamY)?0.14:0.22;
+  pbCamY+=(target-pbCamY)*ease;
+  if(Math.abs(target-pbCamY)<0.4) pbCamY=target;
+  f.style.transform='translate('+tx+'px,'+(-pbCamY*k)+'px) scale('+k+')';
+}
+function pbCamLoop(){
+  cancelAnimationFrame(pbCamRaf);
+  const tick=()=>{
+    if(pb$('peefScreen').classList.contains('hidden')) return;
+    pbCamApply();
+    pbCamRaf=requestAnimationFrame(tick);
+  };
+  tick();
+}
+window.addEventListener('resize',()=>{ if(!pb$('peefScreen').classList.contains('hidden')){ pbMetrics(); pbPositionPreviews(); pbPositionChairs(); pbCamInit=false; pbCamApply(); }});
 function pbPositionPreviews(){
   // the original's preview stack, at the field's middle: green/red/blue centres
   // LAUNCH-30/-76/-122, 'swipe to roll' just above the blue one
@@ -922,6 +990,7 @@ function openPeef(){
   pb$('peefScreen').classList.remove('hidden');
   pbMetrics();
   pbPositionPreviews();
+  pbCamInit=false; pbCamLoop();
   pbStart();
 }
 function peefBack(){
@@ -1066,7 +1135,7 @@ pb$('pbField').addEventListener('pointerdown', e=>{
   pbMetrics();
   pbPositionPreviews(); pbPositionChairs();
   const r=pb$('pbField').getBoundingClientRect();
-  const sx=e.clientX-r.left;
+  const sx=(e.clientX-r.left)/r.width*PB_W;
   if(sx<PB_LEFT || sx>PB_RIGHT) return;   // only a swipe inside the field rolls a marker
   try{ pb$('pbField').setPointerCapture(e.pointerId); }catch(_){}
   pbDrag={x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY};
@@ -1076,7 +1145,8 @@ pb$('pbField').addEventListener('pointermove', e=>{
 });
 pb$('pbField').addEventListener('pointerup', ()=>{
   if(!pbDrag) return;
-  const dx=pbDrag.x-pbDrag.x0, dy=pbDrag.y-pbDrag.y0; pbDrag=null;
+  const r=pb$('pbField').getBoundingClientRect(), sc=r.width/PB_W;
+  const dx=(pbDrag.x-pbDrag.x0)/sc, dy=(pbDrag.y-pbDrag.y0)/sc; pbDrag=null;
   pbThrow(dx, dy);
 });
 pb$('pbField').addEventListener('pointercancel', ()=>{
@@ -2968,10 +3038,10 @@ function render(){
    skate/peef/darts hooks keep working and also submit online. */
 const T10_SEASONS = [
  {id:'original', label:'ORIGINAL', games:[
-   {id:'original', label:'QU33PH', bestKey:'qu33phHigh', half:true}]},
- {id:'season1', label:'SEASON 1', games:[
+   {id:'original', label:'QU33PH', bestKey:'qu33phHigh', half:true},
    {id:'slots', label:'SLOTS'},
-   {id:'plinqu33ph', label:'PLINQU33PH'},
+   {id:'plinqu33ph', label:'PLINQU33PH'}]},
+ {id:'season1', label:'SEASON 1', games:[
    {id:'jump', label:'QU33PH JUMP'},
    {id:'pinball', label:'PINBALL', bestKey:'qu33phPinballHigh'},
    {id:'bowling', label:'BOWLING', bestKey:'qu33phBowlingHigh'},
@@ -2985,7 +3055,7 @@ const T10_SEASONS = [
    {id:'adventures', label:'ADVENTURES', bestKey:'qu33phAdventuresBest'},
    {id:'darts', label:'QU33PH DARTS', bestKey:'qu33phDartsBest'},
    {id:'flight', label:'FLIGHT', bestKey:'qu33phFlightBest'},
-   {id:'peefpool', label:'PEEF BUCKET POOL', bestKey:'qu33phPeefPoolBest'}]},
+   {id:'peefpool', label:'PEEF BUCKETS POOL', bestKey:'qu33phPeefPoolBest'}]},
 ];
 let t10Season = 'season2', t10Sel = 'skate';
 
