@@ -66,13 +66,25 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
 .big-btn:active{transform:translateY(3px)}
 .big-btn.gold{background:linear-gradient(180deg,#ffe27a,#e8a812);color:#201600}
 .big-btn.gold::before{background:linear-gradient(180deg,#ffe27a,#e8a812)}
-/* BREAK THE RACK: black marker button, same treatment as Top 10 game buttons */
-.marker-start{position:relative;background:none;border:none;padding:0;cursor:pointer;margin:12px 0 2px;width:min(350px,88vw);
- -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 10px rgba(255,210,74,.85)) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-.marker-start img{display:block;width:100%;height:62px;object-fit:fill}
-.marker-start span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd24a;
- font-family:"Arial Black",Arial,sans-serif;font-size:19px;letter-spacing:1px;text-shadow:0 2px 3px #000;padding:0 30px;text-align:center}
-.marker-start:active{transform:translateY(2px)}
+/* BREAK THE RACK: exact QU33PH main-menu button (.mode-btn in game.html) —
+   glossy black bar, 3px white outline, marker-cap block on the left */
+.menu-start{position:relative;width:min(344px,calc(100vw - 96px));min-height:54px;
+ margin:12px 0 2px 36px;padding:10px 16px 10px 22px;border:3px solid #ffffff;
+ border-radius:4px 8px 8px 4px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);
+ color:#fff;font-family:Helvetica,Arial,sans-serif;text-align:left;cursor:pointer;
+ display:flex;align-items:center;gap:10px;overflow:visible;box-sizing:border-box;
+ box-shadow:0 3px 0 rgba(0,0,0,0.55),0 6px 10px rgba(0,0,0,0.4),inset 0 1.5px 0 rgba(255,255,255,0.4),inset 0 -4px 7px rgba(0,0,0,0.45);
+ transform:translateY(0);transition:transform 0.08s ease,box-shadow 0.08s ease;-webkit-tap-highlight-color:transparent}
+.menu-start::before{content:"";position:absolute;left:-34px;top:2px;bottom:2px;width:36px;box-sizing:border-box;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #ffffff;border-radius:6px 2px 2px 6px;
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.35),inset 0 -3px 5px rgba(0,0,0,0.45)}
+.menu-start:active{background:linear-gradient(180deg,#161616 0%,#000 100%);transform:translateY(3px);
+ box-shadow:0 0 0 rgba(0,0,0,0.55),0 1px 3px rgba(0,0,0,0.4),inset 0 2px 6px rgba(0,0,0,0.6)}
+.menu-start:active::before{background:linear-gradient(180deg,#161616 0%,#000 100%);box-shadow:inset 0 2px 5px rgba(0,0,0,0.6)}
+.menu-start .mode-icon{font-size:20px;flex-shrink:0;z-index:1;line-height:0}
+.menu-start .mode-text{display:flex;flex-direction:column;gap:2px;flex:1}
+.menu-start .mode-name{font-weight:bold;font-size:clamp(12px,3vw,15px);letter-spacing:1.5px;color:#fff}
+.menu-start .mode-desc{font-size:9px;color:#888;letter-spacing:1px}
 #overTitle{font-family:"Arial Black",Arial,sans-serif;font-size:clamp(34px,8vw,60px);text-shadow:4px 4px 0 #b3232a;margin:14vh 0 6px}
 #overSub{font-size:19px;font-weight:900;color:#ffd24a;line-height:1.6}
 @media (max-width:540px){.pill{min-width:92px;padding:7px 16px 8px;font-size:12px}.pill .pts{font-size:17px}#hud{top:46px}#banner{top:108px;font-size:14px}}
@@ -84,7 +96,7 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
  .char-btn img{height:clamp(34px,11dvh,52px)}
  h2.pick{margin:4px 0 4px}
  .big-btn{min-height:46px;margin-top:8px;font-size:16px}
- .marker-start{margin-top:8px}.marker-start img{height:48px}.marker-start span{font-size:16px}
+ .menu-start{min-height:46px;margin-top:8px;padding:6px 14px 6px 18px}
 }
 @media (max-height:540px) and (orientation:landscape){
  #banner{top:60px;font-size:15px}.pill{min-width:96px;padding:6px 20px 7px}.pill .pts{font-size:17px}
@@ -122,7 +134,13 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
       <div class="char-row" id="cpuRow"></div>
     </div>
   </div>
-  <button class="marker-start" id="startBtn"><img src="st-black.png" alt=""><span>BREAK THE RACK &rarr;</span></button>
+  <button class="menu-start" id="startBtn">
+    <span class="mode-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg></span>
+    <span class="mode-text">
+      <span class="mode-name">BREAK THE RACK</span>
+      <span class="mode-desc">10 markers &middot; 6 buckets &middot; swipe to roll</span>
+    </span>
+  </button>
  </div>
 </div>
 
