@@ -11,20 +11,23 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
 img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #gl{position:absolute;inset:0;touch-action:none}
 #gl canvas{display:block}
-/* marker-shaped back button, same family as season2.html */
-.marker-btn{position:fixed;top:10px;left:24px;z-index:60;display:inline-flex;align-items:center;justify-content:center;
+/* back button: main-menu glossy bar, ABOVE intro/over overlays so it is
+   always visible + tappable in the menu and in game */
+.marker-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:26px;z-index:90;display:inline-flex;align-items:center;justify-content:center;
  background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;border:2.5px solid #fff;border-radius:4px 9px 9px 4px;
- font-size:10px;font-weight:bold;letter-spacing:1px;padding:7px 12px;cursor:pointer;
+ font-size:12px;font-weight:bold;letter-spacing:1.5px;padding:10px 16px;cursor:pointer;min-height:40px;
  box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4)}
 .marker-btn::before{content:"";position:absolute;left:-16px;top:2px;bottom:2px;width:16px;background:linear-gradient(180deg,#3c3c3c,#000);
  border:2.5px solid #fff;border-radius:8px 2px 2px 8px}
 .marker-btn:active{transform:translateY(3px)}
-/* black-marker score pills (marker-black.png art) */
-#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;pointer-events:none;max-width:96vw}
-.pill{position:relative;min-width:118px;padding:9px 26px 10px;text-align:center;color:#fff;font-weight:900;letter-spacing:.5px;
- background:url(adventures3d/marker-black.png) center/100% 100% no-repeat;text-shadow:0 2px 3px #000;font-size:15px;white-space:nowrap}
+/* score pills: glossy main-menu bars, compact so they never meet the lamp */
+#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:7px;align-items:center;pointer-events:none;max-width:96vw}
+.pill{position:relative;min-width:104px;padding:6px 14px 7px;text-align:center;color:#fff;font-weight:900;letter-spacing:.5px;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:2.5px solid #fff;border-radius:6px;
+ box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.4);
+ text-shadow:0 2px 3px #000;font-size:15px;white-space:nowrap}
 .pill small{display:block;font-size:9px;letter-spacing:2px;color:#ffd24a}
-.pill.turn{filter:drop-shadow(0 0 9px rgba(255,210,74,.95))}
+.pill.turn{border-color:#ffd24a;box-shadow:0 0 14px rgba(255,210,74,.85),0 3px 0 rgba(0,0,0,.55)}
 .pill .pts{font-size:21px}
 #vs{font-family:"Arial Black",Arial,sans-serif;color:#ffd24a;text-shadow:2px 2px 0 #000;font-size:15px}
 #banner{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:50;pointer-events:none;text-align:center;
@@ -37,16 +40,18 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 #powerFill{height:100%;width:0%;background:linear-gradient(90deg,#28ff82,#ffd24a 55%,#ff5a3c)}
 .pop{position:fixed;z-index:55;pointer-events:none;font-family:"Arial Black",Arial,sans-serif;font-size:34px;color:#ffd24a;
  text-shadow:3px 3px 0 #000;transform:translate(-50%,-50%);animation:poprise 1.15s ease-out forwards}
-.pop.peef{color:#ff5a5a;font-size:44px}
+.pop.peef{color:#3ddc74;font-size:40px}
+.pop.splash{color:#5aa2ff;font-size:44px}
 @keyframes poprise{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 /* overlays */
 .overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
  background:radial-gradient(120% 90% at 50% 0%,rgba(28,36,54,.88) 0%,rgba(0,0,0,.94) 65%);padding:18px 12px 30px}
 .overlay.hidden{display:none}
+body.menu #hud,body.menu #banner,body.menu #hint{opacity:0;pointer-events:none}
 .panel{width:min(860px,97vw);text-align:center}
-#intro{overflow:hidden;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#intro{overflow:hidden;padding:56px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 #intro .panel{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;max-height:100dvh}
-.logo{width:min(560px,94vw,62dvh);height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.65))}
+.logo{width:min(560px,94vw,56dvh);height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.65))}
 .score-line{font-family:"Arial Black",Arial,sans-serif;font-size:clamp(13px,2.2dvh,17px);letter-spacing:1px;margin:2px 0 4px;text-shadow:2px 2px 0 #000}
 .score-line img.mk{height:1.15em;vertical-align:-0.22em}
 .score-line .r{color:#ff6b6b}.score-line .g{color:#3ddc74}.score-line .b{color:#5aa2ff}
@@ -87,7 +92,7 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
 .menu-start .mode-desc{font-size:9px;color:#888;letter-spacing:1px}
 #overTitle{font-family:"Arial Black",Arial,sans-serif;font-size:clamp(34px,8vw,60px);text-shadow:4px 4px 0 #b3232a;margin:14vh 0 6px}
 #overSub{font-size:19px;font-weight:900;color:#ffd24a;line-height:1.6}
-@media (max-width:540px){.pill{min-width:92px;padding:7px 16px 8px;font-size:12px}.pill .pts{font-size:17px}#hud{top:46px}#banner{top:108px;font-size:14px}}
+@media (max-width:540px){.pill{min-width:96px;padding:5px 10px 6px;font-size:12px}.pill .pts{font-size:17px}#hud{top:58px}#banner{top:116px;font-size:14px}}
 @media (orientation:landscape) and (max-height:560px){
  .logo{width:min(430px,52vw,58dvh)}
  .picks{flex-direction:row;justify-content:center;gap:18px;align-items:flex-start}
@@ -104,7 +109,7 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
 }
 </style>
 </head>
-<body>
+<body class="menu">
 <div id="gl"></div>
 <button class="marker-btn" onclick="location.href='season2.html'">&larr; BACK</button>
 <div id="hud">
@@ -185,9 +190,11 @@ const camera=new THREE.PerspectiveCamera(46,1,0.1,80);
 let camBase=new THREE.Vector3(0,10.2,8.4), camLook=new THREE.Vector3(0,TABLE_Y,-0.15);
 function fit(){
   const w=innerWidth,h=innerHeight; renderer.setSize(w,h); camera.aspect=w/h;
-  if(w<h){ camera.fov=54; camBase.set(-9.4,11.2,0); camLook.set(0.35,TABLE_Y,0); }
-  else{ camera.fov=46; camBase.set(0,10.8,9.4); camLook.set(0,TABLE_Y,-0.15); }
+  if(w<h){ camera.fov=54; camBase.set(-12.4,14.4,0); camLook.set(0.2,TABLE_Y,0); }
+  else{ camera.fov=46; camBase.set(0,11.6,10.6); camLook.set(0,TABLE_Y,-0.15); }
   camera.updateProjectionMatrix();
+  const lamps=scene.getObjectByName('lamps');if(lamps)lamps.visible=w>=h;
+  if(window.__spritesReady)layoutSprites();
 }
 addEventListener('resize',fit); fit();
 scene.add(new THREE.AmbientLight(0xfff2dd,0.85));
@@ -268,16 +275,16 @@ function cyl(rt,rb,h,mat,x,y,z,seg=24,parent=scene){const m=new THREE.Mesh(new T
     side.position.set(s*12.5,4.5,0);side.rotation.y=-s*Math.PI/2;scene.add(side);}
   box(38,0.35,0.2,M.darkWood,0,0.18,-8.5);
   const posters=[
-    [posterTex('QU33PH',['ARCADE','SEASON 2'],'#15102a','#ffd24a'),-7.6],
+    [posterTex('QU33PH',['ARCADE','SEASON 2'],'#15102a','#ffd24a'),-6.7],
     [posterTex('PEEF\nBUCKET\nPOOL',['NO STICKS','JUST SWIPE'],'#3d0d14','#ffffff'),0],
-    [posterTex('RED +1',['GREEN +2','BLUE +3'],'#0c2b22','#7dffb0'),7.6]];
+    [posterTex('RED +1',['GREEN +2','BLUE +3'],'#0c2b22','#7dffb0'),6.7]];
   for(const [tex,x] of posters){
     const p=new THREE.Mesh(new THREE.PlaneGeometry(2.5,3.35),new THREE.MeshStandardMaterial({map:tex,roughness:.85}));
-    p.position.set(x,3.7,-8.45);scene.add(p);
-    box(2.66,3.5,0.07,M.darkWood,x,3.7,-8.52);
+    p.position.set(x,3.35,-8.45);scene.add(p);
+    box(2.66,3.5,0.07,M.darkWood,x,3.35,-8.52);
   }
   // arcade cabinet (left) with glowing screen
-  const cab=new THREE.Group();cab.position.set(-8.6,0,-5.4);cab.rotation.y=0.5;scene.add(cab);
+  const cab=new THREE.Group();cab.position.set(-7.5,0,-4.7);cab.rotation.y=0.5;scene.add(cab);
   box(1.7,3.6,1.15,new THREE.MeshStandardMaterial({color:0x7a1f8f,roughness:.5}),0,1.8,0,cab);
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.05),
     new THREE.MeshStandardMaterial({map:posterTex('QU33PH',['PLAY!'],'#0a1a3a','#5aa2ff'),emissive:0x3355aa,emissiveIntensity:.8}));
@@ -286,7 +293,7 @@ function cyl(rt,rb,h,mat,x,y,z,seg=24,parent=scene){const m=new THREE.Mesh(new T
   for(let i=0;i<3;i++)cyl(0.09,0.09,0.07,new THREE.MeshStandardMaterial({color:[0xd62f26,0xffd24a,0x1fae4e][i]}),-0.42+i*0.42,1.84,0.72,16,cab);
   box(1.74,0.5,1.2,new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0xaa7700,emissiveIntensity:.55}),0,3.72,0,cab);
   // counter (right) with marker jars
-  const counter=new THREE.Group();counter.position.set(8.4,0,-5.2);counter.rotation.y=-0.45;scene.add(counter);
+  const counter=new THREE.Group();counter.position.set(8.7,0,-3.2);counter.rotation.y=-0.45;scene.add(counter);
   box(3.4,1.5,1.2,M.wood,0,0.75,0,counter);box(3.6,0.14,1.4,M.darkWood,0,1.57,0,counter);
   box(3.4,0.5,0.06,new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0x775500,emissiveIntensity:.4}),0,1.05,0.63,counter);
   for(let i=0;i<3;i++){const jar=cyl(0.3,0.3,0.72,new THREE.MeshStandardMaterial({color:0xbfe3ff,transparent:true,opacity:.35,roughness:.15}),-1.05+i*1.05,2.0,0,20,counter);
@@ -294,23 +301,25 @@ function cyl(rt,rb,h,mat,x,y,z,seg=24,parent=scene){const m=new THREE.Mesh(new T
     for(let j=0;j<4;j++){const mk=cyl(0.055,0.055,0.85,new THREE.MeshStandardMaterial({color:[0xd62f26,0x1fae4e,0x2456d6,0xffd24a][(i+j)%4]}),
       -1.16+i*1.05+j*0.15,2.05,(j%2?0.1:-0.1),10,counter);mk.rotation.z=(j-1.5)*0.14;}}
   // chair (the QU33PH chair, original build)
-  const chair=new THREE.Group();chair.position.set(-7.3,0,2.4);chair.rotation.y=2.5;scene.add(chair);
+  const chair=new THREE.Group();chair.position.set(-6.8,0,-2.0);chair.rotation.y=2.5;scene.add(chair);
   box(1.05,0.12,1.0,M.wood,0,1.05,0,chair);box(1.05,1.15,0.12,M.wood,0,1.95,-0.46,chair);
   for(const [x,z] of [[-0.44,-0.4],[0.44,-0.4],[-0.44,0.4],[0.44,0.4]])cyl(0.055,0.045,1.05,M.darkWood,x,0.52,z,10,chair);
   // bucket props on the floor
-  for(const [x,z,c] of [[6.8,3.6,0xd62f26],[7.7,2.9,0x2456d6],[-7.8,-1.8,0x1fae4e]]){
+  for(const [x,z,c] of [[6.1,-6.9,0xd62f26],[7.3,-6.9,0x2456d6],[-6.9,-6.9,0x1fae4e]]){
     const b=cyl(0.52,0.4,0.85,new THREE.MeshStandardMaterial({color:c,roughness:.45,side:THREE.DoubleSide}),x,0.43,z,26);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.055,10,30),new THREE.MeshStandardMaterial({color:c,roughness:.4}));
     rim.rotation.x=Math.PI/2;rim.position.set(x,0.86,z);rim.castShadow=true;scene.add(rim);
     cyl(0.46,0.46,0.04,M.black,x,0.8,z,26);
   }
-  // hanging marker lamps over the table
+  // hanging marker lamps over the table (landscape only: in portrait
+  // they project onto the HUD/banner, so the room stays clean without them)
+  const lamps=new THREE.Group();lamps.name='lamps';lamps.visible=innerWidth>=innerHeight;scene.add(lamps);
   for(let i=0;i<3;i++){const x=-3.1+i*3.1,c=[0xd62f26,0xffd24a,0x2456d6][i];
-    cyl(0.03,0.03,1.8,M.black,x,8.6,0,8);
-    const shade=cyl(0.13,0.5,0.62,new THREE.MeshStandardMaterial({color:c,roughness:.4,emissive:c,emissiveIntensity:.28,side:THREE.DoubleSide}),x,7.45,0,26);
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.17,16,12),
+    cyl(0.025,0.025,1.4,M.black,x,9.5,0,8,lamps);
+    const shade=cyl(0.1,0.36,0.46,new THREE.MeshStandardMaterial({color:c,roughness:.4,emissive:c,emissiveIntensity:.28,side:THREE.DoubleSide}),x,8.65,0,26,lamps);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),
       new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffdf8a,emissiveIntensity:2.2}));
-    bulb.position.set(x,7.2,0);scene.add(bulb);
+    bulb.position.set(x,8.45,0);lamps.add(bulb);
     /* lamp glow faked with emissive; one shared point light only (perf) */
   }
 })();
@@ -357,12 +366,13 @@ const bucketMeshes=[];
     bottom.rotation.x=-Math.PI/2;bottom.position.y=-0.74;g.add(bottom);
     const inner=new THREE.Mesh(new THREE.CircleGeometry(b.r+0.02,28),
       new THREE.MeshStandardMaterial({color:0x06060a,roughness:1}));
-    inner.rotation.x=-Math.PI/2;inner.position.y=-0.07;g.add(inner);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(b.r+0.05,0.065,12,34),
+    inner.rotation.x=-Math.PI/2;inner.position.y=-0.2;g.add(inner);
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(b.r+0.055,b.r+0.045,0.14,28,1,true),
+      new THREE.MeshStandardMaterial({color:0xf5f0e6,roughness:.5,side:THREE.DoubleSide}));
+    band.position.y=-0.14;g.add(band);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(b.r+0.03,0.045,12,34),
       new THREE.MeshStandardMaterial({color:bucketCols[i],roughness:.35}));
-    rim.rotation.x=Math.PI/2;rim.position.y=0.04;rim.castShadow=true;g.add(rim);
-    const handle=new THREE.Mesh(new THREE.TorusGeometry(b.r+0.02,0.028,8,26,Math.PI),M.chrome);
-    handle.position.y=0.05;handle.rotation.z=0;handle.rotation.y=i*0.7;g.add(handle);
+    rim.rotation.x=Math.PI/2;rim.position.y=0.03;rim.castShadow=true;g.add(rim);
     bucketMeshes.push(g);
   });
 })();
@@ -431,19 +441,31 @@ const texLoader=new THREE.TextureLoader();
 function makePlayer(side){ // side: 'you' | 'cpu'
   const mat=new THREE.SpriteMaterial({transparent:true,depthWrite:false});
   const spr=new THREE.Sprite(mat);
-  spr.position.set(side==='you'?-3.6:3.6,1.45,side==='you'?3.15:-3.15);
+  spr.position.set(side==='you'?-3.3:3.3,0.98,side==='you'?4.05:-4.05);
   scene.add(spr);
   const labelMat=new THREE.SpriteMaterial({transparent:true,depthWrite:false});
-  const label=new THREE.Sprite(labelMat);label.scale.set(1.7,0.43,1);
-  label.position.copy(spr.position);label.position.y=2.95;scene.add(label);
-  return {spr,label,mat,labelMat,baseY:1.45,bounce:0,lean:0,id:null};
+  const label=new THREE.Sprite(labelMat);label.scale.set(1.4,0.35,1);
+  label.position.copy(spr.position);label.position.y=2.28;scene.add(label);
+  return {spr,label,mat,labelMat,baseY:0.98,labelY:2.28,bounce:0,lean:0,id:null};
 }
 const playerSpr=makePlayer('you'), cpuSpr=makePlayer('cpu');
+function layoutSprites(){
+  const portrait=innerWidth<innerHeight;
+  // portrait: players stand beyond the table ends (top/bottom of frame);
+  // landscape: beside the long rails. Either way fully in frame, off the cloth.
+  const you=portrait?[-6.5,1.75]:[-3.3,4.05];
+  const cpu=portrait?[6.15,-1.3]:[3.3,-4.05];
+  playerSpr.spr.position.x=you[0];playerSpr.spr.position.z=you[1];
+  playerSpr.label.position.x=you[0];playerSpr.label.position.z=you[1];
+  cpuSpr.spr.position.x=cpu[0];cpuSpr.spr.position.z=cpu[1];
+  cpuSpr.label.position.x=cpu[0];cpuSpr.label.position.z=cpu[1];
+}
+layoutSprites();window.__spritesReady=true;
 function setSprite(p,charId,tag){
   p.id=charId;const ch=CHARS.find(c=>c.id===charId);
   texLoader.load('adventures3d/char-'+charId+'.png',t=>{
     t.colorSpace=THREE.SRGBColorSpace;p.mat.map=t;p.mat.needsUpdate=true;
-    const a=t.image.width/t.image.height,H=2.3;p.spr.scale.set(H*a,H,1);});
+    const a=t.image.width/t.image.height,H=1.9;p.spr.scale.set(H*a,H,1);p.baseY=H/2+0.03;p.labelY=H+0.36;});
   p.labelMat.map=ctex(384,96,(g,w,h)=>{g.fillStyle='rgba(0,0,0,.85)';
     g.beginPath();g.roundRect(6,10,w-12,h-20,34);g.fill();
     g.strokeStyle=tag==='YOU'?'#ffd24a':'#ff5a5a';g.lineWidth=6;g.stroke();
@@ -621,8 +643,7 @@ function resolveShot(){
   const shooter=turn;
   let gained=0;
   for(const b of shotPocketed){
-    gained+=b.pts;
-    popup(b.fallBucket.x,b.fallBucket.z,'+'+b.pts);
+    gained+=b.pts; /* PEEF! +pts popup fired as the marker drops in */
     beep(620+b.pts*180,0.22,'sine',0.16);
   }
   if(shooter==='you')scoreYou+=gained;else scoreCpu+=gained;
@@ -633,12 +654,12 @@ function resolveShot(){
   if(shotScratch){
     if(shooter==='you')scoreYou=Math.max(0,scoreYou-1);else scoreCpu=Math.max(0,scoreCpu-1);
     const cue=shooter==='you'?cueYou:cueCpu;
-    popup(cue.x,cue.z,'PEEF! −1','peef');beep(150,0.4,'sawtooth',0.12);
+    popup(cue.x,cue.z,'SPLASH! −1','splash');beep(150,0.4,'sawtooth',0.12);
     (shooter==='you'?playerSpr:cpuSpr).bounce=-1;
-    msg='PEEF! '+(shooter==='you'?'YOU BUCKETED YOUR OWN MARKER':'CPU BUCKETED ITS OWN MARKER');
+    msg='SPLASH! '+(shooter==='you'?'YOU BUCKETED YOUR OWN MARKER':'CPU BUCKETED ITS OWN MARKER');
     turn=shooter==='you'?'cpu':'you';
   }else if(gained>0){
-    msg=(shooter==='you'?'BUCKETED! +'+gained+' — SHOOT AGAIN':'CPU BUCKETED +'+gained+' — CPU AGAIN');
+    msg=(shooter==='you'?'PEEF! +'+gained+' — SHOOT AGAIN':'CPU PEEF! +'+gained+' — CPU AGAIN');
   }else{
     msg=shooter==='you'?'NO BUCKET — CPU\'S TURN':'CPU MISSED — YOUR TURN';
     turn=shooter==='you'?'cpu':'you';
@@ -676,6 +697,7 @@ function gameOver(){
 }
 function startGame(){
   clearTimeout(cpuTimer);
+  document.body.classList.remove('menu');
   $('intro').classList.add('hidden');$('over').classList.add('hidden');
   rackUp();
   phase='aim';turn='you';updateHud();
@@ -776,7 +798,7 @@ function frame(now){
     if(allSettled()){settleWait+=dt;if(settleWait>0.35){settleWait=0;resolveShot();}}
     else settleWait=0;
   }
-  // falling into buckets: drop + shrink + splash pop
+  // falling into buckets: drop + shrink; rack marker = PEEF!, cue handled in resolveShot
   for(const b of balls){
     if(b.falling&&b.active){
       b.falling+=dt*2.4;
@@ -786,7 +808,7 @@ function frame(now){
       b.mesh.outer.scale.setScalar(1-k*0.35);
       b.mesh.inner.rotation.x+=dt*9;
       if(k>=1){b.active=false;b.mesh.outer.visible=false;
-        if(b.kind==='rack')popup(b.fallBucket.x,b.fallBucket.z,'SPLASH!');}
+        if(b.kind==='rack')popup(b.fallBucket.x,b.fallBucket.z,'PEEF! +'+b.pts,'peef');}
     }else if(b.active){
       const sp=Math.hypot(b.vx,b.vz);
       if(sp>0.01){
@@ -807,7 +829,7 @@ function frame(now){
     const bob=Math.sin(now*0.0022+(p===cpuSpr?2:0))*0.05;
     const hop=Math.abs(Math.sin(now*0.014))*0.4*Math.abs(p.bounce)*(p.bounce<0?-0.4:1);
     p.spr.position.y=p.baseY+bob+hop;
-    p.label.position.y=2.95+bob+hop;
+    p.label.position.y=p.labelY+bob+hop;
     p.spr.material.rotation=Math.sin(now*0.01)*0.08*p.lean;
   }
   // slight aim camera shift toward the active cue
