@@ -44,29 +44,21 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
  background:radial-gradient(120% 90% at 50% 0%,rgba(28,36,54,.88) 0%,rgba(0,0,0,.94) 65%);padding:18px 12px 30px}
 .overlay.hidden{display:none}
 .panel{width:min(860px,97vw);text-align:center}
-h1.title{font-family:"Arial Black",Arial,sans-serif;font-size:clamp(30px,7vw,56px);letter-spacing:2px;margin:8px 0 2px;
- text-shadow:4px 4px 0 #b3232a,8px 8px 0 rgba(0,0,0,.6)}
-.sub{color:#ffd24a;font-weight:900;letter-spacing:3px;font-size:12px;margin-bottom:12px}
-.rules{background:rgba(10,12,22,.9);border:3px solid #fff;border-radius:16px;padding:12px 16px;text-align:left;font-size:15px;line-height:1.55;margin:0 auto 14px;max-width:700px}
-.rules b{color:#ffd24a}.rules .r{color:#ff6b6b;font-weight:900}.rules .g{color:#3ddc74;font-weight:900}.rules .b{color:#5aa2ff;font-weight:900}
-.rules .score-line{text-align:center;font-family:"Arial Black",Arial,sans-serif;font-size:17px;margin-bottom:6px}
-.rules img.mk{height:20px;vertical-align:-4px}
-h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:16px;margin:16px 0 8px;color:#ffd24a}
-.char-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.char-btn{background:#101522;border:3px solid #39415c;border-radius:14px;padding:6px 4px 4px;width:82px;cursor:pointer;color:#fff}
-.char-btn img{height:64px;max-width:70px;object-fit:contain;display:block;margin:0 auto}
+#intro{overflow:hidden;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#intro .panel{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;max-height:100dvh}
+.logo{width:min(560px,94vw,62dvh);height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.65))}
+.score-line{font-family:"Arial Black",Arial,sans-serif;font-size:clamp(13px,2.2dvh,17px);letter-spacing:1px;margin:2px 0 4px;text-shadow:2px 2px 0 #000}
+.score-line img.mk{height:1.15em;vertical-align:-0.22em}
+.score-line .r{color:#ff6b6b}.score-line .g{color:#3ddc74}.score-line .b{color:#5aa2ff}
+.picks{display:flex;flex-direction:column;align-items:center;width:100%}
+h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:clamp(13px,2.1dvh,16px);margin:7px 0 5px;color:#ffd24a;text-shadow:2px 2px 0 #000}
+.char-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:430px}
+.char-btn{background:#101522;border:3px solid #39415c;border-radius:13px;padding:4px 3px 3px;width:clamp(66px,20.5vw,84px);cursor:pointer;color:#fff}
+.char-btn img{height:clamp(42px,7.6dvh,62px);max-width:94%;object-fit:contain;display:block;margin:0 auto}
 .char-btn span{font-size:10px;font-weight:900;letter-spacing:1px}
 .char-btn.sel{border-color:#ffd24a;box-shadow:0 0 12px rgba(255,210,74,.7)}
 .char-btn.cpu-sel{border-color:#ff5a5a;box-shadow:0 0 12px rgba(255,90,90,.7)}
-#drawWrap{max-width:620px;margin:0 auto;background:#101522;border:3px solid #39415c;border-radius:16px;padding:12px}
-#drawPad{width:100%;aspect-ratio:2/1;display:block;border-radius:10px;touch-action:none;cursor:crosshair;background:#f5f0e6;
- box-shadow:inset 0 18px 24px rgba(0,0,0,.25),inset 0 -18px 24px rgba(0,0,0,.25)}
-.draw-tools{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-top:10px}
-.swatch{width:34px;height:34px;border-radius:50%;border:3px solid #39415c;cursor:pointer;padding:0}
-.swatch.sel{border-color:#ffd24a;transform:scale(1.15)}
-.tool-btn{background:#000;color:#fff;border:2.5px solid #fff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:12px;letter-spacing:1px;cursor:pointer}
-.tool-btn.sel{background:#ffd24a;color:#000}
-.big-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;margin:20px 0 6px 30px;min-width:min(340px,78vw);min-height:58px;
+.big-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;margin:12px 0 2px 30px;min-width:min(340px,78vw);min-height:58px;
  background:linear-gradient(180deg,#3c3c3c,#000);color:#fff;border:3px solid #fff;border-radius:6px 14px 14px 6px;
  font-family:"Arial Black",Arial,sans-serif;font-size:19px;letter-spacing:1px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.6)}
 .big-btn::before{content:"";position:absolute;left:-30px;top:3px;bottom:3px;width:30px;background:linear-gradient(180deg,#3c3c3c,#000);
@@ -77,6 +69,15 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
 #overTitle{font-family:"Arial Black",Arial,sans-serif;font-size:clamp(34px,8vw,60px);text-shadow:4px 4px 0 #b3232a;margin:14vh 0 6px}
 #overSub{font-size:19px;font-weight:900;color:#ffd24a;line-height:1.6}
 @media (max-width:540px){.pill{min-width:92px;padding:7px 16px 8px;font-size:12px}.pill .pts{font-size:17px}#hud{top:46px}#banner{top:108px;font-size:14px}}
+@media (orientation:landscape) and (max-height:560px){
+ .logo{width:min(430px,52vw,58dvh)}
+ .picks{flex-direction:row;justify-content:center;gap:18px;align-items:flex-start}
+ .char-row{max-width:340px;gap:5px}
+ .char-btn{width:clamp(58px,11vw,76px);border-width:2.5px}
+ .char-btn img{height:clamp(34px,11dvh,52px)}
+ h2.pick{margin:4px 0 4px}
+ .big-btn{min-height:46px;margin-top:8px;font-size:16px}
+}
 @media (max-height:540px) and (orientation:landscape){
  #banner{top:60px;font-size:15px}.pill{min-width:96px;padding:6px 20px 7px}.pill .pts{font-size:17px}
  #hint{bottom:8px;font-size:11px;padding:5px 12px}#powerWrap{bottom:42px;height:15px}
@@ -97,38 +98,21 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
 
 <div class="overlay" id="intro">
  <div class="panel">
-  <h1 class="title">PEEF BUCKET POOL</h1>
-  <div class="sub">SEASON 2 &bull; NO STICKS. JUST SWIPE.</div>
-  <div class="rules">
-    <div class="score-line">
-      <img class="mk" src="adventures3d/marker-red.png" alt="red marker"> <span class="r">RED +1</span> &bull;
-      <img class="mk" src="adventures3d/marker-blue.png" alt="green marker"> <span class="g">GREEN +2</span> &bull;
-      <img class="mk" src="adventures3d/marker-green.png" alt="blue marker"> <span class="b">BLUE +3</span>
-    </div>
-    10 markers racked in a triangle. 6 <b>buckets</b> are the pockets.<br>
-    <b>SWIPE</b> anywhere to roll <b>your</b> marker &mdash; longer swipe, harder roll. No stick, ever.<br>
-    Bucket a marker, <b>keep shooting</b>. Bucket nothing, turn passes.<br>
-    Roll <b>your own</b> marker into a bucket = <span class="r">PEEF!</span> &minus;1 point, lose your turn, your marker respots.<br>
-    Bucket the CPU&rsquo;s marker and it just respots &mdash; no points.<br>
-    Rack cleared = game over. Most points wins. Tie = draw. Rack is worth <b>19</b> total.
+  <img class="logo" src="peefbucketpool-logo.png" alt="Qu33ph Peef Bucket Pool">
+  <div class="score-line">
+    <img class="mk" src="adventures3d/marker-red.png" alt=""> <span class="r">RED +1</span> &bull;
+    <img class="mk" src="adventures3d/marker-blue.png" alt=""> <span class="g">GREEN +2</span> &bull;
+    <img class="mk" src="adventures3d/marker-green.png" alt=""> <span class="b">BLUE +3</span>
   </div>
-  <h2 class="pick">PICK YOUR PLAYER</h2>
-  <div class="char-row" id="youRow"></div>
-  <h2 class="pick">PICK THE CPU</h2>
-  <div class="char-row" id="cpuRow"></div>
-  <h2 class="pick">DRAW YOUR MARKER</h2>
-  <div id="drawWrap">
-    <canvas id="drawPad" width="512" height="256"></canvas>
-    <div class="draw-tools" id="palette"></div>
-    <div class="draw-tools">
-      <button class="tool-btn brush sel" data-size="6">THIN</button>
-      <button class="tool-btn brush" data-size="14">MED</button>
-      <button class="tool-btn brush" data-size="28">FAT</button>
-      <button class="tool-btn" id="undoBtn">UNDO</button>
-      <button class="tool-btn" id="clearBtn">CLEAR</button>
-      <button class="tool-btn" id="defaultBtn">DEFAULT</button>
+  <div class="picks">
+    <div class="pick-block">
+      <h2 class="pick">PICK YOUR PLAYER</h2>
+      <div class="char-row" id="youRow"></div>
     </div>
-    <div style="font-size:11px;color:#8fa6bf;font-weight:bold;letter-spacing:1px;margin-top:8px">YOUR DRAWING WRAPS AROUND YOUR MARKER. IT SAVES ON THIS DEVICE ONLY &mdash; NEVER UPLOADED.</div>
+    <div class="pick-block">
+      <h2 class="pick">PICK THE CPU</h2>
+      <div class="char-row" id="cpuRow"></div>
+    </div>
   </div>
   <button class="big-btn gold" id="startBtn">BREAK THE RACK &rarr;</button>
  </div>
@@ -358,18 +342,55 @@ const bucketMeshes=[];
 })();
 
 /* ---------- markers (3D: body + cap + tip, lying down, roll) ---------- */
-function buildMarker(sideTexture,capColor){
+
+/* holographic shiny cue markers: iridescent foil shader, angle+time hue
+   shift with sparkle. Player = bright silver-rainbow, CPU = dark rainbow. */
+const holoUniforms=[];
+function holoMat(dark){
+  const u={uTime:{value:0},uDark:{value:dark?1:0}};
+  holoUniforms.push(u);
+  return new THREE.ShaderMaterial({uniforms:u,
+    vertexShader:`varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;
+      void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.0);vW=wp.xyz;
+      vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-wp.xyz);
+      gl_Position=projectionMatrix*viewMatrix*wp;}`,
+    fragmentShader:`uniform float uTime;uniform float uDark;
+      varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;
+      vec3 hsv(float h,float s,float v){vec3 k=clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0);
+        return v*mix(vec3(1.0),k,s);}
+      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      void main(){
+        vec3 N=normalize(vN),V=normalize(vV);
+        float fres=pow(1.0-abs(dot(N,V)),1.6);
+        float band=vUv.x*2.0+vUv.y*0.7;
+        float hue=fract(band*0.55+fres*0.85+uTime*0.07+uDark*0.5);
+        vec3 foil=hsv(hue,0.85,1.0);
+        vec3 base=mix(vec3(0.82,0.86,0.95),vec3(0.05,0.05,0.10),uDark);
+        vec3 col=mix(base,foil,0.35+0.65*fres);
+        vec3 L=normalize(vec3(0.45,0.85,0.4));
+        float diff=0.45+0.55*max(dot(N,L),0.0);
+        float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0);
+        float sparkle=step(0.985,hash(floor(vUv*vec2(90.0,36.0))+floor(uTime*3.0)));
+        float stripes=0.92+0.08*sin((vUv.x*40.0+vUv.y*8.0)+uTime*2.2);
+        col=col*diff*stripes+spec*vec3(1.0)+sparkle*vec3(0.9);
+        col+=foil*fres*0.55;
+        gl_FragColor=vec4(col,1.0);
+      }`});
+}
+
+function buildMarker(sideTexture,capColor,holoDark=null){
   const outer=new THREE.Group(), inner=new THREE.Group();outer.add(inner);
+  const holo=holoDark!==null?holoMat(holoDark):null;
   const body=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.62,26),
-    new THREE.MeshStandardMaterial({map:sideTexture,roughness:.38}));
+    holo||new THREE.MeshStandardMaterial({map:sideTexture,roughness:.38}));
   body.rotation.z=Math.PI/2;body.position.x=-0.05;body.castShadow=true;inner.add(body);
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.118,0.118,0.27,26),
-    new THREE.MeshStandardMaterial({color:capColor,roughness:.35}));
+    holo||new THREE.MeshStandardMaterial({color:capColor,roughness:.35}));
   cap.rotation.z=Math.PI/2;cap.position.x=0.395;cap.castShadow=true;inner.add(cap);
   const capRing=new THREE.Mesh(new THREE.TorusGeometry(0.118,0.018,8,26),M.white);
   capRing.rotation.y=Math.PI/2;capRing.position.x=0.27;inner.add(capRing);
   const tip=new THREE.Mesh(new THREE.ConeGeometry(0.095,0.17,22),
-    new THREE.MeshStandardMaterial({color:capColor,roughness:.5}));
+    holo||new THREE.MeshStandardMaterial({color:capColor,roughness:.5}));
   tip.rotation.z=Math.PI/2;tip.position.x=-0.445;tip.castShadow=true;inner.add(tip);
   const collar=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.11,0.07,22),M.white);
   collar.rotation.z=Math.PI/2;collar.position.x=-0.375;inner.add(collar);
@@ -377,65 +398,7 @@ function buildMarker(sideTexture,capColor){
   return {outer,inner,body};
 }
 const rackTex={};for(const c in COLORS)rackTex[c]=markerSideTex(COLORS[c].css,c.toUpperCase(),COLORS[c].pts);
-const cpuTex=ctex(512,256,(g,w,h)=>{g.fillStyle='#15151c';g.fillRect(0,0,w,h);
-  g.fillStyle='#ffd24a';for(let i=0;i<8;i++)g.fillRect(i*64,0,26,h);
-  g.fillStyle='#15151c';g.font='900 58px Arial';g.textAlign='center';
-  g.fillRect(0,h*0.36,w,h*0.28);g.fillStyle='#ffd24a';
-  g.fillText('CPU',w/4,h*0.58);g.fillText('CPU',w*0.75,h*0.58);});
 
-/* ---------- draw-your-marker pad ---------- */
-const pad=$('drawPad'), pg=pad.getContext('2d');
-let brushColor='#2456d6', brushSize=6, undoStack=[];
-function drawDefault(g,w,h){g.fillStyle='#f5f0e6';g.fillRect(0,0,w,h);
-  const cols=['#d62f26','#ff7a1a','#ffd24a','#1fae4e','#2456d6','#8a3ffc'];
-  cols.forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,i*h/6,w,h/6);});
-  g.fillStyle='rgba(255,255,255,.94)';g.fillRect(0,h*0.36,w,h*0.28);
-  g.fillStyle='#14141a';g.font='900 54px Arial';g.textAlign='center';
-  g.fillText('QU33PH',w/4,h*0.57);g.fillText('QU33PH',w*0.75,h*0.57);
-  g.fillStyle='#fff';for(let i=0;i<26;i++){const x=Math.random()*w,y=Math.random()*h;
-    g.beginPath();g.arc(x,y,3+Math.random()*4,0,7);g.fill();}}
-(function initPad(){
-  let restored=false;
-  try{const saved=localStorage.getItem('qu33phPeefPoolMarker');
-    if(saved){const img=new Image();img.onload=()=>{pg.drawImage(img,0,0,512,256);refreshCueTex();};img.src=saved;restored=true;}}
-  catch(e){}
-  if(!restored)drawDefault(pg,512,256);
-  const palette=['#14141a','#d62f26','#ff7a1a','#ffd24a','#1fae4e','#2456d6','#8a3ffc','#ff4fa3','#ffffff'];
-  for(const c of palette){const b=document.createElement('button');b.className='swatch'+(c===brushColor?' sel':'');
-    b.style.background=c;b.setAttribute('aria-label','brush '+c);
-    b.onclick=()=>{brushColor=c;document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('sel',s===b));};
-    $('palette').appendChild(b);}
-  document.querySelectorAll('.brush').forEach(b=>b.onclick=()=>{brushSize=+b.dataset.size;
-    document.querySelectorAll('.brush').forEach(x=>x.classList.toggle('sel',x===b));});
-  $('clearBtn').onclick=()=>{pushUndo();pg.fillStyle='#f5f0e6';pg.fillRect(0,0,512,256);savePad();};
-  $('defaultBtn').onclick=()=>{pushUndo();drawDefault(pg,512,256);savePad();};
-  $('undoBtn').onclick=()=>{const prev=undoStack.pop();if(!prev)return;
-    const img=new Image();img.onload=()=>{pg.clearRect(0,0,512,256);pg.drawImage(img,0,0);savePad();};img.src=prev;};
-  let drawing=false,last=null;
-  const pos=e=>{const r=pad.getBoundingClientRect();
-    return {x:(e.clientX-r.left)/r.width*512,y:(e.clientY-r.top)/r.height*256};};
-  pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);
-    pushUndo();drawing=true;last=pos(e);dot(last);});
-  pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);
-    pg.strokeStyle=brushColor;pg.lineWidth=brushSize;pg.lineCap='round';pg.lineJoin='round';
-    pg.beginPath();pg.moveTo(last.x,last.y);
-    // wrap horizontally so the design seams cleanly around the marker
-    let dx=p.x-last.x;if(dx>256)dx-=512;if(dx<-256)dx+=512;
-    pg.lineTo(last.x+dx,p.y);pg.stroke();
-    pg.beginPath();pg.moveTo(last.x-512,last.y);pg.lineTo(last.x+dx-512,p.y);pg.stroke();
-    pg.beginPath();pg.moveTo(last.x+512,last.y);pg.lineTo(last.x+dx+512,p.y);pg.stroke();
-    last=p;});
-  const end=()=>{if(drawing){drawing=false;savePad();}};
-  pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
-  function dot(p){pg.fillStyle=brushColor;pg.beginPath();pg.arc(p.x,p.y,brushSize/2,0,7);pg.fill();
-    pg.beginPath();pg.arc(p.x-512,p.y,brushSize/2,0,7);pg.fill();
-    pg.beginPath();pg.arc(p.x+512,p.y,brushSize/2,0,7);pg.fill();}
-  function pushUndo(){try{undoStack.push(pad.toDataURL());if(undoStack.length>20)undoStack.shift();}catch(e){}}
-  function savePad(){refreshCueTex();
-    try{localStorage.setItem('qu33phPeefPoolMarker',pad.toDataURL('image/png'));}catch(e){}}
-})();
-const cueTex=new THREE.CanvasTexture(pad);cueTex.colorSpace=THREE.SRGBColorSpace;cueTex.anisotropy=4;
-function refreshCueTex(){cueTex.needsUpdate=true;}
 
 /* ---------- 2D sprite players (billboards, never 3D avatars) ---------- */
 const texLoader=new THREE.TextureLoader();
@@ -488,9 +451,9 @@ let turn='you', scoreYou=0, scoreCpu=0, shotPocketed=[], shotScratch=false, shot
 let submitted=false, cpuTimer=null;
 const RACK=['blue','red','green','green','blue','red','red','green','blue','red']; // 4R+3G+3B = 19
 function makeBall(kind,color,x,z){
-  const tex=kind==='you'?cueTex:kind==='cpu'?cpuTex:rackTex[color];
-  const cap=kind==='you'?0x8a3ffc:kind==='cpu'?0x15151c:COLORS[color].hex;
-  const m=buildMarker(tex,cap);
+  const tex=kind==='rack'?rackTex[color]:null;
+  const cap=kind==='rack'?COLORS[color].hex:0xffffff;
+  const m=buildMarker(tex,cap,kind==='you'?false:kind==='cpu'?true:null);
   const b={kind,color:color||null,pts:color?COLORS[color].pts:0,x,z,vx:0,vz:0,
     active:true,falling:0,fallBucket:null,yaw:Math.PI/2,mesh:m};
   m.outer.position.set(x,MARKER_Y,z);m.outer.rotation.y=b.yaw;
@@ -688,7 +651,7 @@ function gameOver(){
 function startGame(){
   clearTimeout(cpuTimer);
   $('intro').classList.add('hidden');$('over').classList.add('hidden');
-  refreshCueTex();rackUp();
+  rackUp();
   phase='aim';turn='you';updateHud();
   banner('YOUR BREAK — SWIPE TO ROLL!');
   hint('SWIPE TO ROLL YOUR MARKER');
@@ -776,11 +739,12 @@ gl.addEventListener('pointerup',endDrag);
 gl.addEventListener('pointercancel',()=>{drag=null;hideAim();});
 
 /* ---------- main loop ---------- */
-rackUp();banner('PEEF BUCKET POOL');hint('PICK YOUR PLAYER + DRAW YOUR MARKER');
+rackUp();banner('PEEF BUCKET POOL');hint('PICK YOUR PLAYER');
 let lastT=performance.now(),settleWait=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=clamp((now-lastT)/1000,0,0.25);lastT=now;
+  for(const u of holoUniforms)u.uTime.value=now*0.001;
   if(phase==='rolling'){
     stepPhysics(dt);
     if(allSettled()){settleWait+=dt;if(settleWait>0.35){settleWait=0;resolveShot();}}
