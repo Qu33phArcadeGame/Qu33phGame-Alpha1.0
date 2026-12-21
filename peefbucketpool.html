@@ -251,6 +251,48 @@ function markerSideTex(base,label,pts){return ctex(512,256,(g,w,h)=>{
   g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,0,w,16);g.fillRect(0,h-16,w,16);
 });}
 
+/* ---------- bucket builder (shared: pocket buckets + floor props) ----------
+   Origin at rim height, local +z = outward. Tapered body, thick rim,
+   white band, dark liner with real depth, chrome handle tilted outward
+   so the mouth stays clear for falling markers. */
+function makeBucket(colHex){
+  const g=new THREE.Group();
+  const col=new THREE.Color(colHex);
+  const mat=new THREE.MeshStandardMaterial({color:colHex,roughness:.38});
+  const darkMat=new THREE.MeshStandardMaterial({color:col.clone().multiplyScalar(.32),roughness:.9,side:THREE.BackSide});
+  const ridgeMat=new THREE.MeshStandardMaterial({color:col.clone().multiplyScalar(.78),roughness:.45});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.33,0.92,36,1,true),mat);
+  body.position.y=-0.34;body.castShadow=true;body.receiveShadow=true;g.add(body);
+  const liner=new THREE.Mesh(new THREE.CylinderGeometry(0.425,0.315,0.88,36,1,true),darkMat);
+  liner.position.y=-0.32;g.add(liner);
+  const innerBottom=new THREE.Mesh(new THREE.CircleGeometry(0.315,36),
+    new THREE.MeshStandardMaterial({color:0x0a0a10,roughness:1}));
+  innerBottom.rotation.x=-Math.PI/2;innerBottom.position.y=-0.74;g.add(innerBottom);
+  const bottom=new THREE.Mesh(new THREE.CircleGeometry(0.33,36),ridgeMat);
+  bottom.rotation.x=Math.PI/2;bottom.position.y=-0.8;g.add(bottom);
+  const foot=new THREE.Mesh(new THREE.TorusGeometry(0.325,0.03,10,36),ridgeMat);
+  foot.rotation.x=Math.PI/2;foot.position.y=-0.79;foot.castShadow=true;g.add(foot);
+  for(const [ry,rr] of [[-0.24,0.42],[-0.56,0.378]]){
+    const ridge=new THREE.Mesh(new THREE.TorusGeometry(rr,0.017,8,40),ridgeMat);
+    ridge.rotation.x=Math.PI/2;ridge.position.y=ry;g.add(ridge);
+  }
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(0.463,0.453,0.15,36,1,true),
+    new THREE.MeshStandardMaterial({color:0xf5f0e6,roughness:.45,side:THREE.DoubleSide}));
+  band.position.y=-0.03;band.castShadow=true;g.add(band);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.06,14,44),mat);
+  rim.rotation.x=Math.PI/2;rim.position.y=0.13;rim.castShadow=true;g.add(rim);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(0.405,0.022,10,40),
+    new THREE.MeshStandardMaterial({color:0xf5f0e6,roughness:.4}));
+  lip.rotation.x=Math.PI/2;lip.position.y=0.115;g.add(lip);
+  const handle=new THREE.Mesh(new THREE.TorusGeometry(0.44,0.028,10,36,Math.PI),M.chrome);
+  handle.position.y=0.13;handle.rotation.x=-0.92;handle.castShadow=true;g.add(handle);
+  for(const s of[-1,1]){
+    const pivot=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.05,16),M.chrome);
+    pivot.rotation.z=Math.PI/2;pivot.position.set(s*0.455,0.13,0);g.add(pivot);
+  }
+  return g;
+}
+
 /* ---------- room (all original / generated) ---------- */
 const M={
  wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.65}),
@@ -298,18 +340,19 @@ function cyl(rt,rb,h,mat,x,y,z,seg=24,parent=scene){const m=new THREE.Mesh(new T
   box(3.4,0.5,0.06,new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0x775500,emissiveIntensity:.4}),0,1.05,0.63,counter);
   for(let i=0;i<3;i++){const jar=cyl(0.3,0.3,0.72,new THREE.MeshStandardMaterial({color:0xbfe3ff,transparent:true,opacity:.35,roughness:.15}),-1.05+i*1.05,2.0,0,20,counter);
     jar.castShadow=false;
-    for(let j=0;j<4;j++){const mk=cyl(0.055,0.055,0.85,new THREE.MeshStandardMaterial({color:[0xd62f26,0x1fae4e,0x2456d6,0xffd24a][(i+j)%4]}),
-      -1.16+i*1.05+j*0.15,2.05,(j%2?0.1:-0.1),10,counter);mk.rotation.z=(j-1.5)*0.14;}}
+    for(let j=0;j<4;j++){const cHex=[0xd62f26,0x1fae4e,0x2456d6][(i+j)%3]; // red/green/blue only
+      const mk=new THREE.Group();
+      mk.position.set(-1.16+i*1.05+j*0.15,2.02,(j%2?0.1:-0.1));mk.rotation.z=(j-1.5)*0.14;counter.add(mk);
+      cyl(0.055,0.055,0.78,new THREE.MeshStandardMaterial({color:cHex,roughness:.4}),0,0,0,10,mk);
+      cyl(0.057,0.057,0.16,M.white,0,-0.08,0,10,mk);
+      cyl(0.06,0.06,0.24,new THREE.MeshStandardMaterial({color:new THREE.Color(cHex).multiplyScalar(.72),roughness:.4}),0,0.5,0,10,mk);}}
   // chair (the QU33PH chair, original build)
   const chair=new THREE.Group();chair.position.set(-6.8,0,-2.0);chair.rotation.y=2.5;scene.add(chair);
   box(1.05,0.12,1.0,M.wood,0,1.05,0,chair);box(1.05,1.15,0.12,M.wood,0,1.95,-0.46,chair);
   for(const [x,z] of [[-0.44,-0.4],[0.44,-0.4],[-0.44,0.4],[0.44,0.4]])cyl(0.055,0.045,1.05,M.darkWood,x,0.52,z,10,chair);
   // bucket props on the floor
   for(const [x,z,c] of [[6.1,-6.9,0xd62f26],[7.3,-6.9,0x2456d6],[-6.9,-6.9,0x1fae4e]]){
-    const b=cyl(0.52,0.4,0.85,new THREE.MeshStandardMaterial({color:c,roughness:.45,side:THREE.DoubleSide}),x,0.43,z,26);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.055,10,30),new THREE.MeshStandardMaterial({color:c,roughness:.4}));
-    rim.rotation.x=Math.PI/2;rim.position.set(x,0.86,z);rim.castShadow=true;scene.add(rim);
-    cyl(0.46,0.46,0.04,M.black,x,0.8,z,26);
+    const b=makeBucket(c);b.scale.setScalar(1.15);b.position.set(x,0.97,z);scene.add(b);
   }
   // hanging marker lamps over the table (landscape only: in portrait
   // they project onto the HUD/banner, so the room stays clean without them)
@@ -355,24 +398,22 @@ const bucketMeshes=[];
     cyl(0.24,0.32,TABLE_Y-0.55,M.wood,x,(TABLE_Y-0.55)/2+0.06,z,14);
     cyl(0.4,0.44,0.12,M.darkWood,x,0.06,z,14);
   }
-  // THE BUCKETS — 3D, rimmed, hanging at every pocket
-  const bucketCols=[0xd62f26,0xffd24a,0x2456d6,0x1fae4e,0xff7a1a,0x8a3ffc];
+  // THE BUCKETS — real hanging buckets at every pocket. Visual centre is
+  // offset outward from the capture point so the tapered body clears the
+  // cloth, cushions and rails; a bracket arm ties each bucket to the apron.
+  // Palette: red/green/blue, mirrored (corners red+blue, sides green).
+  const bucketCols=[0xd62f26,0x1fae4e,0x2456d6,0x2456d6,0x1fae4e,0xd62f26];
   BUCKETS.forEach((b,i)=>{
-    const g=new THREE.Group();g.position.set(b.x,TABLE_Y,b.z);scene.add(g);
-    const mat=new THREE.MeshStandardMaterial({color:bucketCols[i],roughness:.42,side:THREE.DoubleSide});
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(b.r+0.05,b.r-0.1,0.78,28,1,true),mat);
-    body.position.y=-0.36;body.castShadow=true;g.add(body);
-    const bottom=new THREE.Mesh(new THREE.CircleGeometry(b.r-0.1,28),mat);
-    bottom.rotation.x=-Math.PI/2;bottom.position.y=-0.74;g.add(bottom);
-    const inner=new THREE.Mesh(new THREE.CircleGeometry(b.r+0.02,28),
-      new THREE.MeshStandardMaterial({color:0x06060a,roughness:1}));
-    inner.rotation.x=-Math.PI/2;inner.position.y=-0.2;g.add(inner);
-    const band=new THREE.Mesh(new THREE.CylinderGeometry(b.r+0.055,b.r+0.045,0.14,28,1,true),
-      new THREE.MeshStandardMaterial({color:0xf5f0e6,roughness:.5,side:THREE.DoubleSide}));
-    band.position.y=-0.14;g.add(band);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(b.r+0.03,0.045,12,34),
-      new THREE.MeshStandardMaterial({color:bucketCols[i],roughness:.35}));
-    rim.rotation.x=Math.PI/2;rim.position.y=0.03;rim.castShadow=true;g.add(rim);
+    const corner=b.x!==0;
+    const dx=corner?Math.sign(b.x)*Math.SQRT1_2:0, dz=Math.sign(b.z)*(corner?Math.SQRT1_2:1);
+    const off=corner?0.48:0.48;
+    b.vx=b.x+dx*off;b.vz=b.z+dz*off;
+    const g=makeBucket(bucketCols[i]);
+    g.position.set(b.vx,TABLE_Y,b.vz);
+    g.rotation.y=Math.atan2(dx,dz);
+    scene.add(g);
+    const arm=box(0.13,0.09,0.56,M.darkWood,b.vx-dx*0.68,TABLE_Y-0.3,b.vz-dz*0.68); // ends at bucket outer wall
+    arm.rotation.y=Math.atan2(dx,dz);
     bucketMeshes.push(g);
   });
 })();
@@ -803,12 +844,12 @@ function frame(now){
     if(b.falling&&b.active){
       b.falling+=dt*2.4;
       const k=Math.min(1,b.falling);
-      b.x+=(b.fallBucket.x-b.x)*dt*10;b.z+=(b.fallBucket.z-b.z)*dt*10;
-      b.mesh.outer.position.set(b.x,MARKER_Y-k*0.85,b.z);
+      b.x+=(b.fallBucket.vx-b.x)*dt*10;b.z+=(b.fallBucket.vz-b.z)*dt*10;
+      b.mesh.outer.position.set(b.x,MARKER_Y-k*0.92,b.z);
       b.mesh.outer.scale.setScalar(1-k*0.35);
       b.mesh.inner.rotation.x+=dt*9;
       if(k>=1){b.active=false;b.mesh.outer.visible=false;
-        if(b.kind==='rack')popup(b.fallBucket.x,b.fallBucket.z,'PEEF! +'+b.pts,'peef');}
+        if(b.kind==='rack')popup(b.fallBucket.vx,b.fallBucket.vz,'PEEF! +'+b.pts,'peef');}
     }else if(b.active){
       const sp=Math.hypot(b.vx,b.vz);
       if(sp>0.01){
