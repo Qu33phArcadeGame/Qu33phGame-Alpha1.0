@@ -497,10 +497,10 @@ document.addEventListener('dragstart', function(e){
     <img class="field" src="originalfield.png">
     <div class="pb-points" style="left:10%;top:25%;">+200</div>
     <div class="pb-bucket pb-blue" style="left:0;top:25%;"><div class="pb-shadow"></div><div class="pb-handle"></div><div class="pb-body"></div><div class="pb-shine"></div><div class="pb-rim"></div><div class="pb-mouth"></div></div>
-    <div class="pb-points" style="left:10%;top:50%;">+100</div>
-    <div class="pb-bucket pb-green" style="left:0;top:50%;"><div class="pb-shadow"></div><div class="pb-handle"></div><div class="pb-body"></div><div class="pb-shine"></div><div class="pb-rim"></div><div class="pb-mouth"></div></div>
-    <div class="pb-points" style="left:10%;top:75%;">+50</div>
-    <div class="pb-bucket pb-red" style="left:0;top:75%;"><div class="pb-shadow"></div><div class="pb-handle"></div><div class="pb-body"></div><div class="pb-shine"></div><div class="pb-rim"></div><div class="pb-mouth"></div></div>
+    <div class="pb-points" style="left:10%;top:50%;">+50</div>
+    <div class="pb-bucket pb-red" style="left:0;top:50%;"><div class="pb-shadow"></div><div class="pb-handle"></div><div class="pb-body"></div><div class="pb-shine"></div><div class="pb-rim"></div><div class="pb-mouth"></div></div>
+    <div class="pb-points" style="left:10%;top:75%;">+100</div>
+    <div class="pb-bucket pb-green" style="left:0;top:75%;"><div class="pb-shadow"></div><div class="pb-handle"></div><div class="pb-body"></div><div class="pb-shine"></div><div class="pb-rim"></div><div class="pb-mouth"></div></div>
     <img class="pb-chair" id="pbChair0" src="Chair.png" alt="" style="display:none;">
     <img class="pb-chair" id="pbChair1" src="Chair.png" alt="" style="display:none;">
     <img class="pb-chair" id="pbChair2" src="Chair.png" alt="" style="display:none;">
@@ -860,7 +860,7 @@ st$("stBoardWrap").addEventListener("pointerup", e => {
 // falling off the left edge = PEEF. The one change: peefing no longer ends
 // the marker — it rolls on into the bucket column (buckets half off the left
 // edge, centres at x=0), and dropping into a bucket scores (top +200, middle
-// +100, bottom +50). 3 rounds x 3 markers.
+// +50, bottom +100). 3 rounds x 3 markers.
 const pb$=id=>document.getElementById(id);
 const PB_MARKERS=[
   {c:'#2ecc71', d:'#1e8449', file:'green.png', w:50, h:50},
@@ -869,8 +869,8 @@ const PB_MARKERS=[
 ];
 const PB_BUCKETS=[
   {by:0.25, pts:200, label:'+200'},
-  {by:0.50, pts:100, label:'+100'},
-  {by:0.75, pts:50, label:'+50'},
+  {by:0.50, pts:50, label:'+50'},
+  {by:0.75, pts:100, label:'+100'},
 ];
 // chairs: the original game's chair (Chair.png, 50x50, collision radius 35),
 // rearranged as shallow funnel ramps just ABOVE each bucket line — a marker
