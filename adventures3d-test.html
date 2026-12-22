@@ -2453,7 +2453,7 @@ function frDrum(kind){
   }
  }catch(e){}}
 /* ============================== finale build ============================== */
-/* ================= Smokey v8: loaf statue, clean static statues, real cat jump, no add-ons =================
+/* ================= Smokey v9: Meshy bust redo, loaf statue, clean static statues, real cat jump, no add-ons =================
    loaf static (left), sitting static (center), fullboog (right), standing
    (wanderers), bust. Models: forward +Z, feet y=0, bbox centered x/z.
    Drink muzzle measured from the drink clip (nose centroid over the lap
@@ -2668,9 +2668,12 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
  loader.load('adventures3d/smokey-bust.glb',gltf=>{
-  const bust=gltf.scene;bust.scale.setScalar(3.2);
-  bust.position.set(13.9,2.29,7.0);bust.rotation.y=-.25;
-  bust.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
+     seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
+     turned toward the garden entrance */
+  const bust=gltf.scene;bust.scale.setScalar(1.75);
+  bust.position.set(13.9,1.97,7.0);bust.rotation.y=-.55;bust.name='smokeyBust';
+  bust.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(bust);
  },undefined,e=>console.warn('Smokey bust load failed',e));
 }
