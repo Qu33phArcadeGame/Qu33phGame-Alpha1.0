@@ -175,6 +175,21 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
  .credits{margin-top:4px;font-size:8.5px;line-height:1.3}
  .sub{font-size:11px}
 }
+#cinePrompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);
+ transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:9px;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;
+ border-radius:10px;color:#fff;font:inherit;font-weight:900;letter-spacing:.08em;
+ font-size:15px;padding:11px 18px 11px 12px;cursor:pointer;
+ box-shadow:0 4px 0 rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+#cinePrompt img{height:34px}
+#cineBack{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;
+ display:none;align-items:center;gap:7px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);
+ border:3px solid #fff;border-radius:9px;color:#fff;font:inherit;font-weight:900;
+ letter-spacing:.1em;font-size:13px;padding:7px 14px 7px 8px;cursor:pointer;
+ box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 12px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+#cineBack img{height:28px}
+body.cine .hud,body.cine #frHint{display:none!important}
+body.cine #cineBack{display:flex}
 </style></head><body>
 <div id="gl"></div>
 
@@ -210,6 +225,8 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
  <button class="pedal" id="gasBtn" aria-label="Gas"><img src="adventures3d/marker-blue.png" alt=""><span>GAS</span></button>
 </div>
 
+<button id="cinePrompt"><img src="adventures3d/marker-black.png" alt="">🎬 CINEMATIC</button>
+<button id="cineBack"><img src="adventures3d/marker-black.png" alt="">BACK</button>
 <div class="overlay" id="startOverlay"><div class="card">
  <h1><span class="q">QU33PH</span> <span class="a">ADVENTURES</span></h1>
  <div class="sub">60-second rounds on the generated roads — or FREE ROAM the whole QU33PH WORLD: every game has its own place, and the markers are hidden far and wide. Blue markers are worth the most — the best ones are up high!</div>
@@ -2076,7 +2093,33 @@ function frRespawn(){
 $('frHubBtn').onclick=()=>{if(FR.active)frRespawn()};
 $('frSaveBtn').onclick=()=>{if(FR.active)frSave(true)};
 /* ============================== free roam driving ============================== */
+FR.cine={on:false,t:0};
+function frCineEnter(){if(!FR.active||FR.cine.on)return;
+ FR.cine.on=true;FR.cine.t=0;G.speed=0;
+ document.body.classList.add('cine');
+ $('cinePrompt').style.display='none';}
+function frCineExit(){if(!FR.cine.on)return;
+ FR.cine.on=false;document.body.classList.remove('cine');
+ const fx=Math.sin(FR.heading),fz=-Math.cos(FR.heading);
+ camPos.set(FR.x-fx*10,FR.y+4.2,FR.z-fz*10);
+ camLook.set(FR.x+fx*14,FR.y+1.3,FR.z+fz*14);}
+$('cinePrompt').onclick=frCineEnter;
+$('cineBack').onclick=frCineExit;
+addEventListener('keydown',e=>{if(e.code==='Escape')frCineExit()});
 function frStep(dt,gas,brake,jumpHeld){
+ if(FR.cine.on){
+  FR.cine.t+=dt;const t=FR.cine.t,m=FR.memorial,my=FR.memorialY||0;
+  const a=t*.14,r=64+12*Math.sin(t*.07),h=17+8*Math.sin(t*.11+1.2);
+  camera.position.set(m.x+Math.cos(a)*r,my+h,m.z+Math.sin(a)*r);
+  camera.lookAt(m.x,my+11,m.z);
+  camera.fov=lerp(camera.fov,52,Math.min(1,dt*2));camera.updateProjectionMatrix();
+  sky.position.copy(camera.position);
+  sun.position.set(m.x+55,my+85,m.z+30);sun.target.position.set(m.x,my,m.z);
+  for(const fn of FR.anims)fn(elapsed);
+  updateParticles(dt);return}
+ if(FR.memorial){
+  const near=Math.hypot(FR.x-FR.memorial.x,FR.z-FR.memorial.z)<58;
+  $('cinePrompt').style.display=near?'flex':'none';}
  const onSurf=frOnRoad(FR.x,FR.z)||FR.y>frTerrain(FR.x,FR.z)+.4;
  const offroad=G.grounded&&!onSurf;
  /* longitudinal */
@@ -2410,7 +2453,7 @@ function frDrum(kind){
   }
  }catch(e){}}
 /* ============================== finale build ============================== */
-/* ================= Smokey v4: bathroom combo + tongue/fangs =================
+/* ================= Smokey v5: two statues + small bathroom, strong mohawk =================
    sitting (drink left / cycling center), fullboog (right), standing
    (wanderers), bust. Models: forward +Z, feet y=0, bbox centered x/z.
    Drink muzzle measured from the drink clip (nose centroid over the lap
@@ -2433,7 +2476,7 @@ function frCloneSkinned(src){
 const FR_DRINK={catX:-8.95,catZ:-0.75,scale:4.7,top:2.77,
  muzzleX:-11.35,muzzleY:10.3,muzzleZ:1.9,
  mouthX:-11.35,mouthY:9.58,mouthZ:2.0,streamX:-11.35,streamZ:2.35};
-function frSmokeyBuild(mg,mx,mz,mb){
+function frSmokeyBuild(mg,bg,mx,mz,mb){
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const mixers=[];let lastT=0;
  FR.anims.push(t=>{const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
@@ -2455,54 +2498,26 @@ function frSmokeyBuild(mg,mx,mz,mb){
   return{wrap,mixer,state:{cur:null}}};
  loader.load('adventures3d/smokey-sitting.glb',gltf=>{
   const clips=gltf.animations;
-  /* LEFT giant: drinking from the faucet stream on the sink counter */
-  const drinker=mk(gltf,mg,FR_DRINK.catX,FR_DRINK.top,FR_DRINK.catZ,FR_DRINK.scale,0);
-  fadeTo(drinker.mixer,clips,drinker.state,'drink');
-  /* little pink tongue TIP only (Coby: sticks out a little bit),
-     from the mouth curling up into the stream; long white fangs
-     hanging down the sides of the mouth like his drinking photo */
-  const tongue=new THREE.Group();tongue.name='smokeyTongue';
-  tongue.position.set(FR_DRINK.mouthX,FR_DRINK.mouthY,FR_DRINK.mouthZ);mg.add(tongue);
-  const tCurve=new THREE.CatmullRomCurve3([
-   new THREE.Vector3(0,-.04,-.10),new THREE.Vector3(0,-.02,.08),
-   new THREE.Vector3(0,.06,.24),new THREE.Vector3(0,.20,.36)]);
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.32,
    emissive:0x3d0f1a});
-  const tMesh=new THREE.Mesh(new THREE.TubeGeometry(tCurve,16,.085,10),tMat);
-  tMesh.scale.set(1.6,.62,1);tMesh.castShadow=true;tongue.add(tMesh);
-  const tTip=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),tMat);
-  tTip.position.set(0,.20,.36);tTip.scale.set(1.6,.62,1.1);tongue.add(tTip);
   const fangMat=new THREE.MeshStandardMaterial({color:0xf7f1de,roughness:.35});
-  for(const sx of[-1,1]){
-   const fang=new THREE.Mesh(new THREE.ConeGeometry(.052,.44,10),fangMat);
-   fang.name='smokeyFang';
-   fang.position.set(FR_DRINK.mouthX+sx*.34,FR_DRINK.mouthY-.18,FR_DRINK.mouthZ-.02);
-   fang.rotation.x=Math.PI;fang.rotation.z=sx*.10;fang.castShadow=true;mg.add(fang);}
-  /* wet mohawk spikes (head-under-faucet look), scale in occasionally */
+  /* wet mohawk: strong spiky dark stripe down the center crown
+     between the ears, like his sink video */
   const mkMohawk=(parent,x,y,z,sc)=>{
    const g=new THREE.Group();g.name='smokeyMohawk';g.position.set(x,y,z);
-   const wet=new THREE.MeshStandardMaterial({color:0x3c4148,roughness:.25});
-   for(let i=0;i<7;i++){
-    const spike=new THREE.Mesh(new THREE.ConeGeometry(.13,.62,7),wet);
-    spike.position.set(0,.22,-.55+i*.18);
-    spike.rotation.x=-.35+i*.10;spike.scale.set(.55,1,1);
+   const wet=new THREE.MeshStandardMaterial({color:0x22262c,roughness:.15});
+   const ridge=new THREE.Mesh(new THREE.BoxGeometry(.15,.34,1.35),wet);
+   ridge.position.set(0,.02,0);ridge.rotation.x=.08;ridge.castShadow=true;g.add(ridge);
+   for(let i=0;i<9;i++){
+    const spike=new THREE.Mesh(new THREE.ConeGeometry(.16,.85,7),wet);
+    spike.position.set(0,.24,-.62+i*.155);
+    spike.rotation.x=-.45+i*.11;spike.scale.set(.48,1,1);
     spike.castShadow=true;g.add(spike);}
    g.scale.setScalar(.001);parent.add(g);
    return{set:v=>g.scale.setScalar(Math.max(.001,sc*v))};};
-  const giantMohawk=mkMohawk(mg,FR_DRINK.mouthX,11.12,1.42,1.9);
-  FR.anims.push(t=>{if(tongue.userData.freeze&&!tongue.userData.freezeMohawk)return;
-   const ph=(t%0.85)/0.85;
-   const ext=.30+.70*Math.pow(Math.max(0,Math.sin(ph*Math.PI*2-.7)),1.4);
-   tongue.scale.set(1,.55+.45*ext,ext);
-   /* every ~18s he puts his head under the faucet: tongue in,
-      wet mohawk up for ~3s */
-   const dip=tongue.userData.freezeMohawk??((t%18)>14.5);
-   if(dip)tongue.scale.set(1,.4,.25);
-   const mv=tongue.userData.freezeMohawk?1:(dip?Math.min(1,((t%18)-14.5)/.6):Math.max(0,1-((t%18))/.6));
-   giantMohawk.set(Math.min(1,mv));});
   /* small Smokey bathroom cycle: sit on toilet lid -> jump into the
      round basin -> drink (tongue tip, fangs, wet mohawk) -> jump back */
-  const small=mk(gltf,mg,-14.7,2.74,-0.35,1.5,0);
+  const small=mk(gltf,bg,-14.7,2.74,-0.35,1.5,0);
   small.wrap.name='smokeySmall';
   const sTongue=new THREE.Group();sTongue.name='smokeySmallTongue';
   sTongue.position.set(-.51,1.45,.59);small.wrap.add(sTongue);
@@ -2514,8 +2529,8 @@ function frSmokeyBuild(mg,mx,mz,mb){
    const fang=new THREE.Mesh(new THREE.ConeGeometry(.018,.14,8),fangMat);
    fang.position.set(-.51+sx*.12,1.38,.60);
    fang.rotation.x=Math.PI;fang.rotation.z=sx*.10;small.wrap.add(fang);}
-  const smallMohawk=mkMohawk(small.wrap,-.51,1.98,.34,.58);
-  const TOILET={x:-14.7,y:2.74,z:-0.35},BASIN={x:-10.58,y:2.66,z:1.47};
+  const smallMohawk=mkMohawk(small.wrap,-.51,1.70,.24,.80);
+  const TOILET={x:-14.7,y:2.74,z:-0.35},BASIN={x:-9.85,y:2.66,z:1.35};
   let smallMode='';
   const setSmall=(mode)=>{
    if(mode===smallMode)return;smallMode=mode;
@@ -2530,11 +2545,11 @@ function frSmokeyBuild(mg,mx,mz,mb){
     small.wrap.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
     small.wrap.rotation.x=-Math.sin(f*Math.PI)*.35;};
    if(cyc<7){setSmall('sit');small.wrap.position.set(TOILET.x,TOILET.y,TOILET.z);
-    small.wrap.rotation.set(0,0,0);smallMohawk.set(0);sTongue.scale.set(1,.4,.25);}
+    small.wrap.rotation.set(0,.12,0);smallMohawk.set(0);sTongue.scale.set(1,.4,.25);}
    else if(cyc<8.4){setSmall('jump');jump(TOILET,BASIN,(cyc-7)/1.4);
     smallMohawk.set(0);}
    else if(cyc<17){setSmall('drink');
-    small.wrap.position.set(BASIN.x,BASIN.y,BASIN.z);small.wrap.rotation.set(0,0,0);
+    small.wrap.position.set(BASIN.x,BASIN.y,BASIN.z);small.wrap.rotation.set(0,-.38,0);
     const ph=(t%0.85)/0.85;
     const ext=.30+.70*Math.pow(Math.max(0,Math.sin(ph*Math.PI*2-.7)),1.4);
     sTongue.scale.set(1,.55+.45*ext,ext);
@@ -2542,11 +2557,11 @@ function frSmokeyBuild(mg,mx,mz,mb){
    else if(cyc<18.4){setSmall('jump');jump(BASIN,TOILET,(cyc-17)/1.4);
     smallMohawk.set(Math.max(0,1-(cyc-17)/.8));sTongue.scale.set(1,.4,.25);}
    else{setSmall('sit');small.wrap.position.set(TOILET.x,TOILET.y,TOILET.z);
-    small.wrap.rotation.set(0,0,0);
+    small.wrap.rotation.set(0,.12,0);
     smallMohawk.set(Math.max(0,1-(cyc-18.4)/2));sTongue.scale.set(1,.4,.25);}
   });
   /* CENTER giant on the pedestal, cycling poses */
-  const big=mk(gltf,mg,.4,2.78,-.6,5,.16);
+  const big=mk(gltf,mg,-5.6,2.78,-.6,5,.16);
   const poses=['idle_sit','half_boog','loaf'];
   let pi=0;fadeTo(big.mixer,clips,big.state,poses[0]);
   const poseY={idle_sit:2.78,half_boog:3.07,loaf:2.74};let bigY=2.78;
@@ -2590,7 +2605,7 @@ function frSmokeyBuild(mg,mx,mz,mb){
  },undefined,e=>console.warn('Smokey standing load failed',e));
  loader.load('adventures3d/smokey-fullboog.glb',gltf=>{
   /* RIGHT giant: full boog statue, paws forward */
-  const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);m.rotation.y=.10;
+  const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(6,2.68,-.1);m.rotation.y=.10;
   m.traverse(o=>{if(o.isMesh)o.castShadow=true});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
@@ -2624,10 +2639,10 @@ function frFinaleBuild(){
    new THREE.MeshStandardMaterial({color:0xffd23e,metalness:.75,roughness:.3}));
   coin.position.set(Math.cos(a)*r,frTerrain(Math.cos(a)*r,Math.sin(a)*r)+.5,Math.sin(a)*r);
   coin.rotation.x=.4;hub.add(coin)}
- /* ---- SMOKEY MEMORIAL: three giant statues in a hill garden ---- */
+ /* ---- SMOKEY MEMORIAL: two giant statues in a hill garden ---- */
  const ma=-75*Math.PI/180,mr=96;
  const mx=Math.cos(ma)*mr,mz=Math.sin(ma)*mr,mb=frTerrain(mx,mz);
- FR.memorial={x:mx,z:mz};
+ FR.memorial={x:mx,z:mz};FR.memorialY=mb;
  const mg=new THREE.Group();mg.position.set(mx,mb,mz);
  mg.rotation.y=Math.atan2(-mx,-mz);mg.scale.setScalar(2);FR.world.add(mg); /* statues 2x */
  const lawn=new THREE.Mesh(new THREE.CircleGeometry(1,40),frMat(0x6fae56));
@@ -2635,85 +2650,87 @@ function frFinaleBuild(){
  lawn.position.set(0,.02,.5);lawn.receiveShadow=true;mg.add(lawn);
  frBox(mg,0,.2,-.3,33,1.0,12,0x9a938a);                   /* terrace */
  frBox(mg,0,.95,-.6,30,.55,9.8,0xa8a198);                 /* tier 2 */
- frBox(mg,0,1.34,-.9,10.6,2.68,7.8,0x8a857c);             /* center plinth */
- frBox(mg,0,2.62,-.9,11,.14,8.2,0xb8b2a6);
- frBox(mg,11.5,1.34,-.5,7.6,2.68,11,0x8a857c);            /* fullboog plinth */
- frBox(mg,11.5,2.62,-.5,8,.14,11.4,0xb8b2a6);
- /* LEFT: giant bathroom combo — toilet LEFT of the sink (like his),
+ frBox(mg,-6,1.34,-.9,10.6,2.68,7.8,0x8a857c);             /* center plinth */
+ frBox(mg,-6,2.62,-.9,11,.14,8.2,0xb8b2a6);
+ frBox(mg,6,1.34,-.5,7.6,2.68,11,0x8a857c);            /* fullboog plinth */
+ frBox(mg,6,2.62,-.5,8,.14,11.4,0xb8b2a6);
+ const bg=new THREE.Group();bg.name='smokeyBathroom';
+ bg.scale.setScalar(.42);bg.position.set(-5.2,0,6.55);mg.add(bg);
+ /* LEFT: small bathroom vignette (front-left) — toilet LEFT of the sink (like his),
     round basin inset in the counter in front of Smokey, stainless
     gooseneck faucet behind the basin, red/blue handles symmetric on
     the deck aligned with the faucet base, stream into basin center */
  const porc=new THREE.MeshStandardMaterial({color:0xf6f8fa,roughness:.22});
  const chrome=new THREE.MeshStandardMaterial({color:0x9aa6b1,metalness:.9,roughness:.32});
  /* toilet: tank, closed lid, bowl, pedestal */
- frBox(mg,-14.7,3.55,-2.95,3.2,2.1,1.05,porc);            /* tank */
- frBox(mg,-14.7,4.72,-2.95,3.45,.24,1.3,porc);            /* tank lid */
- frCyl(mg,-14.7,4.90,-2.95,.22,.12,chrome,14);             /* flush button */
- frBox(mg,-14.7,1.05,-1.15,1.7,2.1,2.6,porc);             /* pedestal */
+ frBox(bg,-14.7,3.55,-2.95,3.2,2.1,1.05,porc);            /* tank */
+ frBox(bg,-14.7,4.72,-2.95,3.45,.24,1.3,porc);            /* tank lid */
+ frCyl(bg,-14.7,4.90,-2.95,.22,.12,chrome,14);             /* flush button */
+ frBox(bg,-14.7,1.05,-1.15,1.7,2.1,2.6,porc);             /* pedestal */
  const bowl=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),porc);
  bowl.scale.set(1.62,.82,2.05);bowl.position.set(-14.7,2.05,-0.35);
- bowl.castShadow=true;bowl.receiveShadow=true;mg.add(bowl);
+ bowl.castShadow=true;bowl.receiveShadow=true;bg.add(bowl);
  const lid=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.2,28),porc);
  lid.scale.set(1.62,1,2.05);lid.position.set(-14.7,2.64,-0.35);
- lid.castShadow=true;lid.receiveShadow=true;mg.add(lid);
- frBox(mg,-14.7,2.45,-2.25,1.5,.5,.5,porc);               /* lid hinge block */
+ lid.castShadow=true;lid.receiveShadow=true;bg.add(lid);
+ frBox(bg,-14.7,2.45,-2.25,1.5,.5,.5,porc);               /* lid hinge block */
  /* sink counter */
- frBox(mg,-9.4,1.26,-0.05,7.2,2.52,8.0,0x7d8b74);         /* counter body */
- frBox(mg,-9.4,2.6,-0.05,7.6,.16,8.4,0xe8e2d4);           /* counter top */
+ frBox(bg,-9.4,1.26,-0.05,7.2,2.52,8.0,0x7d8b74);         /* counter body */
+ frBox(bg,-9.4,2.6,-0.05,7.6,.16,8.4,0xe8e2d4);           /* counter top */
  for(const dx of[-2.3,0,2.3]){                            /* cabinet doors */
-  frBox(mg,-9.4+dx,1.85,3.99,2.0,1.1,.1,0x6d7b64);
-  frCyl(mg,-9.4+dx+.8,1.85,4.09,.07,.12,chrome,8).rotation.x=Math.PI/2;}
+  frBox(bg,-9.4+dx,1.85,3.99,2.0,1.1,.1,0x6d7b64);
+  frCyl(bg,-9.4+dx+.8,1.85,4.09,.07,.12,chrome,8).rotation.x=Math.PI/2;}
  /* round basin inset, centered in front of Smokey */
  const bx=FR_DRINK.streamX,bz=FR_DRINK.streamZ;
  const basinWall=new THREE.Mesh(
   new THREE.CylinderGeometry(1.78,1.25,.55,32,1,true),
   new THREE.MeshStandardMaterial({color:0xe8edf1,roughness:.3,side:THREE.DoubleSide}));
- basinWall.position.set(bx,2.48,bz);mg.add(basinWall);
+ basinWall.position.set(bx,2.48,bz);bg.add(basinWall);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.78,.13,12,40),porc);
  rim.rotation.x=Math.PI/2;rim.position.set(bx,2.74,bz);
- rim.castShadow=true;mg.add(rim);
+ rim.castShadow=true;bg.add(rim);
  const waterMat=new THREE.MeshStandardMaterial({color:0x7fd4ff,
   transparent:true,opacity:.65,roughness:.15,emissive:0x1a4a66});
  const basinWater=new THREE.Mesh(new THREE.CircleGeometry(1.55,32),waterMat);
- basinWater.rotation.x=-Math.PI/2;basinWater.position.set(bx,2.62,bz);mg.add(basinWater);
- frCyl(mg,bx,2.64,bz,.17,.05,chrome,16);                  /* drain */
+ basinWater.rotation.x=-Math.PI/2;basinWater.position.set(bx,2.62,bz);bg.add(basinWater);
+ frCyl(bg,bx,2.64,bz,.17,.05,chrome,16);                  /* drain */
  /* faucet: base + riser behind basin, gooseneck over basin center,
     stainless nozzle like his photo */
  const riserZ=-0.05;
- frCyl(mg,bx,2.82,riserZ,.46,.28,chrome,18);              /* faucet base */
+ frCyl(bg,bx,2.82,riserZ,.46,.28,chrome,18);              /* faucet base */
  const riser=new THREE.Mesh(new THREE.CylinderGeometry(.125,.155,7.6,14),chrome);
- riser.position.set(bx,6.6,riserZ);riser.castShadow=true;mg.add(riser);
+ riser.position.set(bx,6.6,riserZ);riser.castShadow=true;bg.add(riser);
  const neckCurve=new THREE.CatmullRomCurve3([
   new THREE.Vector3(bx,10.1,riserZ),new THREE.Vector3(bx,10.95,riserZ+.25),
   new THREE.Vector3(bx,11.30,riserZ+1.05),new THREE.Vector3(bx,11.28,bz-.45),
   new THREE.Vector3(bx,11.02,bz)]);
  const neck=new THREE.Mesh(new THREE.TubeGeometry(neckCurve,24,.175,12),chrome);
- neck.castShadow=true;mg.add(neck);
+ neck.castShadow=true;bg.add(neck);
  const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.28,.30,.78,18),chrome);
- nozzle.position.set(bx,10.72,bz);nozzle.castShadow=true;mg.add(nozzle);
+ nozzle.position.set(bx,10.72,bz);nozzle.castShadow=true;bg.add(nozzle);
  /* red/blue cross handles symmetric on the deck, aligned with base */
  for(const sx of[-1,1]){
   const hx=bx+sx*1.3;
-  frCyl(mg,hx,2.82,riserZ,.30,.26,chrome,14);             /* handle base */
-  frCyl(mg,hx,3.18,riserZ,.09,.55,chrome,10);             /* stem */
+  frCyl(bg,hx,2.82,riserZ,.30,.26,chrome,14);             /* handle base */
+  frCyl(bg,hx,3.18,riserZ,.09,.55,chrome,10);             /* stem */
   const hcol=sx<0?0xc22e1f:0x2456d6;
-  const bar1=frCyl(mg,hx,3.52,riserZ,.075,1.05,hcol,10);bar1.rotation.z=Math.PI/2;
-  const bar2=frCyl(mg,hx,3.52,riserZ,.075,1.05,hcol,10);bar2.rotation.x=Math.PI/2;
+  const bar1=frCyl(bg,hx,3.52,riserZ,.075,1.05,hcol,10);bar1.rotation.z=Math.PI/2;
+  const bar2=frCyl(bg,hx,3.52,riserZ,.075,1.05,hcol,10);bar2.rotation.x=Math.PI/2;
   for(const[ex,ez]of[[.52,0],[-.52,0],[0,.52],[0,-.52]]){
    const knob=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),frMat(hcol));
-   knob.position.set(hx+ex,3.52,riserZ+ez);knob.castShadow=true;mg.add(knob);}
-  frCyl(mg,hx,3.58,riserZ,.14,.16,chrome,12);}            /* center cap */
+   knob.position.set(hx+ex,3.52,riserZ+ez);knob.castShadow=true;bg.add(knob);}
+  frCyl(bg,hx,3.58,riserZ,.14,.16,chrome,12);}            /* center cap */
  /* stream: nozzle -> basin water, past his nose/tongue */
  const stream=new THREE.Mesh(new THREE.CylinderGeometry(.06,.085,10.36-2.62,10),
   new THREE.MeshStandardMaterial({color:0x9fe0ff,transparent:true,opacity:.55,
    roughness:.1,emissive:0x2a6a8a}));
- stream.position.set(bx,(10.36+2.62)/2,bz);mg.add(stream);
+ stream.position.set(bx,(10.36+2.62)/2,bz);bg.add(stream);
  const drops=[];
  for(let i=0;i<14;i++){
   const d=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),stream.material);
-  d.position.set(bx,3.2,bz);mg.add(d);drops.push(d);}
+  d.position.set(bx,3.2,bz);bg.add(d);drops.push(d);}
  const splash=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,8,20),stream.material);
- splash.rotation.x=Math.PI/2;splash.position.set(bx,2.68,bz);mg.add(splash);
+ splash.rotation.x=Math.PI/2;splash.position.set(bx,2.68,bz);bg.add(splash);
  FR.anims.push(t=>{
   stream.material.opacity=.48+.12*Math.sin(t*9);
   drops.forEach((d,i)=>{
@@ -2722,6 +2739,19 @@ function frFinaleBuild(){
    const sc=.7+.5*f;d.scale.set(sc,sc*1.5,sc);});
   const sf=1+.55*((t*1.15)%1);splash.scale.set(sf,sf,1);
   splash.material.opacity=.55*(1-((t*1.15)%1))+.15;});
+ /* mirror behind the sink + toothbrush holder, like his bathroom */
+ const mirror=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.6),
+  new THREE.MeshStandardMaterial({color:0xbfe0ea,metalness:.85,roughness:.08}));
+ mirror.position.set(-9.4,7.0,-4.35);bg.add(mirror);
+ frBox(bg,-9.4,10.45,-4.4,6.9,.3,.18,0x8a6a48);
+ frBox(bg,-9.4,3.55,-4.4,6.9,.3,.18,0x8a6a48);
+ frBox(bg,-12.75,7.0,-4.4,.3,7.1,.18,0x8a6a48);
+ frBox(bg,-6.05,7.0,-4.4,.3,7.1,.18,0x8a6a48);
+ frCyl(bg,-6.2,3.15,-3.1,.42,.95,0x3a7bd5,14);            /* toothbrush holder */
+ [[0xff5a8a,-.14],[0x2fd35f,.02],[0xffd23e,.16]].forEach(([col,tilt],i)=>{
+  const br=frCyl(bg,-6.2+(i-1)*.2,4.25,-3.1,.055,1.7,col,8);
+  br.rotation.z=tilt;
+  frBox(bg,-6.2+(i-1)*.2-tilt*1.6,5.2,-3.1,.16,.42,.2,0xf7f3e8);});
  frSign(mg,'SMOKEY','#5a6068',0,1.72,3.06,4.6);
  frSign(mg,'FOREVER IN QU33PH WORLD','#8a857c',0,.62,5.78,3.4);
  for(const sx of[-1,1]){                                   /* steps + benches */
@@ -2753,7 +2783,7 @@ function frFinaleBuild(){
   frBox(mg,fx,.45,fz,.22,1.3,.22,0xf2f0e8,a)}
  const W2=(lx,lz)=>{const c=Math.cos(mg.rotation.y),s=Math.sin(mg.rotation.y);
   return{x:mx+lx*c+lz*s,z:mz-lx*s+lz*c}};
- for(const[lx,hw,hd]of[[-29.4,3.8,5.2],[-18.8,7.8,8.6],[0,10.6,7.8],[23,7.6,11]]){
+ for(const[lx,hw,hd]of[[-21.6,4.6,3.4],[-12,10.6,7.8],[12,7.6,11]]){
   const p=W2(lx,-1.2);
   FR.solids.push({x:p.x,z:p.z,hw,hd,top:mb+5.36,yaw:mg.rotation.y,
    r2:(Math.hypot(hw,hd)+2)**2});}
@@ -2762,7 +2792,7 @@ function frFinaleBuild(){
  {const p=W2(0,-.6);FR.solids.push({x:p.x,z:p.z,hw:33,hd:12,top:mb+1.4,yaw:mg.rotation.y,r2:1300});}
  for(const sx of[-1,1]){const p=W2(sx*11.2,17.2);
   FR.solids.push({x:p.x,z:p.z,hw:4,hd:1.3,top:mb+2.9,yaw:mg.rotation.y,r2:40});}
- frSmokeyBuild(mg,mx,mz,mb);
+ frSmokeyBuild(mg,bg,mx,mz,mb);
  FR.markers.push({id:'memorial_0',col:'blue',x:mx+Math.sin(mg.rotation.y)*17.2,
   z:mz+Math.cos(mg.rotation.y)*17.2,y:mb+1.2,phase:3.3});
  /* ---- easter eggs ---- */
@@ -3257,7 +3287,8 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
   camPos.set(x-Math.sin(heading)*10,FR.y+4.5,z+Math.cos(heading)*10);
   return{x,z,y:FR.y}},
  frState:()=>({played:[...FR.played],discovered:[...FR.discovered],
-  memorial:FR.memorial,saveBtn:!!document.getElementById('frSaveBtn'),
+  memorial:FR.memorial,cine:FR.cine.on,
+  cinePrompt:document.getElementById('cinePrompt').style.display,saveBtn:!!document.getElementById('frSaveBtn'),
   resetBtn:!!document.getElementById('frResetBtn'),
   saved:JSON.parse(localStorage.getItem(frStoreKey)||'null')}),
  frYaw:id=>FR_DISTRICTS.find(v=>v.id===id).yaw,
