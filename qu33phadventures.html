@@ -2453,8 +2453,8 @@ function frDrum(kind){
   }
  }catch(e){}}
 /* ============================== finale build ============================== */
-/* ================= Smokey v5: two statues + small bathroom, strong mohawk =================
-   sitting (drink left / cycling center), fullboog (right), standing
+/* ================= Smokey v6: clean static statues, real cat jump, no add-ons =================
+   standing static (left), sitting static (center), fullboog (right), standing
    (wanderers), bust. Models: forward +Z, feet y=0, bbox centered x/z.
    Drink muzzle measured from the drink clip (nose centroid over the lap
    cycle): model (-0.509,1.61,0.52) -> garden local below. The faucet
@@ -2498,80 +2498,120 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   return{wrap,mixer,state:{cur:null}}};
  loader.load('adventures3d/smokey-sitting.glb',gltf=>{
   const clips=gltf.animations;
-  const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.32,
-   emissive:0x3d0f1a});
-  const fangMat=new THREE.MeshStandardMaterial({color:0xf7f1de,roughness:.35});
-  /* wet mohawk: strong spiky dark stripe down the center crown
-     between the ears, like his sink video */
-  const mkMohawk=(parent,x,y,z,sc)=>{
-   const g=new THREE.Group();g.name='smokeyMohawk';g.position.set(x,y,z);
-   const wet=new THREE.MeshStandardMaterial({color:0x22262c,roughness:.15});
-   const ridge=new THREE.Mesh(new THREE.BoxGeometry(.15,.34,1.35),wet);
-   ridge.position.set(0,.02,0);ridge.rotation.x=.08;ridge.castShadow=true;g.add(ridge);
-   for(let i=0;i<9;i++){
-    const spike=new THREE.Mesh(new THREE.ConeGeometry(.16,.85,7),wet);
-    spike.position.set(0,.24,-.62+i*.155);
-    spike.rotation.x=-.45+i*.11;spike.scale.set(.48,1,1);
-    spike.castShadow=true;g.add(spike);}
-   g.scale.setScalar(.001);parent.add(g);
-   return{set:v=>g.scale.setScalar(Math.max(.001,sc*v))};};
-  /* small Smokey bathroom cycle: sit on toilet lid -> jump into the
-     round basin -> drink (tongue tip, fangs, wet mohawk) -> jump back */
-  const small=mk(gltf,bg,-14.7,2.74,-0.35,1.5,0);
+  const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
+   emissive:0x2a0a12});
+  /* small Smokey bathroom cycle: sit on toilet lid -> real cat jump
+     into the basin -> drink, nose at stream, tongue tip only ->
+     jump back. No fangs, no mohawk, nothing added to the model. */
+  const small=mk(gltf,bg,-14.7,2.74,-0.35,1.3,0);
   small.wrap.name='smokeySmall';
   const sTongue=new THREE.Group();sTongue.name='smokeySmallTongue';
-  sTongue.position.set(-.51,1.45,.59);small.wrap.add(sTongue);
+  sTongue.position.set(-.51,1.44,.58);small.wrap.add(sTongue);
   const stMesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-   new THREE.Vector3(0,-.01,-.03),new THREE.Vector3(0,0,.05),
-   new THREE.Vector3(0,.04,.11)]),10,.028,8),tMat);
-  stMesh.scale.set(1.6,.62,1);sTongue.add(stMesh);
-  for(const sx of[-1,1]){
-   const fang=new THREE.Mesh(new THREE.ConeGeometry(.018,.14,8),fangMat);
-   fang.position.set(-.51+sx*.12,1.38,.60);
-   fang.rotation.x=Math.PI;fang.rotation.z=sx*.10;small.wrap.add(fang);}
-  const smallMohawk=mkMohawk(small.wrap,-.51,1.70,.24,.80);
-  const TOILET={x:-14.7,y:2.74,z:-0.35},BASIN={x:-9.85,y:2.66,z:1.35};
+   new THREE.Vector3(0,-.01,-.02),new THREE.Vector3(0,0,.04),
+   new THREE.Vector3(0,.03,.085)]),10,.02,8),tMat);
+  stMesh.scale.set(1.5,.6,1);sTongue.add(stMesh);
+  /* nose (drink clip muzzle -.51,1.61,.52, scale1.3, rotY~0) lands
+     exactly on the stream at bg (-11.35,2.35) */
+  const TOILET={x:-14.7,y:2.74,z:-0.35},BASIN={x:-10.69,y:2.60,z:1.67};
   let smallMode='';
   const setSmall=(mode)=>{
    if(mode===smallMode)return;smallMode=mode;
    fadeTo(small.mixer,clips,small.state,
-    mode==='drink'?'drink':mode==='jump'?'half_boog':'idle_sit');};
+    mode==='drink'?'drink':'idle_sit');};
   FR.smallCycle={setPhase:p=>{small.wrap.userData.freezePhase=p}};
   FR.anims.push(t=>{
    const cyc=small.wrap.userData.freezePhase??(t%26);
-   const jump=(a,b,f)=>{
-    small.wrap.position.set(a.x+(b.x-a.x)*f,
-     a.y+(b.y-a.y)*f+Math.sin(f*Math.PI)*2.3,a.z+(b.z-a.z)*f);
-    small.wrap.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
-    small.wrap.rotation.x=-Math.sin(f*Math.PI)*.35;};
-   if(cyc<7){setSmall('sit');small.wrap.position.set(TOILET.x,TOILET.y,TOILET.z);
-    small.wrap.rotation.set(0,.12,0);smallMohawk.set(0);sTongue.scale.set(1,.4,.25);}
-   else if(cyc<8.4){setSmall('jump');jump(TOILET,BASIN,(cyc-7)/1.4);
-    smallMohawk.set(0);}
-   else if(cyc<17){setSmall('drink');
-    small.wrap.position.set(BASIN.x,BASIN.y,BASIN.z);small.wrap.rotation.set(0,-.38,0);
+   FR._phase=cyc;
+   const jumping=(cyc>=7&&cyc<9.3)||(cyc>=17&&cyc<19.3);
+   small.wrap.visible=!jumping;
+   if(cyc<7||cyc>=19.3){setSmall('sit');
+    small.wrap.position.set(TOILET.x,TOILET.y,TOILET.z);
+    small.wrap.rotation.set(0,.12,0);sTongue.scale.set(1,.4,.18);}
+   else if(cyc>=9.3&&cyc<17){setSmall('drink');
+    small.wrap.position.set(BASIN.x,BASIN.y,BASIN.z);
+    small.wrap.rotation.set(0,.05,0);
     const ph=(t%0.85)/0.85;
-    const ext=.30+.70*Math.pow(Math.max(0,Math.sin(ph*Math.PI*2-.7)),1.4);
-    sTongue.scale.set(1,.55+.45*ext,ext);
-    smallMohawk.set(Math.min(1,Math.max(0,(cyc-10)/1.2)));}
-   else if(cyc<18.4){setSmall('jump');jump(BASIN,TOILET,(cyc-17)/1.4);
-    smallMohawk.set(Math.max(0,1-(cyc-17)/.8));sTongue.scale.set(1,.4,.25);}
-   else{setSmall('sit');small.wrap.position.set(TOILET.x,TOILET.y,TOILET.z);
-    small.wrap.rotation.set(0,.12,0);
-    smallMohawk.set(Math.max(0,1-(cyc-18.4)/2));sTongue.scale.set(1,.4,.25);}
+    const ext=.25+.75*Math.pow(Math.max(0,Math.sin(ph*Math.PI*2-.7)),1.4);
+    sTongue.scale.set(1,.5+.5*ext,ext);}
   });
-  /* CENTER giant on the pedestal, cycling poses */
-  const big=mk(gltf,mg,-5.6,2.78,-.6,5,.16);
-  const poses=['idle_sit','half_boog','loaf'];
-  let pi=0;fadeTo(big.mixer,clips,big.state,poses[0]);
-  const poseY={idle_sit:2.78,half_boog:3.07,loaf:2.74};let bigY=2.78;
-  FR.anims.push(()=>{bigY+=(poseY[poses[pi]]-bigY)*.04;
-   big.wrap.position.y=bigY});
-  setInterval(()=>{if(!FR.active)return;pi=(pi+1)%poses.length;
-   fadeTo(big.mixer,clips,big.state,poses[pi])},8000);
+  /* CENTER giant: static clean sitting, frozen idle frame, no cycle */
+  const big=mk(gltf,mg,0,2.78,-.6,5,.10);
+  big.wrap.name='smokeyStatueCenter';
+  const ba=play(big.mixer,clips,'idle_sit',0);
+  if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
  loader.load('adventures3d/smokey-standing.glb',gltf=>{
   const clips=gltf.animations;
+  /* LEFT giant: static standing statue, frozen idle frame */
+  const left=mk(gltf,mg,-11.5,2.78,-.6,5,.14);
+  left.wrap.name='smokeyStatueLeft';
+  const la=play(left.mixer,clips,'idle_stand',0);
+  if(la){la.time=.4;la.paused=true;left.mixer.update(0)}
+  /* small jumper: standing model, bone-animated real cat jump.
+     Phases: crouch (hind flex, body low, head up) -> hind extension
+     takeoff, spine stretch, front reach -> arc, hind trailing then
+     tucking under -> front-first landing, absorb flex -> settle. */
+  const TOILET={x:-14.7,y:2.74,z:-0.35},BASIN={x:-10.69,y:2.60,z:1.67};
+  const jumper=mk(gltf,bg,TOILET.x,TOILET.y,TOILET.z,1.85,0);
+  jumper.wrap.name='smokeyJumper';jumper.wrap.visible=false;
+  jumper.wrap.rotation.order='YXZ';
+  const bones={};
+  jumper.wrap.traverse(o=>{if(o.isBone)bones[o.name]=
+   {b:o,q:o.quaternion.clone(),p:o.position.clone()}});
+  const QX=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0);
+  /* pose: rootY,spine,chest,neck,head,uF,lF,pF,uH,lH,pH,tail1 */
+  const POSE={
+   stand:[0,0,0,0,0,0,0,0,0,0,0,0],
+   crouch:[-.10,.28,.16,-.22,-.28,.48,-.58,.32,.88,-1.05,.52,.42],
+   extend:[.04,-.20,-.12,.16,.10,-.88,.28,-.22,-.98,.58,-.32,-.32],
+   flight:[0,-.06,-.02,0,-.12,-.58,-.18,.02,-.38,-.58,.22,-.16],
+   preland:[0,.14,.08,-.10,-.16,-.28,-.38,.28,.48,-.72,.38,.22],
+   land:[-.09,.32,.20,-.26,-.30,.68,-.82,.48,.78,-.98,.48,.36]};
+  const KEYS=['spine','chest','neck','head'];
+  const applyPose=(p)=>{
+   const set=(name,ang)=>{const e=bones[name];if(!e)return;
+    QX.setFromAxisAngle(AX,ang*.62);e.b.quaternion.copy(e.q).multiply(QX)};
+   if(bones.root)bones.root.b.position.y=bones.root.p.y+p[0];
+   KEYS.forEach((k,i)=>set(k,p[1+i]));
+   for(const sd of['FL','FR']){set('upper'+sd,p[5]);set('lower'+sd,p[6]);
+    set('paw'+sd,p[7])}
+   for(const sd of['HL','HR']){set('upper'+sd,p[8]);set('lower'+sd,p[9]);
+    set('paw'+sd,p[10])}
+   set('tail1',p[11]);set('tail2',p[11]*.6);set('tail3',p[11]*.4);};
+  const mixPose=(A,B2,f)=>A.map((v,i)=>v+(B2[i]-v)*f);
+  const ease=f=>f*f*(3-2*f);
+  const jumpSeq=(A,B2,f,yawFrom,yawTo)=>{
+   /* f 0..1 over crouch .28 + flight .44 + land .28 */
+   const yawTravel=Math.atan2(B2.x-A.x,B2.z-A.z);
+   let pose,pitch,yaw;
+   if(f<.28){const g=ease(f/.28);
+    pose=mixPose(POSE.stand,POSE.crouch,g);pitch=.10*g;
+    yaw=yawFrom+(yawTravel-yawFrom)*g;
+    jumper.wrap.position.set(A.x-Math.sin(yawTravel)*.35*g,A.y,
+     A.z-Math.cos(yawTravel)*.35*g);}
+   else if(f<.72){const g=(f-.28)/.44;
+    pose=g<.3?mixPose(POSE.crouch,POSE.extend,ease(g/.3))
+      :g<.65?mixPose(POSE.extend,POSE.flight,ease((g-.3)/.35))
+      :mixPose(POSE.flight,POSE.preland,ease((g-.65)/.35));
+    pitch=-.38+ .68*g; /* nose up at takeoff, down to landing */
+    yaw=yawTravel;
+    jumper.wrap.position.set(A.x+(B2.x-A.x)*g,
+     A.y+(B2.y-A.y)*g+4*1.35*g*(1-g),A.z+(B2.z-A.z)*g);}
+   else{const g=ease((f-.72)/.28);
+    pose=g<.45?mixPose(POSE.preland,POSE.land,ease(g/.45))
+      :mixPose(POSE.land,POSE.stand,ease((g-.45)/.55));
+    pitch=.16*(1-g);yaw=yawTravel+(yawTo-yawTravel)*g;
+    jumper.wrap.position.set(B2.x,B2.y,B2.z);}
+   applyPose(pose);
+   jumper.wrap.rotation.set(pitch,yaw,0);};
+  FR.anims.push(()=>{
+   const cyc=FR._phase??0;
+   if(cyc>=7&&cyc<9.3){jumper.wrap.visible=true;
+    jumpSeq(TOILET,BASIN,(cyc-7)/2.3,.12,.05)}
+   else if(cyc>=17&&cyc<19.3){jumper.wrap.visible=true;
+    jumpSeq(BASIN,TOILET,(cyc-17)/2.3,.05,.12)}
+   else jumper.wrap.visible=false;});
   /* wanderers in a few districts: walk the circle, pause to stand */
   const spots=['counter','story','pool','music'];
   spots.forEach((id,i)=>{
@@ -2587,26 +2627,42 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    FR.anims.push(t=>{
     const dt=Math.min(.05,Math.max(0,t-(w._lt||t)));w._lt=t;
     modeT+=dt;
-    const A=corners[seg],B=corners[(seg+1)%4];
+    const A=corners[seg],B2=corners[(seg+1)%4];
     if(mode==='walk'){
-     const len=Math.hypot(B[0]-A[0],B[1]-A[1]);
+     const len=Math.hypot(B2[0]-A[0],B2[1]-A[1]);
      segT+=dt*2.1/len;
      if(segT>=1){segT=0;seg=(seg+1)%4;mode='stand';modeT=0;
       fadeTo(w.mixer,clips,w.state,'idle_stand')}
     }else if(modeT>6){mode='walk';modeT=0;startWalk()}
     yOff+=((mode==='walk'?.19:.08)-yOff)*Math.min(1,dt*3);
-    const lx=A[0]+(B[0]-A[0])*segT,lz=A[1]+(B[1]-A[1])*segT;
+    const lx=A[0]+(B2[0]-A[0])*segT,lz=A[1]+(B2[1]-A[1])*segT;
     const[x,z]=LW(lx,lz);
     w.wrap.position.set(x,frTerrain(x,z)+yOff,z);
-    if(mode==='walk'){const[tx,tz]=LW(B[0],B[1]);
+    if(mode==='walk'){const[tx,tz]=LW(B2[0],B2[1]);
      w.wrap.rotation.y=Math.atan2(tx-x,tz-z)}
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
  loader.load('adventures3d/smokey-fullboog.glb',gltf=>{
-  /* RIGHT giant: full boog statue, paws forward */
-  const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(6,2.68,-.1);m.rotation.y=.10;
-  m.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  /* RIGHT giant: full boog statue, paws forward, eyes shut more
+     (closed-eyelid shadow painted in shader, no added geometry) */
+  const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
+  m.rotation.y=.10;m.name='smokeyStatueRight';
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;
+   o.material=o.material.clone();
+   o.material.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader
+     .replace('#include <common>','#include <common>\nvarying vec3 vLp;')
+     .replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');
+    sh.fragmentShader=sh.fragmentShader
+     .replace('#include <common>','#include <common>\nvarying vec3 vLp;')
+     .replace('#include <map_fragment>',`#include <map_fragment>
+      for(int i=0;i<2;i++){
+       vec3 ec=vec3(i==0?-0.17:0.17,0.84,0.80);
+       vec3 d=(vLp-ec)/vec3(0.10,0.030,0.13);
+       float eye=1.0-smoothstep(0.55,1.0,dot(d,d));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.10,0.11,0.13),eye*0.85);
+      }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
  loader.load('adventures3d/smokey-bust.glb',gltf=>{
@@ -2639,21 +2695,23 @@ function frFinaleBuild(){
    new THREE.MeshStandardMaterial({color:0xffd23e,metalness:.75,roughness:.3}));
   coin.position.set(Math.cos(a)*r,frTerrain(Math.cos(a)*r,Math.sin(a)*r)+.5,Math.sin(a)*r);
   coin.rotation.x=.4;hub.add(coin)}
- /* ---- SMOKEY MEMORIAL: two giant statues in a hill garden ---- */
+ /* ---- SMOKEY MEMORIAL: three giant statues in a hill garden ---- */
  const ma=-75*Math.PI/180,mr=96;
  const mx=Math.cos(ma)*mr,mz=Math.sin(ma)*mr,mb=frTerrain(mx,mz);
  FR.memorial={x:mx,z:mz};FR.memorialY=mb;
  const mg=new THREE.Group();mg.position.set(mx,mb,mz);
  mg.rotation.y=Math.atan2(-mx,-mz);mg.scale.setScalar(2);FR.world.add(mg); /* statues 2x */
  const lawn=new THREE.Mesh(new THREE.CircleGeometry(1,40),frMat(0x6fae56));
- lawn.rotation.x=-Math.PI/2;lawn.scale.set(17.5,9.8,1);
+ lawn.rotation.x=-Math.PI/2;lawn.scale.set(20,9.8,1);
  lawn.position.set(0,.02,.5);lawn.receiveShadow=true;mg.add(lawn);
- frBox(mg,0,.2,-.3,33,1.0,12,0x9a938a);                   /* terrace */
- frBox(mg,0,.95,-.6,30,.55,9.8,0xa8a198);                 /* tier 2 */
- frBox(mg,-6,1.34,-.9,10.6,2.68,7.8,0x8a857c);             /* center plinth */
- frBox(mg,-6,2.62,-.9,11,.14,8.2,0xb8b2a6);
- frBox(mg,6,1.34,-.5,7.6,2.68,11,0x8a857c);            /* fullboog plinth */
- frBox(mg,6,2.62,-.5,8,.14,11.4,0xb8b2a6);
+ frBox(mg,0,.2,-.3,37,1.0,12,0x9a938a);                   /* terrace */
+ frBox(mg,0,.95,-.6,34,.55,9.8,0xa8a198);                 /* tier 2 */
+ frBox(mg,-11.5,1.34,-.7,7,2.68,10.6,0x8a857c);          /* standing plinth */
+ frBox(mg,-11.5,2.62,-.7,7.4,.14,11,0xb8b2a6);
+ frBox(mg,0,1.34,-.9,10.6,2.68,7.8,0x8a857c);             /* center plinth */
+ frBox(mg,0,2.62,-.9,11,.14,8.2,0xb8b2a6);
+ frBox(mg,11.5,1.34,-.5,7.6,2.68,11,0x8a857c);            /* fullboog plinth */
+ frBox(mg,11.5,2.62,-.5,8,.14,11.4,0xb8b2a6);
  const bg=new THREE.Group();bg.name='smokeyBathroom';
  bg.scale.setScalar(.42);bg.position.set(-5.2,0,6.55);mg.add(bg);
  /* LEFT: small bathroom vignette (front-left) — toilet LEFT of the sink (like his),
@@ -2761,14 +2819,14 @@ function frFinaleBuild(){
   for(const lx2 of[-1.7,1.7])for(const lz2 of[-.4,.4])
    frBox(mg,sx*5.6+lx2,.21,8.6+lz2,.18,.42,.18,0x6d4a2a);
   frTree(mg,sx*15.5,-7.5,1.1,sx<0);}                         /* back corner trees */
- for(const[lx,lz]of[[-7,6.1],[7,6.1],[-7,-5.4],[7,-5.4]])frLamp(mg,lx,lz);
+ for(const[lx,lz]of[[-16.5,6.1],[16.5,6.1],[-16.5,-5.4],[16.5,-5.4]])frLamp(mg,lx,lz);
  frBox(mg,13.9,1.05,7.0,3.2,2.1,3.2,0x8a857c);             /* bust pedestal */
  frBox(mg,13.9,2.18,7.0,3.8,.22,3.8,0xb8b2a6);
  const flowerCols=[0xff5a8a,0xffd23e,0xf7f3e8,0x9a6ae8,0xff8a4d];
  const fr2=rng(1919);
  for(let i=0;i<170;i++){const a=fr2()*Math.PI*2,r=.5+fr2()*.48;
   const x=Math.cos(a)*17.4*r,z=.5+Math.sin(a)*9.2*r;
-  if(Math.abs(x)<17&&z>-6.2&&z<6.4)continue;               /* keep terrace clear */
+  if(Math.abs(x)<18.6&&z>-6.2&&z<6.4)continue;               /* keep terrace clear */
   if(Math.hypot(x-13.9,z-7.0)<2.8)continue;
   if(Math.abs(x)>3.4&&Math.abs(x)<7.8&&z>7.8&&z<9.45)continue;
   if(Math.abs(x)>1.6&&Math.abs(x)<5.2&&z>5.1&&z<7.7)continue;
@@ -2778,18 +2836,18 @@ function frFinaleBuild(){
   frCyl(mg,x,.15,z,.035,.7,0x2e6a3e,5);}
  for(let i=0;i<30;i++){const a=i/30*Math.PI*2;             /* low garden fence */
   if(Math.abs(Math.sin(a))<.3&&Math.cos(a)>0)continue;     /* front gate gap */
-  const fx=Math.sin(a)*17.2,fz=.5+Math.cos(a)*8.8;
+  const fx=Math.sin(a)*19.6,fz=.5+Math.cos(a)*8.8;
   if(Math.hypot(fx-13.9,fz-7.0)<2.6)continue;
   frBox(mg,fx,.45,fz,.22,1.3,.22,0xf2f0e8,a)}
  const W2=(lx,lz)=>{const c=Math.cos(mg.rotation.y),s=Math.sin(mg.rotation.y);
   return{x:mx+lx*c+lz*s,z:mz-lx*s+lz*c}};
- for(const[lx,hw,hd]of[[-21.6,4.6,3.4],[-12,10.6,7.8],[12,7.6,11]]){
+ for(const[lx,hw,hd]of[[-21.6,4.6,3.4],[-23,7,10.6],[0,10.6,7.8],[23,7.6,11]]){
   const p=W2(lx,-1.2);
   FR.solids.push({x:p.x,z:p.z,hw,hd,top:mb+5.36,yaw:mg.rotation.y,
    r2:(Math.hypot(hw,hd)+2)**2});}
  {const p=W2(27.8,14.0);
   FR.solids.push({x:p.x,z:p.z,hw:3.8,hd:3.8,top:mb+4.58,yaw:mg.rotation.y,r2:60});}
- {const p=W2(0,-.6);FR.solids.push({x:p.x,z:p.z,hw:33,hd:12,top:mb+1.4,yaw:mg.rotation.y,r2:1300});}
+ {const p=W2(0,-.6);FR.solids.push({x:p.x,z:p.z,hw:37,hd:12,top:mb+1.4,yaw:mg.rotation.y,r2:1300});}
  for(const sx of[-1,1]){const p=W2(sx*11.2,17.2);
   FR.solids.push({x:p.x,z:p.z,hw:4,hd:1.3,top:mb+2.9,yaw:mg.rotation.y,r2:40});}
  frSmokeyBuild(mg,bg,mx,mz,mb);
