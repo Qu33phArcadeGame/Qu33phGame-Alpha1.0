@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v15: Qu33ph logo recentered, Ephe paws sculpted -->
+<!-- v16: Ephe real toes, Smokey amber eyes + head bob, EXIT CAR clear of speedo, bathroom eye lock -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>QU33PH ROAD · QU33PH WORLD</title>
@@ -191,7 +191,7 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 #cineBack img{height:28px}
 body.cine .hud,body.cine #frHint{display:none!important}
 body.cine #cineBack{display:flex}
-#carToggle{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 176px);z-index:45;
+#carToggle{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + min(40vw,186px) + 88px);z-index:45;
  display:none;align-items:center;gap:7px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);
  border:3px solid #fff;border-radius:10px;color:#fff;font:inherit;font-weight:900;letter-spacing:.08em;
  font-size:14px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.55);
@@ -199,6 +199,8 @@ body.cine #cineBack{display:flex}
 #carToggle:disabled{opacity:.45}
 body.world #carToggle{display:flex}
 body.cine #carToggle{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+ #carToggle{bottom:auto;top:158px;right:10px}}
 #joy{position:fixed;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);z-index:45;
  width:128px;height:128px;border-radius:50%;display:none;touch-action:none;
  background:rgba(10,14,20,.45);border:3px solid rgba(255,255,255,.75)}
@@ -980,7 +982,7 @@ scene.add(charGroup);
 const PLAYER_MODELS={
  jump:{driver:'adventures3d/char-qu33ph.glb',walk:'adventures3d/char-qu33ph.glb',walkScale:.92,driverScale:.72,seatDrop:.25},
  coby:{driver:'adventures3d/char-coby.glb',walk:'adventures3d/char-coby.glb',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb',walk:'adventures3d/char-ephe.glb',quadruped:true,foot:.73,walkScale:1.05,driverScale:.78,seatDrop:.15},
+ eph3:{driver:'adventures3d/char-ephe.glb',walk:'adventures3d/char-ephe.glb',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
  smok3y:{driver:'adventures3d/smokey-sitting.glb',walk:'adventures3d/smokey-standing.glb',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
  b3ll:{driver:'adventures3d/char-b3ll.glb',walk:'adventures3d/char-b3ll.glb',walkScale:.88,driverScale:.68,seatDrop:.2},
  bo:{driver:'adventures3d/char-bo.glb',walk:'adventures3d/char-bo.glb',walkScale:.88,driverScale:.68,seatDrop:.2},
@@ -2812,6 +2814,11 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       float stripY=smoothstep(1.42,1.66,vLp.y)*(1.0-smoothstep(1.98,2.14,vLp.y));
       float stripZ=smoothstep(-0.28,0.02,vLp.z)*(1.0-smoothstep(0.52,0.72,vLp.z));
       float wet=stripX*stripY*stripZ*uWet;
+      /* eye lock: amber iris pixels are never wet-tinted */
+      vec3 dc=diffuseColor.rgb;
+      float eyeMask=smoothstep(0.10,0.22,dc.r-dc.b)*smoothstep(0.04,0.12,dc.r-dc.g)
+       *smoothstep(0.18,0.30,dc.r);
+      wet*=1.0-eyeMask;
       diffuseColor.rgb=mix(diffuseColor.rgb,
        diffuseColor.rgb*vec3(0.34,0.38,0.46),wet*0.92);`);};}});
   /* head/neck bones for the dip (extra pitch applied after mixer) */
