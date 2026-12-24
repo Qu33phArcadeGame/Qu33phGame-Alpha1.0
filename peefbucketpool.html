@@ -483,9 +483,9 @@ const rackTex={};for(const c in COLORS)rackTex[c]=markerSideTex(COLORS[c].css,c.
 const texLoader=new THREE.TextureLoader();
 const gltfLoader=new GLTFLoader();gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const MODEL_FILE={jump:'char-qu33ph.glb',coby:'char-coby.glb',eph3:'char-ephe.glb',
- smok3y:'smokey-sitting.glb',b3ll:'char-b3ll.glb',bo:'char-bo.glb',hem:'char-hem.glb'};
-const MODEL_YAW={eph3:-Math.PI/2,smok3y:-Math.PI/2};
-const MODEL_SCALE={jump:1.45,coby:1.45,eph3:1.7,smok3y:1.55,b3ll:1.35,bo:1.35,hem:1.35};
+ smok3y:'smokey-standing.glb',b3ll:'char-b3ll.glb',bo:'char-bo.glb',hem:'char-hem.glb'};
+const MODEL_YAW={eph3:-Math.PI/2}; // standing Smokey forward +Z like humans
+const MODEL_SCALE={jump:1.45,coby:1.45,eph3:1.7,smok3y:1.7,b3ll:1.35,bo:1.35,hem:1.35};
 function cloneSkinned(src){
  const map=new Map();const clone=src.clone(true);
  const srcNodes=[],cloneNodes=[];
@@ -514,6 +514,9 @@ function makePlayer(side){ // side: 'you' | 'cpu'
   return {group,label,labelMat,baseY:0,labelY:2.28,bounce:0,lean:0,id:null,model:null,mixer:null,side,obj:null,bones:{},baseYaw:0,roll:null,aimWind:null};
 }
 const playerSpr=makePlayer('you'), cpuSpr=makePlayer('cpu');
+function tableYaw(p){ // yaw so model faces the pool table center from its spot
+  const g=p.group.position;
+  return Math.atan2(-g.x,-g.z)+(MODEL_YAW[p.id]||0);}
 function layoutSprites(){
   const portrait=innerWidth<innerHeight;
   const you=portrait?[-6.5,1.75]:[-3.6,3.55];
@@ -522,6 +525,8 @@ function layoutSprites(){
   playerSpr.label.position.x=you[0];playerSpr.label.position.z=you[1];
   cpuSpr.group.position.x=cpu[0];cpuSpr.group.position.z=cpu[1];
   cpuSpr.label.position.x=cpu[0];cpuSpr.label.position.z=cpu[1];
+  for(const p of [playerSpr,cpuSpr]){p.baseYaw=tableYaw(p);
+    if(p.obj&&!p.roll&&!p.aimWind)p.obj.rotation.y=p.baseYaw;}
 }
 layoutSprites();window.__spritesReady=true;
 async function setSprite(p,charId,tag){
@@ -536,12 +541,12 @@ async function setSprite(p,charId,tag){
   if(!g||p.id!==charId)return;
   if(p.model){p.group.remove(p.model);p.model=null;p.mixer=null;}
   const obj=cloneSkinned(g.scene);
-  obj.rotation.y=(MODEL_YAW[charId]||0)+(p.side==='you'?0.35:Math.PI-0.35);
+  obj.rotation.y=tableYaw(p); // always face the pool table (v21)
   obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
   const holder=new THREE.Group();holder.add(obj);p.group.add(holder);
   const H=2.2;
   holder.scale.setScalar(MODEL_SCALE[charId]||.95);holder.position.y=0.95*(MODEL_SCALE[charId]||.95);
-  p.model=holder;p.obj=obj;p.baseYaw=obj.rotation.y;p.bones={};p.roll=null;p.aimWind=null;
+  p.model=holder;p.obj=obj;p.baseYaw=obj.rotation.y;p.modelBaseY=holder.position.y;p.bones={};p.roll=null;p.aimWind=null;
   obj.traverse(o=>{if(o.isBone)p.bones[o.name]=o;});
   p.labelY=H+0.36;p.label.position.y=p.labelY;
   if(g.animations&&g.animations.length){
@@ -597,17 +602,17 @@ function applyRollPose(p,dt){
   if(p.roll&&!p.rollFrozen){p.roll.t+=dt;if(p.roll.t>=p.roll.dur)p.roll=null;}
   const pose=rollPose(p);
   if(!p.obj)return;
-  if(!pose){ // ease facing back to base
+  if(!pose){ // ease facing back to base (table-facing)
+    if(p.model&&p.modelBaseY!==undefined)p.model.position.y=p.modelBaseY;
     let d=p.baseYaw-p.obj.rotation.y;
     while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
     p.obj.rotation.y+=d*Math.min(1,dt*5);return;}
-  // face the aim direction (cats' models are yaw-offset -PI/2)
-  const off=p.id==='smok3y'?(MODEL_YAW[p.id]||0):0;
-  let target=Math.atan2(pose.dx,pose.dz)+off;
-  if(p.id==='smok3y'){ // keep body grounded/facing table: only slight turn toward aim
-    let td=target-p.baseYaw;
+  // turn toward aim but never away from the table: deviation from
+  // table-facing base yaw clamped (cats' models are yaw-offset -PI/2)
+  let target=Math.atan2(pose.dx,pose.dz)+(MODEL_YAW[p.id]||0);
+  {let td=target-p.baseYaw;
     while(td>Math.PI)td-=Math.PI*2;while(td<-Math.PI)td+=Math.PI*2;
-    target=p.baseYaw+clamp(td,-0.35,0.35);}
+    target=p.baseYaw+clamp(td,-0.6,0.6);}
   let d=target-p.obj.rotation.y;
   while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
   p.obj.rotation.y+=d*Math.min(1,dt*10);
@@ -618,10 +623,13 @@ function applyRollPose(p,dt){
     boneRot(p,'spine',-sw*0.28,sw*0.22,0);               // torso twist/lean
     boneRot(p,'head',sw*0.12,-sw*0.15,0);
   }else if(kind==='cat'){
-    if(p.bones.upperFL){ // Smokey sitting rig: paw only, subtle, body grounded (v20)
-      const s=clamp(sw,-0.45,0.55);
-      boneRot(p,'upperFL',-s*0.18,0,0);boneRot(p,'lowerFL',s*0.12,0,0);
-      boneRot(p,'pawFL',-s*0.2,0,0);
+    if(p.id==='smok3y'){ // standing quadruped, Ephe-style paw swipe (v21)
+      boneRot(p,'upperFL',-sw*0.95,0,0);
+      boneRot(p,'lowerFL',Math.max(0,sw)*0.35,0,0);
+      boneRot(p,'pawFL',-sw*0.25,0,0);
+      boneRot(p,'upperFR',sw*0.3,0,0);
+      boneRot(p,'spine',-sw*0.22,sw*0.1,0);boneRot(p,'head',sw*0.18,0,0);
+      boneRot(p,'tail1',0,sw*0.6,0);
     }else{ // Ephe quadruped rig: front paw swipe
       boneRot(p,'legFL',-sw*1.05,0,0);
       boneRot(p,'legFR',sw*0.3,0,0);
@@ -1012,13 +1020,15 @@ window.__pool={
   hideIntro:()=>$('intro').classList.add('hidden'),
   freezeRoll:(who,u,power=0.9,dx=1,dz=0)=>{const p=who==='you'?playerSpr:cpuSpr;
     startRoll(p,dx,dz,power);p.roll.t=u*p.roll.dur;p.rollFrozen=true;
-    if(p.obj)p.obj.rotation.y=Math.atan2(dx,dz)+(p.id==='smok3y'?(MODEL_YAW[p.id]||0):0);},
+    if(p.obj){let t=Math.atan2(dx,dz)+(MODEL_YAW[p.id]||0),td=t-p.baseYaw;while(td>Math.PI)td-=Math.PI*2;while(td<-Math.PI)td+=Math.PI*2;p.obj.rotation.y=p.baseYaw+clamp(td,-0.6,0.6);}},
   unfreezeRoll:()=>{playerSpr.rollFrozen=false;cpuSpr.rollFrozen=false;
     playerSpr.roll=null;cpuSpr.roll=null;},
   rollState:()=>({you:playerSpr.roll?+(playerSpr.roll.t/playerSpr.roll.dur).toFixed(2):null,
     cpu:cpuSpr.roll?+(cpuSpr.roll.t/cpuSpr.roll.dur).toFixed(2):null,
     pending:!!pendingShot,
-    youBones:Object.keys(playerSpr.bones),cpuBones:Object.keys(cpuSpr.bones)}),
+    youBones:Object.keys(playerSpr.bones),cpuBones:Object.keys(cpuSpr.bones),
+    youYaw:playerSpr.obj?+playerSpr.obj.rotation.y.toFixed(3):null,cpuYaw:cpuSpr.obj?+cpuSpr.obj.rotation.y.toFixed(3):null,
+    youBase:+playerSpr.baseYaw.toFixed(3),cpuBase:+cpuSpr.baseYaw.toFixed(3)}),
 };
 </script>
 </body>
