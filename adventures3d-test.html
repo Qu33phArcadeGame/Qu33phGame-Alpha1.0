@@ -845,10 +845,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=23',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=24',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=23',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=24',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -896,6 +896,19 @@ function loadCar(key){
   wrap.scale.setScalar(scale);
   wrap.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
   cars[key].body.add(wrap);
+  if(key==='audi'){
+   /* Qu33ph badge replaces Audi rings: hide Badges mesh, logo front+rear */
+   model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=24');
+   badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
+   const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
+    polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+   const rear=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.47),badgeMat);
+   rear.position.set(0,.90,2.10);rear.rotation.x=-.18;cars[key].body.add(rear);
+   const front=new THREE.Mesh(new THREE.PlaneGeometry(.95,.36),badgeMat);
+   front.position.set(0,.60,-2.12);front.rotation.y=Math.PI;front.rotation.x=.10;
+   cars[key].body.add(front);
+  }
   cars[key].loaded=true;carLoad[key]='ok';
   updateLoadOverlay();
  },xhr=>{
@@ -980,13 +993,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=23',walk:'adventures3d/char-qu33ph.glb?v=23',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=23',walk:'adventures3d/char-coby.glb?v=23',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=23',walk:'adventures3d/char-ephe.glb?v=23',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=23',walk:'adventures3d/smokey-standing.glb?v=23',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=23',walk:'adventures3d/char-b3ll.glb?v=23',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=23',walk:'adventures3d/char-bo.glb?v=23',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=23',walk:'adventures3d/char-hem.glb?v=23',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=24',walk:'adventures3d/char-qu33ph.glb?v=24',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=24',walk:'adventures3d/char-coby.glb?v=24',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=24',walk:'adventures3d/char-ephe.glb?v=24',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=24',walk:'adventures3d/smokey-standing.glb?v=24',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=24',walk:'adventures3d/char-b3ll.glb?v=24',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=24',walk:'adventures3d/char-bo.glb?v=24',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=24',walk:'adventures3d/char-hem.glb?v=24',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1071,7 +1084,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=23" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=24" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -1294,6 +1307,20 @@ for(const d of FR_DISTRICTS){
  d.yaw=Math.atan2(-Math.cos(a),-Math.sin(a));   /* local +Z faces the hub */
 }
 /* distance from a point to the road/pad network (for terrain flattening) */
+const frSouthX=z=>z<300?0:34*Math.sin((z-300)/150)+14*Math.sin((z-300)/63);
+function frSouthDist(x,z){
+ if(z<235||z>815)return 1e9;
+ const cx=z<300?0:frSouthX(z);
+ let d=Math.abs(x-cx)-5.5;
+ if(z>700)d=Math.min(d,Math.max(Math.abs(x)-105,z-845)-6); /* Sintow streets pad */
+ return d;
+}
+function frInSouth(x,z){return z>250&&z<855&&Math.abs(x-frSouthX(z))<125}
+function frBoundClamp(o){
+ const r=Math.hypot(o.x,o.z);
+ if(r<=FR_BOUND||frInSouth(o.x,o.z))return false;
+ o.x*=FR_BOUND/r;o.z*=FR_BOUND/r;return true;
+}
 function frNetDist(x,z){
  const r=Math.hypot(x,z);
  let d=Math.min(Math.abs(r-FR_RING1),Math.abs(r-FR_RING2))-5.5;
@@ -1302,6 +1329,7 @@ function frNetDist(x,z){
   d=Math.min(d,r*Math.sin(da)-5.5)}
  d=Math.min(d,r-36);                                   /* hub plaza */
  for(const di of FR_DISTRICTS)d=Math.min(d,Math.hypot(x-di.cx,z-di.cz)-31);
+ d=Math.min(d,frSouthDist(x,z));
  return d;
 }
 function frTerrain(x,z){
@@ -1310,7 +1338,16 @@ function frTerrain(x,z){
       +0.8*Math.sin(x*.045)*Math.cos(z*.04+2);
  const flat=clamp((frNetDist(x,z)-6)/52,0,1);
  h*=flat*flat;
- if(r>300)h+=Math.min(24,(r-300)*(r-300)*.02);                     /* rise into the mountains */
+ if(z>255&&Math.abs(x)<210){
+  /* south pass: big hill across the edge, low saddle where the road crosses
+     (jumpable crest), then wide open field flattening toward Sintow */
+  const dx=Math.abs(x-frSouthX(z));
+  const crest=11*Math.exp(-(((z-342)/46)**2))*(.22+.78*Math.min(1,dx/75));
+  const field=clamp((z-390)/90,0,1);
+  h=h*(1-field)+crest*(1-field*.85);
+  if(z>690)h*=clamp((760-z)/70,0,1);                              /* city pad flat */
+  if(z>430&&Math.abs(x)>150)h+=Math.min(18,(Math.abs(x)-150)*.08); /* field rim hills */
+ }else if(r>300)h+=Math.min(24,(r-300)*(r-300)*.02);               /* rise into the mountains */
  return h;
 }
 function frOnRoad(x,z){return frNetDist(x,z)<2.5}
@@ -1321,7 +1358,7 @@ function frGroundAt(x,z,refY){
   const dx=x-s.x,dz=z-s.z; if(dx*dx+dz*dz>s.r2)continue;
   const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
   const lx=dx*c-dz*sn, lz=dx*sn+dz*c;
-  if(Math.abs(lx)<=s.hw+.35&&Math.abs(lz)<=s.hd+.35&&s.top<=refY+1.15&&s.top>best)best=s.top;
+  if(Math.abs(lx)<=s.hw+.35&&Math.abs(lz)<=s.hd+.35&&s.top<=refY+1.15&&refY>=(s.minY??-1e9)&&s.top>best)best=s.top;
  }
  for(const s of FR.ramps){
   const dx=x-s.x,dz=z-s.z; if(dx*dx+dz*dz>s.r2)continue;
@@ -1347,7 +1384,7 @@ function frCollide(){
   }
  }
  for(const s of FR.solids){
-  if(s.top<=FR.y+1.15)continue;
+  if(s.top<=FR.y+1.15||FR.y<(s.minY??-1e9))continue;
   const dx=FR.x-s.x,dz=FR.z-s.z; if(dx*dx+dz*dz>s.r2+9)continue;
   const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
   let lx=dx*c-dz*sn, lz=dx*sn+dz*c;
@@ -1899,6 +1936,8 @@ function frBuildHub(){
  frMarkerProp(g,0,1.6,0,13,0xc22e1f,0,0);
  FR.solids.push({x:0,z:0,hw:2.2,hd:2.2,top:14.6,yaw:0,r2:36});
  const arch1=frBox(g,-7,4.4,-24,.6,8.8,.6,0x2b2f36),arch2=frBox(g,7,4.4,-24,.6,8.8,.6,0x2b2f36);
+ FR.solids.push({x:-7,z:-24,hw:.35,hd:.35,top:8.8,yaw:0,r2:12});
+ FR.solids.push({x:7,z:-24,hw:.35,hd:.35,top:8.8,yaw:0,r2:12});
  frBox(g,0,9,-24,15,.6,.6,0x2b2f36);
  frSign(g,'QU33PH WORLD','#c22e1f',0,7.7,-23.6,14);
  /* map board: districts drawn on canvas */
@@ -1946,8 +1985,117 @@ function frBuildHub(){
   FR.solids.push({x:px,z:-24,hw:1.7,hd:1.7,top,yaw:0,r2:30});
  }
  frBox(g,0,9.05,-24,15,.5,1.6,0x2b2f36);
- FR.solids.push({x:0,z:-24,hw:7.5,hd:.8,top:9.3,yaw:0,r2:80});
+ FR.solids.push({x:0,z:-24,hw:7.5,hd:.8,top:9.3,minY:7.6,yaw:0,r2:80}); /* beam: walkable top, drive under */
  FR.markers.push({id:'hub_1',col:'green',x:-4,z:-24,y:10.3,phase:2}); /* arch beam */
+}
+
+/* ============================== v24 south expansion: field road to Sintow ============================== */
+function frBuildSouth(W){
+ /* south ground sheet (overlaps main terrain under the hill) */
+ const tg=new THREE.PlaneGeometry(760,640,76,64);tg.rotateX(-Math.PI/2);
+ const pos=tg.attributes.position,cols=new Float32Array(pos.count*3);
+ const cA=new THREE.Color(0x6f9a4c),cB=new THREE.Color(0x87b356),
+       cC=new THREE.Color(0xb3a06a),tc=new THREE.Color();
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i)+610,h=frTerrain(x,z);
+  pos.setZ(i,z);pos.setY(i,h-.04);
+  const n=.5+.5*Math.sin(x*.23+z*.13)*Math.sin(x*.05-z*.19);
+  tc.copy(cA).lerp(cB,n);if(h>2.4)tc.lerp(cC,clamp((h-2.4)/7,0,.75));
+  if(z>715)tc.lerp(new THREE.Color(0x8d9299),clamp((z-715)/45,0,.85));
+  cols[i*3]=tc.r;cols[i*3+1]=tc.g;cols[i*3+2]=tc.b;
+ }
+ tg.setAttribute('color',new THREE.BufferAttribute(cols,3));
+ tg.computeVertexNormals();
+ const ground=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true}));
+ ground.receiveShadow=true;W.add(ground);
+ /* twisty road ribbon following frSouthX, draped on terrain */
+ const roadTex=roadTexture(2,true);
+ roadTex.wrapS=roadTex.wrapT=THREE.RepeatWrapping;
+ const pts=[];for(let z=238;z<=800;z+=14)pts.push(z);
+ const verts=[],uvs=[],idx=[];
+ pts.forEach((z,i)=>{
+  const cx=frSouthX(z),dx=(frSouthX(z+4)-frSouthX(z-4))/8;
+  const inv=1/Math.hypot(1,dx),px=inv,pz=-dx*inv; /* perpendicular */
+  for(const side of[-5.5,5.5]){
+   const x=cx+px*side,zz=z+pz*side;
+   verts.push(x,frTerrain(x,zz)+.09,zz);uvs.push(side<0?0:1,z/16);
+  }
+  if(i>0){const a=(i-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+ });
+ const rg=new THREE.BufferGeometry();
+ rg.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ rg.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ rg.setIndex(idx);rg.computeVertexNormals();
+ const road=new THREE.Mesh(rg,new THREE.MeshLambertMaterial({map:roadTex,
+  polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:THREE.DoubleSide}));
+ road.receiveShadow=true;W.add(road);
+ /* field dressing: hay bales, fences, trees, lamps along road */
+ const rr=rng(4242);
+ for(let i=0;i<26;i++){
+  const z=400+rr()*300,side=rr()<.5?-1:1,x=frSouthX(z)+side*(22+rr()*95);
+  const bale=frCyl(W,x,frTerrain(x,z)+1.1,z,1.15,1.7,0xd8b45e,12);
+  bale.rotation.z=Math.PI/2;bale.rotation.y=rr()*3;
+ }
+ for(let i=0;i<90;i++){
+  const z=380+rr()*330,side=rr()<.5?-1:1,x=frSouthX(z)+side*(14+rr()*130);
+  if(Math.abs(x)>190)continue;
+  const y=frTerrain(x,z),s=.9+rr()*1.1;
+  frCyl(W,x,y+.8*s,z,.16*s,1.6*s,0x6b4a2f,6);
+  if(rr()<.5)frCone(W,x,y+3.4*s,z,1.5*s,4.6*s,0x2e6a3e,8);
+  else{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8*s,1),frMat(0x4a8a3e));
+   m.position.set(x,y+3.2*s,z);m.castShadow=true;W.add(m)}
+ }
+ for(let z=300;z<=780;z+=60){
+  const x=frSouthX(z)+8;frLamp(W,x,z);
+  W.children[W.children.length-2].position.y+=frTerrain(x,z);
+  W.children[W.children.length-1].position.y+=frTerrain(x,z);
+ }
+ frSign(W,'SINTOW →','#c22e1f',frSouthX(392)+10,frTerrain(frSouthX(392)+10,392)+3.4,392,13,Math.PI);
+ frBox(W,frSouthX(392)+10,frTerrain(frSouthX(392)+10,392)+1.4,392,.4,2.8,.4,0x5a4230);
+ /* ---- Sintow city edge: explorable streets, skyline behind ---- */
+ const city=new THREE.Group();W.add(city);
+ const streetMat=frMat(0x33373d);
+ for(const sx of[-66,-33,0,33,66]){
+  const m=frBox(city,sx,.06,795,11,.12,150,streetMat,0,false);m.receiveShadow=true;
+ }
+ for(const sz of[745,795,845]){
+  const m=frBox(city,0,.07,sz,220,.12,11,streetMat,0,false);m.receiveShadow=true;
+ }
+ const bases=['#8d99a8','#b8b0a2','#7a8a99','#a89a8a','#6a7a8a','#9a8a7a'];
+ const texes=bases.map((b,i)=>buildingTexture(b,'#2c3e50',5+(i%3),8+i*2,i%2===0));
+ const signs=[['SINTOW','#c22e1f'],['CLUB PEEF','#ff2e88'],['POOL HALL','#1c5fc4'],
+  ['HOTEL','#d9a406'],['ARCADE','#6a3ec9'],['DINER','#0e7d86'],['MARKER MART','#178a43'],
+  ['NEON BAR','#ff6a2e']];
+ let bi=0;
+ for(const bx of[-82,-49,-16,16,49,82])for(const bz of[758,782,808,832]){
+  if(bx===16&&bz===758)continue; /* keep main street entry open */
+  const h=16+((bi*37)%44),w=20+((bi*13)%8),dep=16;
+  const m=new THREE.Mesh(boxGeo,new THREE.MeshLambertMaterial({map:texes[bi%texes.length]}));
+  m.position.set(bx,h/2,bz);m.scale.set(w,h,dep);m.castShadow=true;m.receiveShadow=true;
+  city.add(m);
+  FR.solids.push({x:bx,z:bz,hw:w/2,hd:dep/2,top:h,yaw:0,r2:(Math.hypot(w,dep)/2+2)**2});
+  if(bi<signs.length&&bz<790){
+   const[txt,col]=signs[bi];
+   frSign(city,txt,col,bx,Math.min(h-2,13),bz-dep/2-.3,Math.min(w+4,26),Math.PI);
+  }
+  bi++;
+ }
+ /* distant skyline towers behind the edge (vista only) */
+ for(let i=0;i<26;i++){
+  const x=-190+i*15+((i*29)%9),h=42+((i*47)%70),z=892+((i*31)%46);
+  const m=new THREE.Mesh(boxGeo,new THREE.MeshLambertMaterial({map:texes[i%texes.length]}));
+  m.position.set(x,h/2,z);m.scale.set(13+((i*17)%10),h,13);city.add(m);
+ }
+ frSign(city,'WELCOME TO SINTOW','#c22e1f',0,10.5,728,34,Math.PI);
+ frBox(city,-15,4.5,728,.7,9,.7,0x2b2f36);frBox(city,15,4.5,728,.7,9,.7,0x2b2f36);
+ FR.solids.push({x:-15,z:728,hw:.4,hd:.4,top:9,yaw:0,r2:12});
+ FR.solids.push({x:15,z:728,hw:.4,hd:.4,top:9,yaw:0,r2:12});
+ /* south markers (new ids — old saves keep their taken set) */
+ const sm=[['south_0','red',frSouthX(430)-26,430],['south_1','green',frSouthX(540)+30,540],
+  ['south_2','red',frSouthX(640)-34,640],['south_3','green',-33,795],
+  ['south_4','red',66,845],['south_5','blue',0,728]];
+ for(const[id,col,x,z]of sm)
+  FR.markers.push({id,col,x,z,y:(id==='south_5'?12.2:frTerrain(x,z)+1.1),phase:z*.01});
 }
 function frBuildWorld(){
  const W=new THREE.Group();FR.world=W;scene.add(W);
@@ -2008,6 +2156,7 @@ function frBuildWorld(){
  const mCols=[0x6f9e7e,0x7ea6c4,0x5d8a6e];
  for(let i=0;i<46;i++){
   const a=i/46*Math.PI*2,r=362+((i*73)%46);
+  if(Math.abs(Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2)))<.30)continue; /* south pass gap */
   const cone=new THREE.Mesh(new THREE.ConeGeometry(52+((i*41)%38),34+((i*29)%30),7),
    frMat(mCols[i%3]));
   cone.position.set(Math.cos(a)*r,10,Math.sin(a)*r);cone.rotation.y=i*1.7;W.add(cone);
@@ -2016,7 +2165,7 @@ function frBuildWorld(){
   snow.position.set(cone.position.x,10+cone.geometry.parameters.height/2-4,cone.position.z);
   snow.rotation.y=i*1.7;W.add(snow);
  }
- const edge=new THREE.Mesh(new THREE.RingGeometry(FR_BOUND-1.2,FR_BOUND,96),
+ const edge=new THREE.Mesh(new THREE.RingGeometry(FR_BOUND-1.2,FR_BOUND,96,1,Math.PI/2+.30,Math.PI*2-.60),
   new THREE.MeshBasicMaterial({color:0xffd23e,transparent:true,opacity:.55,side:THREE.DoubleSide}));
  edge.rotation.x=-Math.PI/2;edge.position.y=.3;W.add(edge);
  /* scattered trees / rocks / lamps (instanced) */
@@ -2091,7 +2240,7 @@ function frBuildWorld(){
   FR.markers.push({id:'wild_'+placed,col,x,z,y:frTerrain(x,z)+1.1,phase:wr()*7});
   placed++;
  }
- const towerSpots=[[-196,-196],[196,-196],[-196,196],[196,196],[0,-300],[0,300]];
+ const towerSpots=[[-196,-196],[196,-196],[-196,196],[196,196],[0,-300],[58,302]];
  towerSpots.forEach(([x,z],i)=>{
   const g=new THREE.Group();g.position.set(x,0,z);W.add(g);
   const base=frTerrain(x,z);
@@ -2108,6 +2257,7 @@ function frBuildWorld(){
   frMarkerProp(g,3.6,base,3.6,4.5,0x2f7bff,i,0);
   FR.markers.push({id:'tower_'+i,col:i<4?'blue':'green',x,z,y:topY+1,phase:i*1.3});
  });
+ frBuildSouth(W);
  frFinaleBuild();
  FR.total=FR.markers.length;
  FR.built=true;
@@ -2279,11 +2429,10 @@ function frWalkStep(dt,jumpHeld){
   const run=(keys.ShiftLeft||keys.ShiftRight)?10.5:6.2;
   const fx=Math.sin(w.heading),fz=-Math.cos(w.heading);
   w.x+=fx*run*mag*dt;w.z+=fz*run*mag*dt;
-  const r=Math.hypot(w.x,w.z);
-  if(r>FR_BOUND){w.x*=FR_BOUND/r;w.z*=FR_BOUND/r}
+  frBoundClamp(w);
   /* solid pushout (step-up allowed, like the car) */
   for(const s of FR.solids){
-   if(s.top<=w.y+1.15)continue;
+   if(s.top<=w.y+1.15||w.y<(s.minY??-1e9))continue;
    const dx=w.x-s.x,dz=w.z-s.z;if(dx*dx+dz*dz>s.r2+9)continue;
    const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
    let lx=dx*c-dz*sn,lz=dx*sn+dz*c;
@@ -2341,7 +2490,7 @@ function frWalkStep(dt,jumpHeld){
  camera.fov=lerp(camera.fov,58,Math.min(1,dt*3));camera.updateProjectionMatrix();
  /* atmosphere + world life (same as driving) */
  fogCol.set(0xa8d4f0);scene.fog.color.lerp(fogCol,Math.min(1,dt*1.4));
- scene.fog.far=lerp(scene.fog.far,470,Math.min(1,dt*1.4));
+ scene.fog.far=lerp(scene.fog.far,640,Math.min(1,dt*1.4));
  scene.fog.near=lerp(scene.fog.near,90,Math.min(1,dt*1.4));
  skyTint.set(0x8ec9ee);sky.material.color.lerp(skyTint,Math.min(1,dt*1.4));
  sky.position.copy(camera.position);
@@ -2432,9 +2581,8 @@ function frStep(dt,gas,brake,jumpHeld){
  const prevX=FR.x,prevZ=FR.z;
  FR.x+=fx*G.speed*dt; FR.z+=fz*G.speed*dt;
  /* soft boundary: mountains + turn-back */
- const r=Math.hypot(FR.x,FR.z);
- if(r>FR_BOUND){
-  FR.x*=FR_BOUND/r;FR.z*=FR_BOUND/r;G.speed*=.55;
+ if(frBoundClamp(FR)){
+  G.speed*=.55;
   if(elapsed-FR.edgeToastT>4){FR.edgeToastT=elapsed;
    showEnvToast('EDGE OF QU33PH WORLD')}
  }
@@ -2503,7 +2651,7 @@ function frStep(dt,gas,brake,jumpHeld){
  camera.fov=lerp(camera.fov,targetFov,Math.min(1,dt*3));camera.updateProjectionMatrix();
  /* atmosphere: fixed bright day */
  fogCol.set(0xa8d4f0);scene.fog.color.lerp(fogCol,Math.min(1,dt*1.4));
- scene.fog.far=lerp(scene.fog.far,470,Math.min(1,dt*1.4));
+ scene.fog.far=lerp(scene.fog.far,640,Math.min(1,dt*1.4));
  scene.fog.near=lerp(scene.fog.near,90,Math.min(1,dt*1.4));
  skyTint.set(0x8ec9ee);sky.material.color.lerp(skyTint,Math.min(1,dt*1.4));
  sky.position.copy(camera.position);
@@ -2534,6 +2682,10 @@ function frStep(dt,gas,brake,jumpHeld){
    }
   }else if(nd>58)FR.districtNow=null;
   FR.nearest=nearest;FR.nearestDist=nd;
+  if(FR.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
+   showEnvToast('SINTOW');showHint('Sintow city edge — streets are drivable. The rest of Sintow is its own game!')}
+  if(FR.z>390&&FR.z<700&&!FR._fieldSeen){FR._fieldSeen=true;
+   showHint('Over the hill! Follow the twisty road south to Sintow.')}
  }
  frFinaleStep(dt);
  /* markers: sparse, billboarded, collect */
@@ -2578,36 +2730,52 @@ function frUpdateMarkers(){
 /* minimap: districts + roads + player arrow (never marker locations) */
 function frDrawMap(){
  const cv=$('frMap'),g=cv.getContext('2d'),S=cv.width,C=S/2,K=(C-6)/FR_BOUND;
+ const _pz0=FR.walk.on?FR.walk.z:FR.z;
+ const mapCZ=_pz0>330?545:0; /* south viewport: road + Sintow */
+ const MX=x=>C+x*K,MY=z=>C+(z-mapCZ)*K;
  g.clearRect(0,0,S,S);
  g.fillStyle='rgba(18,34,24,.82)';
  g.beginPath();g.arc(C,C,C-2,0,7);g.fill();
  g.strokeStyle='rgba(255,210,62,.8)';g.lineWidth=2;
- g.beginPath();g.arc(C,C,FR_BOUND*K,0,7);g.stroke();
+ g.beginPath();g.arc(C,MY(0),FR_BOUND*K,0,7);g.stroke();
  g.strokeStyle='rgba(240,240,230,.55)';g.lineWidth=3;
- for(const R of[FR_RING1,FR_RING2]){g.beginPath();g.arc(C,C,R*K,0,7);g.stroke()}
+ for(const R of[FR_RING1,FR_RING2]){g.beginPath();g.arc(C,MY(0),R*K,0,7);g.stroke()}
  g.lineWidth=2.4;
  for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6;g.beginPath();
-  g.moveTo(C+Math.cos(a)*20*K,C+Math.sin(a)*20*K);
-  g.lineTo(C+Math.cos(a)*(FR_RING2+8)*K,C+Math.sin(a)*(FR_RING2+8)*K);g.stroke()}
+  g.moveTo(C+Math.cos(a)*20*K,MY(Math.sin(a)*20));
+  g.lineTo(C+Math.cos(a)*(FR_RING2+8)*K,MY(Math.sin(a)*(FR_RING2+8)));g.stroke()}
+ /* south road + Sintow */
+ g.strokeStyle='rgba(255,210,62,.9)';g.lineWidth=3;g.beginPath();
+ for(let z=250;z<=800;z+=25){const x=MX(frSouthX(z)),y=MY(z);
+  if(z===250)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
+ g.fillStyle='#ff2e88';g.beginPath();g.arc(MX(0),MY(800),6,0,7);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();
+ g.fillStyle='#fff';g.font='900 10px system-ui';g.textAlign='center';
+ g.fillText('SINTOW',MX(0),MY(800)+16);
  for(const d of FR_DISTRICTS){
   g.fillStyle=d.col;g.beginPath();
-  g.arc(C+d.cx*K,C+d.cz*K,5.2,0,7);g.fill();
+  g.arc(MX(d.cx),MY(d.cz),5.2,0,7);g.fill();
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.stroke();
  }
- g.fillStyle='#ffd23e';g.beginPath();g.arc(C,C,4,0,7);g.fill();
- if(FR.memorial){const mx2=C+FR.memorial.x*K,my2=C+FR.memorial.z*K;
+ g.fillStyle='#ffd23e';g.beginPath();g.arc(C,MY(0),4,0,7);g.fill();
+ if(FR.memorial){const mx2=MX(FR.memorial.x),my2=MY(FR.memorial.z);
   g.fillStyle='#fff';g.font='900 13px system-ui';g.textAlign='center';
   g.fillText('♥',mx2,my2+4)}
  /* player arrow: heading 0 = north = up */
  const _wx=FR.walk.on?FR.walk.x:FR.x,_wz=FR.walk.on?FR.walk.z:FR.z;
- const px=C+_wx*K,py=C+_wz*K;
+ const px=MX(_wx),py=MY(_wz);
  g.save();g.translate(px,py);g.rotate(FR.walk.on?FR.walk.heading:FR.heading);
  g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=1.4;
  g.beginPath();g.moveTo(0,-8);g.lineTo(5,6);g.lineTo(0,3);g.lineTo(-5,6);
  g.closePath();g.fill();g.stroke();g.restore();
  g.fillStyle='#fff';g.font='900 11px system-ui';g.textAlign='center';
  g.fillText('N',C,13);
- if(FR.nearest){
+ if(_wz>400){
+  const dx=0-_wx,dz=800-_wz;
+  const rel=Math.atan2(dx,-dz)-(FR.walk.on?FR.walk.heading:FR.heading);
+  $('frNear').innerHTML='<span style="display:inline-block;transform:rotate('+
+   (rel*180/Math.PI)+'deg)">▲</span> SINTOW '+Math.round(Math.hypot(dx,dz))+'m';
+ }else if(FR.nearest){
   const dx=FR.nearest.cx-_wx,dz=FR.nearest.cz-_wz;
   const rel=Math.atan2(dx,-dz)-(FR.walk.on?FR.walk.heading:FR.heading);
   $('frNear').innerHTML='<span style="display:inline-block;transform:rotate('+
@@ -2788,7 +2956,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=24',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -2898,7 +3066,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=24',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -2995,14 +3163,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=24',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=24',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -3024,7 +3192,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=24',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -3043,13 +3211,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=24',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=24',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -3153,7 +3321,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=23',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=24',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
