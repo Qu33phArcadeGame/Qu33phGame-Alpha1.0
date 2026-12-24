@@ -76,11 +76,11 @@ h1{margin:0;text-align:center;font-size:clamp(26px,6.5vw,42px);letter-spacing:.0
 h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 .sub{text-align:center;opacity:.9;margin:4px 0 12px;font-size:clamp(12px,3vw,15px)}
 .secLab{font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.85;margin:12px 0 6px}
-#charRow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+#charRow{display:flex;gap:4px;overflow:visible;padding:4px 0 8px}
 #charRow::-webkit-scrollbar{display:none}
-.charBtn{flex:0 0 auto;width:74px;background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:14px;padding:6px 4px 4px;color:#fff;cursor:pointer;font-family:inherit}
-.charBtn img{width:100%;height:62px;object-fit:contain;pointer-events:none}
-.charBtn span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em}
+.charBtn{flex:1 1 0;min-width:0;width:auto;background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:14px;padding:6px 4px 4px;color:#fff;cursor:pointer;font-family:inherit}
+.charBtn img{width:100%;height:min(62px,13vw);object-fit:contain;pointer-events:none}
+.charBtn span{display:block;font-size:clamp(8px,2.4vw,11px);white-space:nowrap;font-weight:800;letter-spacing:.06em}
 .charBtn.sel{border-color:#ffd23e;background:rgba(255,210,62,.16)}
 #carRow{display:flex;gap:10px}
 .carBtn{flex:1;background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:14px;padding:10px;color:#fff;cursor:pointer;font-family:inherit;text-align:left}
@@ -88,18 +88,18 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 .carBtn .nm{font-weight:900;font-size:17px;letter-spacing:.06em}
 .carBtn .ds{font-size:12px;opacity:.88;margin-top:2px;line-height:1.35}
 .swatch{height:16px;border-radius:8px;margin-bottom:8px;box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -4px 6px rgba(0,0,0,.45)}
-.modeRow{display:flex;gap:8px;margin:16px 27px 0}
+.modeRow{display:flex;gap:8px;margin:16px 16px 0}
 /* mode buttons: exact main-menu style (game.html .mode-btn), split pair —
    left button cap on the left, right button cap on the right */
-.modeBtn{position:relative;flex:1;min-height:58px;padding:9px 12px;border:3px solid #fff;
+.modeBtn{position:relative;flex:1 1 0;min-width:0;min-height:58px;padding:9px 10px;border:3px solid #fff;
  border-radius:4px 8px 8px 4px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;cursor:pointer;text-align:left;
  font-family:Helvetica,Arial,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
-.modeBtn .mt{display:block;font-weight:bold;font-size:clamp(13px,3.9vw,17px);letter-spacing:1px;color:#fff}
+.modeBtn .mt{display:block;font-weight:bold;font-size:clamp(12px,3.6vw,17px);letter-spacing:.5px;white-space:nowrap;color:#fff}
 .modeBtn .md{display:block;font-size:9px;color:#888;letter-spacing:1px;margin-top:2px;font-weight:bold}
-#roundBtn::before,#againBtn::before{content:"";position:absolute;left:-27px;top:2px;bottom:2px;width:27px;
+#roundBtn::before,#againBtn::before{content:"";position:absolute;left:-16px;top:2px;bottom:2px;width:16px;
  box-sizing:border-box;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:6px 2px 2px 6px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
 #freeBtn,#endMenuBtn{border-radius:8px 4px 4px 8px;text-align:right}
-#freeBtn::after,#endMenuBtn::after{content:"";position:absolute;right:-27px;top:2px;bottom:2px;width:27px;
+#freeBtn::after,#endMenuBtn::after{content:"";position:absolute;right:-16px;top:2px;bottom:2px;width:16px;
  box-sizing:border-box;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);border:3px solid #fff;border-radius:2px 6px 6px 2px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
 .modeBtn:active{background:linear-gradient(180deg,#161616 0%,#000 100%);transform:translateY(3px)}
 .legend{display:flex;justify-content:center;gap:16px;margin-top:12px;font-weight:800;font-size:14px;flex-wrap:wrap}
