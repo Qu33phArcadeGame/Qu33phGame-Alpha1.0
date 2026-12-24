@@ -604,6 +604,10 @@ function applyRollPose(p,dt){
   // face the aim direction (cats' models are yaw-offset -PI/2)
   const off=p.id==='smok3y'?(MODEL_YAW[p.id]||0):0;
   let target=Math.atan2(pose.dx,pose.dz)+off;
+  if(p.id==='smok3y'){ // keep body grounded/facing table: only slight turn toward aim
+    let td=target-p.baseYaw;
+    while(td>Math.PI)td-=Math.PI*2;while(td<-Math.PI)td+=Math.PI*2;
+    target=p.baseYaw+clamp(td,-0.35,0.35);}
   let d=target-p.obj.rotation.y;
   while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
   p.obj.rotation.y+=d*Math.min(1,dt*10);
@@ -614,11 +618,10 @@ function applyRollPose(p,dt){
     boneRot(p,'spine',-sw*0.28,sw*0.22,0);               // torso twist/lean
     boneRot(p,'head',sw*0.12,-sw*0.15,0);
   }else if(kind==='cat'){
-    if(p.bones.upperFL){ // Smokey sitting rig
-      boneRot(p,'upperFL',-sw*0.95,0,0);boneRot(p,'lowerFL',sw*0.7,0,0);
-      boneRot(p,'pawFL',-sw*0.5,0,0);
-      boneRot(p,'upperFR',sw*0.25,0,0);
-      boneRot(p,'chest',-sw*0.18,sw*0.12,0);boneRot(p,'head',sw*0.15,0,0);
+    if(p.bones.upperFL){ // Smokey sitting rig: paw only, subtle, body grounded (v20)
+      const s=clamp(sw,-0.45,0.55);
+      boneRot(p,'upperFL',-s*0.18,0,0);boneRot(p,'lowerFL',s*0.12,0,0);
+      boneRot(p,'pawFL',-s*0.2,0,0);
     }else{ // Ephe quadruped rig: front paw swipe
       boneRot(p,'legFL',-sw*1.05,0,0);
       boneRot(p,'legFR',sw*0.3,0,0);
