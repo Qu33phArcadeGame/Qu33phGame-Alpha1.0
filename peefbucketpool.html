@@ -159,9 +159,11 @@ h2.pick{font-family:"Arial Black",Arial,sans-serif;letter-spacing:2px;font-size:
 </div>
 
 <script src="leaderboard-client.js"></script>
-<script type="importmap">{"imports":{"three":"./adventures3d/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./adventures3d/three.module.js","three/addons/utils/BufferGeometryUtils.js":"./adventures3d/BufferGeometryUtils.js","three/addons/loaders/GLTFLoader.js":"./adventures3d/GLTFLoader.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from './adventures3d/meshopt_decoder.mjs';
 /* ================= PEEF BUCKETS POOL =================
    Rack: 10 markers, 4 red (+1) / 3 green (+2) / 3 blue (+3) = 19 max.
    NOTE: source art marker-green.png pictures the BLUE marker and
@@ -477,48 +479,82 @@ function buildMarker(sideTexture,capColor,holoDark=null){
 const rackTex={};for(const c in COLORS)rackTex[c]=markerSideTex(COLORS[c].css,c.toUpperCase(),COLORS[c].pts);
 
 
-/* ---------- 2D sprite players (billboards, never 3D avatars) ---------- */
+/* ---------- 3D model players (same models as QU33PH WORLD) ---------- */
 const texLoader=new THREE.TextureLoader();
+const gltfLoader=new GLTFLoader();gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+const MODEL_FILE={jump:'char-qu33ph.glb',coby:'char-coby.glb',eph3:'char-ephe.glb',
+ smok3y:'smokey-sitting.glb',b3ll:'char-b3ll.glb',bo:'char-bo.glb',hem:'char-hem.glb'};
+const MODEL_YAW={eph3:-Math.PI/2,smok3y:-Math.PI/2};
+const MODEL_SCALE={jump:1.45,coby:1.45,eph3:1.7,smok3y:1.55,b3ll:1.35,bo:1.35,hem:1.35};
+function cloneSkinned(src){
+ const map=new Map();const clone=src.clone(true);
+ const srcNodes=[],cloneNodes=[];
+ src.traverse(n=>srcNodes.push(n));clone.traverse(n=>cloneNodes.push(n));
+ srcNodes.forEach((n,i)=>map.set(n,cloneNodes[i]));
+ clone.traverse(n=>{if(n.isSkinnedMesh){
+   n.skeleton=new THREE.Skeleton(n.skeleton.bones.map(b=>map.get(b)||b),
+    n.skeleton.boneInverses.map(m=>m.clone()));
+   n.bind(n.skeleton,n.matrixWorld);}});
+ return clone;
+}
+const modelCache={};
+function loadModel(id){
+ if(!modelCache[id])modelCache[id]=new Promise(res=>{
+  gltfLoader.load('adventures3d/'+MODEL_FILE[id],g=>res(g),undefined,
+   e=>{console.warn('pool model load failed',id,e);res(null)});});
+ return modelCache[id];
+}
 function makePlayer(side){ // side: 'you' | 'cpu'
-  const mat=new THREE.SpriteMaterial({transparent:true,depthWrite:false});
-  const spr=new THREE.Sprite(mat);
-  spr.position.set(side==='you'?-3.3:3.3,0.98,side==='you'?4.05:-4.05);
-  scene.add(spr);
+  const group=new THREE.Group();
+  group.position.set(side==='you'?-3.3:3.3,0,side==='you'?4.05:-4.05);
+  scene.add(group);
   const labelMat=new THREE.SpriteMaterial({transparent:true,depthWrite:false});
   const label=new THREE.Sprite(labelMat);label.scale.set(1.4,0.35,1);
-  label.position.copy(spr.position);label.position.y=2.28;scene.add(label);
-  return {spr,label,mat,labelMat,baseY:0.98,labelY:2.28,bounce:0,lean:0,id:null};
+  label.position.copy(group.position);label.position.y=2.28;scene.add(label);
+  return {group,label,labelMat,baseY:0,labelY:2.28,bounce:0,lean:0,id:null,model:null,mixer:null,side};
 }
 const playerSpr=makePlayer('you'), cpuSpr=makePlayer('cpu');
 function layoutSprites(){
   const portrait=innerWidth<innerHeight;
-  // portrait: players stand beyond the table ends (top/bottom of frame);
-  // landscape: beside the long rails. Either way fully in frame, off the cloth.
-  const you=portrait?[-6.5,1.75]:[-3.3,4.05];
-  const cpu=portrait?[6.15,-1.3]:[3.3,-4.05];
-  playerSpr.spr.position.x=you[0];playerSpr.spr.position.z=you[1];
+  const you=portrait?[-6.5,1.75]:[-3.6,3.55];
+  const cpu=portrait?[6.15,-1.3]:[3.6,-3.55];
+  playerSpr.group.position.x=you[0];playerSpr.group.position.z=you[1];
   playerSpr.label.position.x=you[0];playerSpr.label.position.z=you[1];
-  cpuSpr.spr.position.x=cpu[0];cpuSpr.spr.position.z=cpu[1];
+  cpuSpr.group.position.x=cpu[0];cpuSpr.group.position.z=cpu[1];
   cpuSpr.label.position.x=cpu[0];cpuSpr.label.position.z=cpu[1];
 }
 layoutSprites();window.__spritesReady=true;
-function setSprite(p,charId,tag){
+async function setSprite(p,charId,tag){
   p.id=charId;const ch=CHARS.find(c=>c.id===charId);
-  texLoader.load('adventures3d/char-'+charId+'.png',t=>{
-    t.colorSpace=THREE.SRGBColorSpace;p.mat.map=t;p.mat.needsUpdate=true;
-    const a=t.image.width/t.image.height,H=1.9;p.spr.scale.set(H*a,H,1);p.baseY=H/2+0.03;p.labelY=H+0.36;});
   p.labelMat.map=ctex(384,96,(g,w,h)=>{g.fillStyle='rgba(0,0,0,.85)';
     g.beginPath();g.roundRect(6,10,w-12,h-20,34);g.fill();
     g.strokeStyle=tag==='YOU'?'#ffd24a':'#ff5a5a';g.lineWidth=6;g.stroke();
     g.fillStyle='#fff';g.font='900 40px Arial';g.textAlign='center';
     g.fillText(tag+' · '+ch.name,w/2,64);});
   p.labelMat.needsUpdate=true;
+  const g=await loadModel(charId);
+  if(!g||p.id!==charId)return;
+  if(p.model){p.group.remove(p.model);p.model=null;p.mixer=null;}
+  const obj=cloneSkinned(g.scene);
+  obj.rotation.y=(MODEL_YAW[charId]||0)+(p.side==='you'?0.35:Math.PI-0.35);
+  obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
+  const holder=new THREE.Group();holder.add(obj);p.group.add(holder);
+  const H=2.2;
+  holder.scale.setScalar(MODEL_SCALE[charId]||.95);holder.position.y=0.95*(MODEL_SCALE[charId]||.95);
+  p.model=holder;p.labelY=H+0.36;p.label.position.y=p.labelY;
+  if(g.animations&&g.animations.length){
+    p.mixer=new THREE.AnimationMixer(obj);
+    const clip=g.animations.find(a=>/idle/i.test(a.name))||g.animations[0];
+    p.mixer.clipAction(clip).play();
+  }
+  window.__poolModels=window.__poolModels||{};
+  window.__poolModels[p.side]=charId;
 }
 function buildCharRow(rowId,isCpu){
   const row=$(rowId);row.innerHTML='';
   for(const ch of CHARS){const b=document.createElement('button');
     b.className='char-btn';b.dataset.id=ch.id;
-    b.innerHTML='<img src="adventures3d/char-'+ch.id+'.png" alt=""><span>'+ch.name+'</span>';
+    b.innerHTML='<img src="adventures3d/charicon-'+ch.id+'.png" alt=""><span>'+ch.name+'</span>';
     b.onclick=()=>{if(isCpu){selCpu=ch.id;setSprite(cpuSpr,ch.id,'CPU');}
       else{selYou=ch.id;setSprite(playerSpr,ch.id,'YOU');}
       syncCharRows();};
@@ -863,15 +899,17 @@ function frame(now){
       b.mesh.outer.rotation.y=b.yaw;
     }
   }
-  // sprite reactions
+  // 3D model reactions: idle bob, hop on pocket, lean on shot
   for(const p of[playerSpr,cpuSpr]){
     if(p.bounce!==0){p.bounce*=Math.pow(0.02,dt);if(Math.abs(p.bounce)<0.02)p.bounce=0;}
     if(p.lean>0)p.lean=Math.max(0,p.lean-dt*1.6);
-    const bob=Math.sin(now*0.0022+(p===cpuSpr?2:0))*0.05;
+    const bob=Math.abs(Math.sin(now*0.0022+(p===cpuSpr?2:0)))*0.04;
     const hop=Math.abs(Math.sin(now*0.014))*0.4*Math.abs(p.bounce)*(p.bounce<0?-0.4:1);
-    p.spr.position.y=p.baseY+bob+hop;
+    p.group.position.y=bob+hop;
     p.label.position.y=p.labelY+bob+hop;
-    p.spr.material.rotation=Math.sin(now*0.01)*0.08*p.lean;
+    p.group.rotation.z=Math.sin(now*0.01)*0.08*p.lean;
+    p.group.rotation.x=p.bounce<0?0.12*Math.abs(p.bounce):0;
+    if(p.mixer)p.mixer.update(dt);
   }
   // slight aim camera shift toward the active cue
   const cue=turn==='you'?cueYou:cueCpu;
