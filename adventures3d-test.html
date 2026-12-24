@@ -216,6 +216,21 @@ body.cine #joy{display:none!important}
 #fsBtn:active{transform:scale(.96)}
 body.cine #fsBtn{display:none!important}
 @media (max-width:480px){#fsBtn{min-width:92px}#fsBtn .val{font-size:12px!important}}
+
+#peefPrompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
+ transform:translateX(-50%) translateY(16px);z-index:60;width:min(430px,calc(100vw - 24px));
+ background:rgba(8,10,16,.88);border:3px solid #fff;border-radius:14px;padding:12px 14px 14px;
+ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+#peefPrompt.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+#peefPrompt h2{margin:0 0 2px;text-align:center;color:#fff;font-size:21px;letter-spacing:.14em;font-weight:900}
+#peefPrompt .psub{text-align:center;color:#ffd23e;font-size:11px;font-weight:800;letter-spacing:.18em;margin-bottom:10px}
+#peefPrompt .modeBtn{display:block;width:100%;margin:8px 0 0 16px;width:calc(100% - 16px)}
+#peefPrompt .modeBtn::before{content:"";position:absolute;left:-16px;top:2px;bottom:2px;width:16px;
+ box-sizing:border-box;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);
+ border:3px solid #fff;border-radius:6px 2px 2px 6px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+#peefClose{position:absolute;top:8px;right:10px;background:none;border:none;color:#fff;
+ font-size:19px;font-weight:900;cursor:pointer;padding:2px 6px}
+body.cine #peefPrompt{display:none!important}
 </style></head><body>
 <div id="gl"></div>
 
@@ -228,6 +243,13 @@ body.cine #fsBtn{display:none!important}
 <button class="pill" id="fsBtn" aria-label="Toggle fullscreen"><div class="lab">&nbsp;</div><div class="val" id="fsVal" style="font-size:14px">⛶ FULL</div></button>
 <div class="hud" id="envToast"></div>
 <div id="frHint"></div>
+<div id="peefPrompt" aria-hidden="true">
+ <button id="peefClose" aria-label="Close">✕</button>
+ <h2>PEEF ROOM</h2><div class="psub">PICK A GAME</div>
+ <button class="modeBtn" id="peefPoolBtn"><span class="mt">🎱 PEEF BUCKETS POOL</span><span class="md">10 MARKERS · 6 BUCKETS · SWIPE TO ROLL</span></button>
+ <button class="modeBtn" id="peefBucketsBtn"><span class="mt">🪣 PEEF BUCKETS</span><span class="md">3D THROW · BLUE +200 · RED +50 · GREEN +100</span></button>
+ <button class="modeBtn" id="peefOriginalBtn"><span class="mt">🖊️ QU33PH</span><span class="md">THE ORIGINAL COUNTER GAME</span></button>
+</div>
 <div class="hud" id="popups"></div>
 <div class="hud" id="speedo"><span class="mph" id="mphVal">0</span> <span class="unit">MPH</span>
  <div id="speedBarWrap"><div id="speedBar"></div></div></div>
@@ -850,10 +872,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=32',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=33',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=32',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=33',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -904,7 +926,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=32');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=33');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -916,7 +938,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=32');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=33');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1007,13 +1029,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=32',walk:'adventures3d/char-qu33ph.glb?v=32',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=32',walk:'adventures3d/char-coby.glb?v=32',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=32',walk:'adventures3d/char-ephe.glb?v=32',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=32',walk:'adventures3d/smokey-standing.glb?v=32',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=32',walk:'adventures3d/char-b3ll.glb?v=32',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=32',walk:'adventures3d/char-bo.glb?v=32',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=32',walk:'adventures3d/char-hem.glb?v=32',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=33',walk:'adventures3d/char-qu33ph.glb?v=33',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=33',walk:'adventures3d/char-coby.glb?v=33',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=33',walk:'adventures3d/char-ephe.glb?v=33',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=33',walk:'adventures3d/smokey-standing.glb?v=33',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=33',walk:'adventures3d/char-b3ll.glb?v=33',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=33',walk:'adventures3d/char-bo.glb?v=33',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=33',walk:'adventures3d/char-hem.glb?v=33',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1098,7 +1120,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=32" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=33" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -2126,6 +2148,83 @@ function frBuildHills(W){
  pineI.count=np;leafI.count=nl;pineI.castShadow=leafI.castShadow=true;
  g.add(trunkI,pineI,leafI);
 }
+const PEEF={cx:49,cz:808,shown:false,dismissed:0,throwOn:false,throws:0,score:0,
+ flying:null,mesh:null,buckets:[]};
+function peefPromptUpdate(px,pz){
+ const el=document.getElementById('peefPrompt');if(!el)return;
+ const nearTable=Math.hypot(px-PEEF.cx,pz-(PEEF.cz+1))<8.2;
+ const nearCounter=Math.hypot(px-(PEEF.cx-6.5),pz-(PEEF.cz+5.4))<5.2;
+ const inside=FR.walk.on&&(nearTable||nearCounter);
+ const show=inside&&!PEEF.throwOn&&elapsed>PEEF.dismissed&&FR.active;
+ if(show!==PEEF.shown){PEEF.shown=show;el.classList.toggle('show',show);
+  el.setAttribute('aria-hidden',show?'false':'true')}
+ /* flying throw marker */
+ if(PEEF.flying&&PEEF.mesh){
+  const f=PEEF.flying,t=(elapsed-f.t0)/f.dur;
+  if(t>=1){PEEF.mesh.position.set(f.x1,f.y1,f.z1);PEEF.flying=null;
+   if(PEEF.bones)for(const{b,rx}of PEEF.bones)b.rotation.x=rx;
+   if(f.pts>0){frAward(f.pts,'PEEF!',f.col);PEEF.score+=f.pts}
+   else popup('MISS','#ff8a7a',50,40);
+   setTimeout(()=>{if(PEEF.mesh)PEEF.mesh.visible=false},650);
+   if(PEEF.throws>=5){PEEF.throwOn=false;
+    showHint('PEEF BUCKETS — '+PEEF.score+' pts! Walk back in for the menu.')}
+   else showHint('PEEF BUCKETS — swipe up to throw! '+(5-PEEF.throws)+' left · '+PEEF.score+' pts');
+  }else{
+   PEEF.mesh.position.set(f.x0+(f.x1-f.x0)*t,
+    f.y0+(f.y1-f.y0)*t+Math.sin(t*Math.PI)*2.2,f.z0+(f.z1-f.z0)*t);
+   PEEF.mesh.rotation.x=t*9;PEEF.mesh.rotation.z=t*4;
+   if(PEEF.bones)for(const{ b,rx}of PEEF.bones)
+    b.rotation.x=rx+Math.sin(Math.min(1,t*1.6)*Math.PI)*-1.15;
+  }
+ }
+}
+function peefThrow(dx,dy){
+ if(!PEEF.throwOn||PEEF.flying||!PEEF.mesh)return;
+ const power=Math.min(1,Math.max(.15,-dy/420));
+ const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z;
+ /* target: power picks shelf height, dx picks bucket column */
+ const tx=PEEF.cx+7.6+Math.max(-3.4,Math.min(3.4,dx/55));
+ const ty=.6+power*2.6,tz=PEEF.cz+10-2.7;
+ let best=null,bd=1e9;
+ for(const b of PEEF.buckets){const d=Math.hypot(tx-b.x,(ty-b.y)*1.4);
+  if(d<bd){bd=d;best=b}}
+ const hit=bd<1.15;
+ PEEF.throws++;
+ /* character throw: find appendage bone, marker starts in hand/paw/wing */
+ let start={x:px,y:1.6,z:pz};PEEF.bones=[];
+ const entry=(typeof currentPlayer==='function')?currentPlayer():null;
+ if(entry&&entry.walkerGroup){
+  entry.walkerGroup.traverse(o=>{if(o.isBone&&/armR|legFR|pawFL|wingR|upperFL/.test(o.name))
+   PEEF.bones.push({b:o,rx:o.rotation.x})});
+  if(PEEF.bones.length){const v=new THREE.Vector3();
+   PEEF.bones[0].b.getWorldPosition(v);start={x:v.x,y:v.y+.15,z:v.z}}}
+ PEEF.mesh.visible=true;PEEF.mesh.rotation.set(0,0,0);
+ PEEF.mesh.position.set(start.x,start.y,start.z);
+ PEEF.flying={t0:elapsed,dur:.75,x0:start.x,y0:start.y,z0:start.z,
+  x1:(hit?best.x:tx),y1:hit?best.y:Math.max(.4,ty-1.2),
+  z1:tz,pts:hit?best.pts:0,col:hit?best.col:'#ffd23e'};
+}
+(function(){
+ const $id=id=>document.getElementById(id);
+ const launch=url=>{try{localStorage.setItem('qu33phPeefReturn','1')}catch(e){}
+  frSave(false);location.href=url};
+ const wire=()=>{const p=$id('peefPrompt');if(!p||p._wired)return;p._wired=true;
+  $id('peefClose').onclick=()=>{PEEF.dismissed=elapsed+20;
+   p.classList.remove('show');PEEF.shown=false};
+  $id('peefPoolBtn').onclick=()=>launch('peefbucketpool.html');
+  $id('peefOriginalBtn').onclick=()=>launch('game.html');
+  $id('peefBucketsBtn').onclick=()=>{PEEF.throwOn=true;PEEF.throws=0;PEEF.score=0;
+   p.classList.remove('show');PEEF.shown=false;
+   showHint('PEEF BUCKETS — swipe UP to throw at the buckets! Blue +200 · Red +50 · Green +100')};
+  let sx=0,sy=0,down=false;
+  addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;down=true});
+  addEventListener('pointerup',e=>{if(!down)return;down=false;
+   if(PEEF.throwOn)peefThrow(e.clientX-sx,e.clientY-sy)});
+ };
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',wire);
+ else wire();
+})();
+
 function frBuildSouth(W){
  /* south ground sheet (overlaps main terrain under the hill) */
  const tg=new THREE.PlaneGeometry(760,640,76,64);tg.rotateX(-Math.PI/2);
@@ -2247,14 +2346,94 @@ function frBuildSouth(W){
  FR.solids.push({x:-15,z:728,hw:.4,hd:.4,top:9,yaw:0,r2:12});
  FR.solids.push({x:15,z:728,hw:.4,hd:.4,top:9,yaw:0,r2:12});
 
- /* ---- enterable venues: walk in the door (car fits too) ---- */
- function venue(cx,cz,name,col,accent){
+ 
+/* ===== v33 PEEF ROOM: Pool room recreated in Sintow ===== */
+function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
+ /* clean wood floor + teal rug under table */
+ frBox(g,cx,.16,cz,Wd-1.6,.1,Dp-1.6,0x8a6844,0,false);
+ frBox(g,cx,.23,cz+1,15,.06,10.5,0x14532d,0,false);
+ /* ---- pool table (center) ---- */
+ const tx=cx,tz=cz+1;
+ frBox(g,tx,.62,tz,11.4,1.05,6.4,0x4a2e1a);                    /* body */
+ frBox(g,tx,1.18,tz,10.6,.14,5.6,0x0e7a6d,0,false);            /* felt */
+ for(const[rx,rz,rw,rd]of[[0,-3.05,11.4,.5],[0,3.05,11.4,.5],[-5.55,0,.5,6.4],[5.55,0,.5,6.4]])
+  frBox(g,tx+rx,1.28,tz+rz,rw,.34,rd,0x6a4426,0,false);        /* rails */
+ for(const[lx,lz]of[[-5,-2.6],[5,-2.6],[-5,2.6],[5,2.6]])
+  frBox(g,tx+lx,.3,tz+lz,.7,.6,.7,0x35200f);
+ solid(tx,tz,5.9,3.4,1.45);
+ /* 6 buckets as pockets: corners + sides, mirrored red/green/blue */
+ const bcol=[0xd62f26,0x1fae4e,0x2456d6,0x2456d6,0x1fae4e,0xd62f26];
+ [[-5.5,-3],[0,-3.2],[5.5,-3],[-5.5,3],[0,3.2],[5.5,3]].forEach(([bx,bz],i)=>{
+  frBucket(g,tx+bx,0,tz+bz,.85,1.35,bcol[i])});
+ /* racked markers triangle + holo cue on felt */
+ const rack=[0xd62f26,0x1fae4e,0x2456d6,0xd62f26,0x2456d6,0x1fae4e,0xd62f26,0x1fae4e,0x2456d6,0xd62f26];
+ let ri=0;
+ for(let r=0;r<4;r++)for(let c=0;c<=r;c++){
+  frMarkerProp(g,tx+2.6+r*.62,1.25,tz+(c-r/2)*.62,.85,rack[ri++],Math.PI/2,Math.PI/2)}
+ frMarkerProp(g,tx-3.4,1.25,tz,.95,0xf2f0e8,Math.PI/2,Math.PI/2);
+ /* 3 hanging lamps over table */
+ for(const lx of[-3.6,0,3.6]){
+  frCyl(g,tx+lx,6.4,tz,.05,2.2,0x2b2f36,6);
+  frCone(g,tx+lx,5.15,tz,1.15,.85,0x14532d,14);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),
+   new THREE.MeshBasicMaterial({color:0xfff3c4}));
+  bulb.position.set(tx+lx,4.85,tz);g.add(bulb);
+ }
+ const lampLight=new THREE.PointLight(0xffe9b8,55,30,1.7);
+ lampLight.position.set(tx,4.6,tz);g.add(lampLight);
+ /* ---- counter along back wall: jars, original counter, chair ---- */
+ frBox(g,cx-6.5,.65,cz+Dp/2-2.2,11,1.3,2.2,0x6a4a2e);
+ frBox(g,cx-6.5,1.36,cz+Dp/2-2.2,11.4,.14,2.5,0xf2ead8,0,false);
+ solid(cx-6.5,cz+Dp/2-2.2,5.7,1.3,1.45);
+ frJar(g,cx-10.4,1.43,cz+Dp/2-2.2);frJar(g,cx-8.6,1.43,cz+Dp/2-2.2);
+ frMarkerProp(g,cx-5.4,1.43,cz+Dp/2-2.2,1.6,0x2456d6,.4,.15);
+ frSign(g,'QU33PH','#c22e1f',cx-6.5,5.6,cz+Dp/2-1.05,9,Math.PI);
+ /* windows on wall above counter */
+ for(const wx of[cx-10.5,cx-6.5,cx-2.5]){
+  frBox(g,wx,3.6,cz+Dp/2-.95,3.1,2.3,.14,0x9fd4ee,0,false);
+  frBox(g,wx,3.6,cz+Dp/2-1.04,3.3,.18,.1,0xf2ead8,0,false);
+  frBox(g,wx,3.6,cz+Dp/2-1.04,.16,2.5,.1,0xf2ead8,0,false);
+  frBox(g,wx,4.82,cz+Dp/2-1.04,3.3,.18,.1,0xf2ead8,0,false);
+  frBox(g,wx,2.38,cz+Dp/2-1.04,3.3,.18,.1,0xf2ead8,0,false);}
+ /* chair beside counter */
+ frBox(g,cx-.6,.55,cz+Dp/2-2.4,1.5,.16,1.5,0x3c6a8a);
+ frBox(g,cx-.6,1.5,cz+Dp/2-1.75,1.5,1.9,.16,0x3c6a8a);
+ for(const[lx,lz]of[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])
+  frCyl(g,cx-.6+lx,.28,cz+Dp/2-2.4+lz,.07,.55,0x2b2f36,6);
+ /* ---- Peef Buckets shelf (right back): blue +200 / red +50 / green +100 ---- */
+ frBox(g,cx+7.6,1.5,cz+Dp/2-1.6,7.6,3.1,.5,0x352a4a);          /* backboard */
+ solid(cx+7.6,cz+Dp/2-1.6,3.8,.4,3.1);
+ const shelf=[[0x2456d6,'+200','#5ec8ff',2.55],[0xd62f26,'+50','#ff8a7a',1.55],[0x1fae4e,'+100','#7ae89a',.55]];
+ PEEF.buckets=shelf.map(([col,lab,labCol,y],i)=>{
+  const bx=cx+7.6+(i-1)*2.35;
+  frBucket(g,bx,y-.5,cz+Dp/2-2.7,.8,1.05,col);
+  frSign(g,lab,labCol,bx,y+1.05,cz+Dp/2-1.3,2.1,Math.PI);
+  return{x:bx,y:y+.55,z:cz+Dp/2-2.7,pts:[200,50,100][i],col:labCol}});
+ frSign(g,'PEEF BUCKETS','#ffd23e',cx+7.6,3.9,cz+Dp/2-1.3,7,Math.PI);
+ /* posters + arcade cabinet + floor buckets, clean corners */
+ frSign(g,'PEEF BUCKETS POOL','#ff2e88',cx-Wd/2+1.05,4.4,cz,10,Math.PI/2);
+ frSign(g,'RED +1 · GREEN +2 · BLUE +3','#ffd23e',cx+Wd/2-1.05,4.4,cz,10,-Math.PI/2);
+ frCabinet(g,cx-Wd/2+2.2,cz-Dp/2+3.4,Math.PI/2);
+ frBucket(g,cx+Wd/2-2.4,0,cz-Dp/2+2.6,.8,1.25,0x2456d6);
+ frBucket(g,cx+Wd/2-4.3,0,cz-Dp/2+2.6,.8,1.25,0xd62f26);
+ /* throw marker (hidden until Peef Buckets throw) */
+ const tm=new THREE.Group();
+ const tb=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.75,12),frMat(0xf2f0e8));
+ const tc=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.3,12),frMat(0x2456d6));
+ tc.position.y=.5;tm.add(tb,tc);tm.visible=false;g.add(tm);PEEF.mesh=tm;
+ /* rooftop ramp like other venue */
+ frRampWorld(g,cx+15.5,cz,5,23,0,8,0x8a929c,0);
+ frBox(g,cx+14.5,7.75,cz-11.5,6,.5,4,0x14532d);
+ solid(cx+14.5,cz-11.5,3,2,8,5.9);
+}
+/* ---- enterable venues: walk in the door (car fits too) ---- */
+ function venue(cx,cz,name,col,accent,kind){
   const g=new THREE.Group();city.add(g);
   const Wd=26,Dp=20,H=7.5,wall=0x77688c;
   frBox(g,cx,.09,cz,Wd,.18,Dp,0x4a3a5e,0,false);                 /* floor */
   const glow=new THREE.PointLight(0xff9ad5,65,38,1.7);
   glow.position.set(cx,6,cz);g.add(glow);
-  frBox(g,cx,.22,cz+1,13,.08,10,accent,0,false);                  /* dance floor */
+  if(kind!=='peef')frBox(g,cx,.22,cz+1,13,.08,10,accent,0,false); /* dance floor */
   const solid=(x,z,hw,hd,top,minY)=>FR.solids.push({x,z,hw,hd,top,
    minY:minY??-1e9,yaw:0,r2:(Math.hypot(hw,hd)+3)**2});
   /* north wall with door gap (faces the street) */
@@ -2275,6 +2454,7 @@ function frBuildSouth(W){
   frBox(g,cx,H+.25,cz,Wd+1,.5,Dp+1,accent);                       /* roof */
   solid(cx,cz,Wd/2,Dp/2,H+.5,H-1.6);
   frSign(g,name,col,cx,5.9,cz-Dp/2-.7,24,Math.PI);
+  if(kind==='peef'){peefRoomInterior(g,cx,cz,Wd,Dp,solid);return g}
   /* interior: stage, bar, tables, neon */
   frBox(g,cx,.55,cz+Dp/2-3.2,15,1.1,4.6,0x352a4a);
   solid(cx,cz+Dp/2-3.2,7.5,2.3,1.1);
@@ -2300,7 +2480,7 @@ function frBuildSouth(W){
   return g;
  }
  venue(-82,782,'CLUB PEEF','#ff2e88',0x4a2a63);
- venue(49,808,'NEON BAR','#ff6a2e',0x3a2a1e);
+ venue(49,808,'PEEF ROOM','#ff2e88',0x14532d,'peef');
  /* rooftop ramps to low buildings (side ramps + roof-edge platforms) */
  frRampWorld(city,-28,808,5,23,0,9,0x8a929c,0);
  frBox(city,-25.5,8.75,796.5,6,.5,4,0x5a6068);
@@ -2604,6 +2784,8 @@ function enterFreeRoam(){
   FR.played.size+'/18 districts played':
   'QU33PH WORLD — walk or drive, play every game, find '+FR.total+' markers!','#6fc4ff',50,34);
  showHint('Drive or walk into any district. F / EXIT CAR to get out. Progress saves automatically.');
+ try{if(localStorage.getItem('qu33phPeefReturn')){localStorage.removeItem('qu33phPeefReturn');
+  showHint('Back in QU33PH WORLD — CONTINUE resumes where you left, PEEF ROOM is in Sintow!')}}catch(e){}
 }
 function exitFreeRoam(){
  if(!FR.active)return;
@@ -2796,10 +2978,10 @@ function frWalkStep(dt,jumpHeld){
    }
   }else if(nd>58)FR.districtNow=null;
   FR.nearest=nearest;FR.nearestDist=nd;
-  frCullUpdate(w.x,w.z);
+  frCullUpdate(w.x,w.z);peefPromptUpdate(w.x,w.z);
   if(w.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
    showEnvToast('SINTOW');
-   showHint('Sintow — walk into CLUB PEEF and NEON BAR, ramps lead to the roofs!')}
+   showHint('Sintow — walk into CLUB PEEF and the PEEF ROOM, ramps lead to the roofs!')}
  }
  frUpdateMarkers();
  FR.mapT-=dt;
@@ -2965,7 +3147,7 @@ function frStep(dt,gas,brake,jumpHeld){
   FR.nearest=nearest;FR.nearestDist=nd;
   frCullUpdate(FR.x,FR.z);
   if(FR.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
-   showEnvToast('SINTOW');showHint('Sintow — walk into CLUB PEEF and NEON BAR, ramps lead to the roofs!')}
+   showEnvToast('SINTOW');showHint('Sintow — walk into CLUB PEEF and the PEEF ROOM, ramps lead to the roofs!')}
   if(FR.z>390&&FR.z<700&&!FR._fieldSeen){FR._fieldSeen=true;
    showHint('Over the hill! Follow the twisty road south to Sintow.')}
  }
@@ -3250,7 +3432,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=33',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -3360,7 +3542,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=33',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -3457,14 +3639,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=33',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=33',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -3486,7 +3668,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=33',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -3505,13 +3687,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=33',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=33',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -3615,7 +3797,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=32',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=33',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
