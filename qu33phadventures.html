@@ -882,10 +882,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=35',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=36',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=35',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=36',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -936,7 +936,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=35');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=36');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -948,7 +948,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=35');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=36');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1039,13 +1039,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=35',walk:'adventures3d/char-qu33ph.glb?v=35',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=35',walk:'adventures3d/char-coby.glb?v=35',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=35',walk:'adventures3d/char-ephe.glb?v=35',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=35',walk:'adventures3d/smokey-standing.glb?v=35',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=35',walk:'adventures3d/char-b3ll.glb?v=35',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=35',walk:'adventures3d/char-bo.glb?v=35',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=35',walk:'adventures3d/char-hem.glb?v=35',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=36',walk:'adventures3d/char-qu33ph.glb?v=36',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=36',walk:'adventures3d/char-coby.glb?v=36',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=36',walk:'adventures3d/char-ephe.glb?v=36',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=36',walk:'adventures3d/smokey-standing.glb?v=36',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=36',walk:'adventures3d/char-b3ll.glb?v=36',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=36',walk:'adventures3d/char-bo.glb?v=36',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=36',walk:'adventures3d/char-hem.glb?v=36',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1130,7 +1130,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=35" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=36" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -2011,11 +2011,25 @@ music(c){ /* stage, speakers, drums, truss */
 /* ============================== hub + world build ============================== */
 function frBuildHub(){
  const g=new THREE.Group();FR.world.add(g);
- const plaza=new THREE.Mesh(new THREE.CircleGeometry(36,44),frMat(0x9a938a));
+ /* v36 clean center circle: inner plaza + asphalt roundabout ring,
+    spokes meet the ring instead of cutting across the plaza */
+ const plaza=new THREE.Mesh(new THREE.CircleGeometry(27.5,56),frMat(0x9a938a));
  plaza.rotation.x=-Math.PI/2;plaza.position.y=.075;plaza.receiveShadow=true;g.add(plaza);
- const ring=new THREE.Mesh(new THREE.RingGeometry(30,31.4,44),
-  new THREE.MeshBasicMaterial({color:0xffd23e}));
- ring.rotation.x=-Math.PI/2;ring.position.y=.11;g.add(ring);
+ const roundabout=new THREE.Mesh(new THREE.RingGeometry(27.5,37,72),frMat(0x33373d));
+ roundabout.rotation.x=-Math.PI/2;roundabout.position.y=.09;
+ roundabout.receiveShadow=true;g.add(roundabout);
+ for(const er of[27.85,36.65]){
+  const edge=new THREE.Mesh(new THREE.RingGeometry(er-.18,er+.18,72),
+   new THREE.MeshBasicMaterial({color:0xf4f6f2}));
+  edge.rotation.x=-Math.PI/2;edge.position.y=.115;g.add(edge);}
+ for(let i=0;i<56;i++){ /* dashed yellow center line of the roundabout */
+  if(i%2)continue;const a=i/56*Math.PI*2;
+  const dash=frBox(g,Math.cos(a)*32.25,.12,Math.sin(a)*32.25,.45,.03,2.6,0xf2c531,-a,0,false);}
+ for(let i=0;i<12;i++){ /* crosswalk stripes where each spoke meets the ring */
+  const a=-Math.PI/2+i*Math.PI/6;
+  for(let k=-2;k<=2;k++){
+   const px=Math.cos(a)*38.6-Math.sin(a)*k*1.9,pz=Math.sin(a)*38.6+Math.cos(a)*k*1.9;
+   frBox(g,px,.1,pz,.85,.03,3.4,0xf4f6f2,Math.PI/2-a,0,false);}}
  /* giant marker monument */
  frCyl(g,0,.8,0,5.4,1.6,0x5a6068,20);
  FR.solids.push({x:0,z:0,hw:4.6,hd:4.6,top:1.6,yaw:0,r2:64});
@@ -2208,7 +2222,7 @@ function peefStart(game){
  const pb=document.getElementById('poolPlayBtn');pb.classList.remove('show');PEEF.poolShown=false;
  if(game==='pool')peefPoolRack();
  else if(game==='buckets'){PEEF.throws=0;PEEF.score=0;PEEF.throwOn=true;
-  showHint('PEEF BUCKETS — swipe UP to throw! Blue +200 · Red +50 · Green +100');
+  showHint('PEEF BUCKETS — swipe UP-LEFT to the buckets on the ground! Blue +200 · Red +50 · Green +100');
   peefHud('🪣 PEEF BUCKETS · 0 pts · 5 throws')}
  else{PEEF.orig={markers:[],idx:0,score:0,round:1,colors:PEEF.orig.colors,names:PEEF.orig.names};
   for(const m of PEEF.origMeshes||[])m.visible=false;
@@ -2344,23 +2358,23 @@ function peefOrigThrow(dx,dy){
  const col=O.colors[O.idx];
  if(!PEEF.origMeshes)PEEF.origMeshes=O.colors.map(c=>peefMarkerMesh(c));
  const mesh=PEEF.origMeshes[O.idx];mesh.visible=true;
- const start=peefHand(currentPlayer(),{x:38.6,y:1.7,z:809});
+ const start=peefHand(currentPlayer(),{x:41.2,y:1.7,z:810});
  mesh.position.set(start.x,start.y,start.z);
  const p=Math.min(1,Math.max(.15,-dy/460));
  PEEF.flying={t0:elapsed,dur:.45,x0:start.x,y0:start.y,z0:start.z,
-  x1:35.1,y1:1.55,z1:810.5,orig:{mesh,vx:dx/60,vz:-(3.5+p*7.5)}};
+  x1:37.6,y1:1.62,z1:810.5,orig:{mesh,vx:dx/60,vz:-(3.5+p*7.5)}};
 }
 function peefOrigStep(dt){
  const O=PEEF.orig;let moving=false;
  for(const m of O.markers){if(m.stopped)continue;moving=true;
   m.x+=m.vx*dt;m.z+=m.vz*dt;const fr=Math.pow(.25,dt);m.vx*=fr;m.vz*=fr;
-  if(m.x<34.35){m.x=34.35;m.vx=Math.abs(m.vx)*.7}
-  if(m.x>35.85){m.x=35.85;m.vx=-Math.abs(m.vx)*.7}
+  if(m.x<36.85){m.x=36.85;m.vx=Math.abs(m.vx)*.7}
+  if(m.x>38.35){m.x=38.35;m.vx=-Math.abs(m.vx)*.7}
   if(m.z<799.8){m.z=799.8;m.vz=Math.abs(m.vz)*.55}
   if(m.z>812.2){m.z=812.2;m.vz=-Math.abs(m.vz)*.55}
   /* chair obstacle on the counter */
-  const dx=m.x-35.1,dz=m.z-801.2,d=Math.hypot(dx,dz);
-  if(d<.95&&d>0){m.x=35.1+dx/d*.95;m.z=801.2+dz/d*.95;
+  const dx=m.x-37.6,dz=m.z-801.2,d=Math.hypot(dx,dz);
+  if(d<.95&&d>0){m.x=37.6+dx/d*.95;m.z=801.2+dz/d*.95;
    const dot=m.vx*dx/d+m.vz*dz/d;if(dot<0){m.vx-=1.7*dot*dx/d;m.vz-=1.7*dot*dz/d}}
   for(const n of O.markers){if(n===m)continue;
    let ddx=m.x-n.x,ddz=m.z-n.z;const dd=Math.hypot(ddx,ddz);
@@ -2368,7 +2382,7 @@ function peefOrigStep(dt){
     const dot=(m.vx-n.vx)*ddx+(m.vz-n.vz)*ddz;
     if(dot<0){m.vx-=dot*ddx;m.vz-=dot*ddz;n.vx+=dot*ddx;n.vz+=dot*ddz;n.stopped=false}}}
   if(Math.hypot(m.vx,m.vz)<.22){m.vx=m.vz=0;m.stopped=true}
-  m.mesh.position.set(m.x,1.55,m.z);
+  m.mesh.position.set(m.x,1.62,m.z);
   m.mesh.rotation.y=Math.atan2(m.vx,m.vz||-.001);
  }
  if(O.idx>=3&&!moving&&!PEEF.flying&&!O.scored){
@@ -2391,7 +2405,7 @@ function peefGameStep(dt){
   peefPlaceChar(selChar,PEEF.table.x-2.2,PEEF.table.z+6.9,0);
   peefPlaceChar(peefCpuId(),PEEF.table.x+2.2,PEEF.table.z-6.9,Math.PI);
  }else{
-  peefPlaceChar(selChar,40.4,809,-Math.PI/2);
+  peefPlaceChar(selChar,41.4,810,-Math.PI/2);
   const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
  }
  /* flying throw (hand -> game) */
@@ -2425,8 +2439,8 @@ function peefGameStep(dt){
  /* clean camera per game */
  const T=PEEF.table;let cp,cl;
  if(PEEF.game==='pool'){cp=[T.x-7.5,6.9,T.z+11.5];cl=[T.x+.5,1.0,T.z-1.5]}
- else if(PEEF.game==='buckets'){cp=[48.5,5.9,810];cl=[34,2.9,806]}
- else{cp=[46.5,6.9,814.5];cl=[35,1.2,803.5]}
+ else if(PEEF.game==='buckets'){cp=[48,7.0,818];cl=[34,.7,803]}
+ else{cp=[45.5,7.6,816.5];cl=[37.4,1.2,802.5]}
  camPos.lerp(new THREE.Vector3(cp[0],cp[1],cp[2]),Math.min(1,dt*4));
  camera.position.copy(camPos);
  camLook.lerp(new THREE.Vector3(cl[0],cl[1],cl[2]),Math.min(1,dt*5));
@@ -2442,7 +2456,7 @@ function peefPromptUpdate(px,pz){
   const pb0=document.getElementById('poolPlayBtn');
   if(pb0){pb0.classList.remove('show');PEEF.poolShown=false}return}
  const nearTable=FR.walk.on&&Math.hypot(px-(PEEF.cx+8),pz-(PEEF.cz-1))<8.2;
- const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx-10.5),pz-(PEEF.cz-2))<6.6;
+ const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx-8.5),pz-(PEEF.cz-2))<6.6;
  const pb=document.getElementById('poolPlayBtn');
  const showPool=nearTable&&FR.active;
  if(pb&&showPool!==PEEF.poolShown){PEEF.poolShown=showPool;
@@ -2454,13 +2468,13 @@ function peefPromptUpdate(px,pz){
 function peefThrow(dx,dy){
  if(PEEF.flying||!PEEF.mesh)return;
  const power=Math.min(1,Math.max(.15,-dy/420));
- const tz=PEEF.cz-2+Math.max(-3.6,Math.min(3.6,dx/52));
- const ty=1.2+power*3.8,tx=PEEF.cx-14.2;
+ const tz=PEEF.cz-2+Math.max(-4.6,Math.min(4.6,dx/38));
+ const ty=.9+power*1.7,tx=PEEF.cx-14.4;
  let best=null,bd=1e9;
- for(const b of PEEF.buckets){const d=Math.hypot(tz-b.z,(ty-b.y)*1.4);
+ for(const b of PEEF.buckets){const d=Math.hypot(tz-b.z,(ty-b.y)*1.2);
   if(d<bd){bd=d;best=b}}
- const hit=bd<1.15;PEEF.throws++;
- const start=peefHand(currentPlayer(),{x:38.6,y:1.7,z:809});
+ const hit=bd<1.5;PEEF.throws++;
+ const start=peefHand(currentPlayer(),{x:41.2,y:1.7,z:810});
  PEEF.mesh.visible=true;PEEF.mesh.rotation.set(0,0,0);
  PEEF.mesh.position.set(start.x,start.y,start.z);
  PEEF.flying={t0:elapsed,dur:.75,x0:start.x,y0:start.y,z0:start.z,
@@ -2659,56 +2673,96 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
  lampLight.position.set(tx,4.6,tz);g.add(lampLight);
  frSign(g,'PEEF BUCKETS POOL','#ff2e88',cx+Wd/2-1.05,4.6,tz,11,-Math.PI/2);
  frSign(g,'WALK UP TO PLAY','#ffd23e',cx+Wd/2-1.05,3.2,tz,8,-Math.PI/2);
- /* ---- COUNTER on the LEFT wall: actual original counter, EMPTY top ---- */
- const kx=cx-Wd/2+2.1;
- frBox(g,kx,.62,cz-2,2.2,1.24,13,0x6a4a2e);                     /* counter body */
- for(let i=0;i<5;i++)frBox(g,kx+1.12,.62,cz-7.2+i*2.6,.08,.95,2.1,0x54381f,0,false);
- frBox(g,kx,1.32,cz-2,2.5,.16,13.4,0x8a6844,0,false);           /* counter top slab */
- /* original field photo surface on the empty counter top */
- const fieldTex=new THREE.TextureLoader().load('originalfield.png?v=35');
- fieldTex.colorSpace=THREE.SRGBColorSpace;fieldTex.anisotropy=8;
- const field=new THREE.Mesh(new THREE.PlaneGeometry(2.3,13),
-  new THREE.MeshLambertMaterial({map:fieldTex}));
- field.rotation.x=-Math.PI/2;field.rotation.z=Math.PI;
- field.position.set(kx,1.41,cz-2);field.receiveShadow=true;g.add(field);
- frCyl(g,kx+1.35,.32,cz-2,.07,12.6,0xd7dde3,10).rotation.x=Math.PI/2; /* foot rail */
- solid(kx,cz-2,1.35,6.7,1.45);
- /* chair ON the counter field (original game chair spot, north end) */
+ /* ---- COUNTER on the LEFT: exact original single-player counter in 3D ----
+    From originalfield.png + game.html layout: long white counter, dark
+    green cabinets along the LEFT, black-framed windows + blinds, tan AC
+    vent, red-dot device at the far end, chair center far end (13%),
+    AC line of destiny at 77%. Peef Buckets buckets ON THE GROUND to the
+    LEFT of the counter: blue +200 / red +50 / green +100. */
+ const kx=cx-11.4;                                   /* counter center x=37.6 */
+ /* west wall: tall dark-green cabinets with handles + open cubbies */
+ for(let i=0;i<5;i++){
+  const gz=cz-8.4+i*3.4;
+  frBox(g,cx-Wd/2+1.35,3.1,gz,1.5,6.2,3.2,0x2e5a4c);
+  frBox(g,cx-Wd/2+2.13,4.6,gz-.78,.06,2.5,1.42,0x265040,0,false);
+  frBox(g,cx-Wd/2+2.13,4.6,gz+.78,.06,2.5,1.42,0x265040,0,false);
+  frBox(g,cx-Wd/2+2.13,1.55,gz-.78,.06,2.9,1.42,0x265040,0,false);
+  frBox(g,cx-Wd/2+2.13,1.55,gz+.78,.06,2.9,1.42,0x265040,0,false);
+  for(const hy of[3.55,3.3,2.85,2.6])
+   frBox(g,cx-Wd/2+2.2,hy,gz+(hy>3?-.18:.18),.07,.06,.55,0xc8ccd2,0,false);
+ }
+ frBox(g,cx-Wd/2+1.9,3.55,cz-1.6,.5,1.7,1.3,0x12241f,0,false);   /* open cubby */
+ frBox(g,cx-Wd/2+1.9,3.55,cz+1.8,.5,1.7,1.3,0x12241f,0,false);
+ /* black-framed windows with trees outside, blinds at the far end */
+ const treeTex=canvasTex(256,256,(gg,w,h)=>{
+  const gr=gg.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'#bfe3f2');gr.addColorStop(.45,'#e8f2e2');gr.addColorStop(1,'#7fae5e');
+  gg.fillStyle=gr;gg.fillRect(0,0,w,h);
+  gg.fillStyle='#9aa0a4';gg.fillRect(w*.42,0,w*.16,h);          /* road outside */
+  gg.fillStyle='#f2c531';gg.fillRect(w*.495,0,3,h);
+  for(let i=0;i<70;i++){const x=(i*47)%w,y=(i*89)%h;
+   if(x>w*.38&&x<w*.62)continue;
+   gg.fillStyle=i%3?'#4a7d3a':'#5d9448';
+   gg.beginPath();gg.arc(x,y,12+(i%5)*5,0,7);gg.fill();}
+ });
+ for(const wz of[cz-6.8,cz-2,cz+2.8]){
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.5),
+   new THREE.MeshBasicMaterial({map:treeTex}));
+  win.position.set(cx-Wd/2+2.16,5.15,wz);win.rotation.y=Math.PI/2;g.add(win);
+  frBox(g,cx-Wd/2+2.2,5.15,wz,.1,2.7,.18,0x14161a,0,false);     /* mullions */
+  frBox(g,cx-Wd/2+2.2,5.15,wz,.1,.16,4.4,0x14161a,0,false);
+  frBox(g,cx-Wd/2+2.2,6.48,wz,.12,.18,4.5,0x14161a,0,false);
+  frBox(g,cx-Wd/2+2.2,3.82,wz,.12,.18,4.5,0x14161a,0,false);
+  frBox(g,cx-Wd/2+2.2,5.15,wz-2.2,.12,2.7,.18,0x14161a,0,false);
+  frBox(g,cx-Wd/2+2.2,5.15,wz+2.2,.12,2.7,.18,0x14161a,0,false);
+ }
+ for(let i=0;i<9;i++) /* vertical blinds, far-end window */
+  frBox(g,cx-Wd/2+2.32,5.15,cz-8.6+i*.45,.05,2.45,.3,0xcfc4b8,0,false);
+ /* tan AC vent unit on the wall (line of destiny) */
+ frBox(g,cx-Wd/2+2.18,2.1,cz+5.6,.14,2.6,2.0,0xb8a488,0,false);
+ for(let i=0;i<7;i++)
+  frBox(g,cx-Wd/2+2.27,1.15+i*.32,cz+5.15,.05,.13,.75,0x4a4034,0,false);
+ /* the counter itself: white body, empty top, panelled front */
+ frBox(g,kx,.66,cz-2,2.8,1.32,14.6,0xe9e6dd);
+ for(let i=0;i<5;i++)
+  frBox(g,kx+1.42,.66,cz-7.6+i*2.85,.06,1.05,2.45,0xdcd8cc,0,false);
+ frBox(g,kx,1.4,cz-2,3.1,.16,15.0,0xf4f1e8,0,false);            /* empty top */
+ frBox(g,kx-1.45,1.52,cz-2,.12,.1,15.0,0xd8d2c2,0,false);       /* left edge lip */
+ frCyl(g,kx+1.75,.32,cz-2,.07,13.6,0xd7dde3,10).rotation.x=Math.PI/2; /* foot rail */
+ solid(kx,cz-2,1.6,7.5,1.5);
+ /* field lines: end line, AC line of destiny (77%), start line */
+ frBox(g,kx,1.49,cz-7.1,2.9,.02,.14,0xc22e1f,0,false);
+ frBox(g,kx,1.49,cz+1.3,2.9,.02,.14,0x8a6a2e,0,false);
+ frBox(g,kx,1.49,cz+4.6,2.9,.02,.14,0x2f7bff,0,false);
+ /* chair ON the counter, center far end — the original obstacle */
  const chx=kx,chz=cz-6.8;
- frBox(g,chx,1.62,chz,1.15,.12,1.05,0x3c6a8a,0,false);
- frBox(g,chx,2.25,chz-.5,1.15,1.25,.12,0x3c6a8a,0,false);
- for(const[lx,lz]of[[-.48,-.42],[.48,-.42],[-.48,.42],[.48,.42]])
-  frCyl(g,chx+lx,1.5,chz+lz,.055,.24,0x2b2f36,8);
- frSign(g,'QU33PH','#c22e1f',cx-Wd/2+1.05,5.9,cz+5.6,8,Math.PI/2);
- for(const wz of[cz-6.5,cz-2,cz+2.5]){
-  frBox(g,cx-Wd/2+.95,3.9,wz,.14,2.3,3.1,0x9fd4ee,0,false);
-  frBox(g,cx-Wd/2+1.04,3.9,wz,.1,.18,3.3,0xf2ead8,0,false);
-  frBox(g,cx-Wd/2+1.04,3.9,wz,.1,2.5,.16,0xf2ead8,0,false);
-  frBox(g,cx-Wd/2+1.04,5.12,wz,.1,.18,3.3,0xf2ead8,0,false);
-  frBox(g,cx-Wd/2+1.04,2.68,wz,.1,.18,3.3,0xf2ead8,0,false);}
- /* supplies around the counter ON THE FLOOR (top stays empty) */
- frJar(g,kx+2.9,0,cz-7.6);frJar(g,kx+2.9,0,cz+3.8);
- frBucket(g,kx+3.1,0,cz-4.6,.8,1.25,0x2456d6);
- frBucket(g,kx+3.1,0,cz+.6,.8,1.25,0xd62f26);
- frBucket(g,kx+3.1,0,cz+6.2,.8,1.25,0x1fae4e);
- for(let i=0;i<6;i++)frMarkerProp(g,kx+2.2+(i%3)*.55,0,cz-1.8+Math.floor(i/3)*.7,
+ frBox(g,chx,1.95,chz,1.25,.13,1.15,0x3c5a74,0,false);
+ frBox(g,chx,2.62,chz-.52,1.25,1.3,.13,0x3c5a74,0,false);
+ frBox(g,chx,2.95,chz-.52,1.05,.5,.16,0x2e465c,0,false);
+ for(const[lx,lz]of[[-.52,-.46],[.52,-.46],[-.52,.46],[.52,.46]])
+  frCyl(g,chx+lx,1.7,chz+lz,.06,.45,0x2b2f36,8);
+ /* red-dot device on black post, far end right of counter */
+ frBox(g,kx+1.95,2.6,cz-8.7,.34,5.2,.34,0x14161a);
+ frBox(g,kx+1.95,4.35,cz-8.48,.5,.72,.12,0xf2f0e8,0,false);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),
+  new THREE.MeshBasicMaterial({color:0xd62f26}));
+ dot.position.set(kx+1.95,4.35,cz-8.38);g.add(dot);
+ /* PEEF BUCKETS buckets ON THE GROUND to the LEFT of the counter */
+ const groundBuckets=[[0x2456d6,'+200','#5ec8ff',cz-6.2,200],
+                      [0xd62f26,'+50','#ff8a7a',cz-2,50],
+                      [0x1fae4e,'+100','#7ae89a',cz+2.2,100]];
+ PEEF.buckets=groundBuckets.map(([col,lab,labCol,bz,pts])=>{
+  frBucket(g,kx-3.0,0,bz,1.05,2.0,col);
+  frSign(g,lab,labCol,cx-Wd/2+2.35,2.95,bz,2.0,Math.PI/2);
+  return{x:kx-3.0,y:2.15,z:bz,pts,col:labCol}});
+ frSign(g,'PEEF BUCKETS','#ffd23e',cx-Wd/2+2.35,7.15,cz-2,7,Math.PI/2);
+ frSign(g,'QU33PH','#c22e1f',cx-Wd/2+2.35,7.15,cz+5.8,7,Math.PI/2);
+ /* supplies on the floor on the room side (counter top stays empty) */
+ frJar(g,kx+3.2,0,cz-7.6);frJar(g,kx+3.2,0,cz+3.8);
+ for(let i=0;i<6;i++)frMarkerProp(g,kx+2.6+(i%3)*.55,0,cz-1.8+Math.floor(i/3)*.7,
   1.5,[0xd62f26,0x1fae4e,0x2456d6][i%3],i*.7,.22);
- frBox(g,kx+2.7,.55,cz-9.6,1.7,1.1,1.7,0x9a7a52);
- frBox(g,kx+2.7,.4,cz+8.6,1.4,.8,1.4,0x9a7a52);
- /* big chair beside counter on floor */
- frBox(g,kx+3.4,.55,cz+5.6,1.5,.16,1.5,0x3c6a8a);
- frBox(g,kx+4.05,1.5,cz+5.6,.16,1.9,1.5,0x3c6a8a);
- for(const[lx,lz]of[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])
-  frCyl(g,kx+3.4+lx,.28,cz+5.6+lz,.07,.55,0x2b2f36,6);
- /* Peef Buckets shelf on left wall: blue +200 / red +50 / green +100 */
- const shelf=[[0x2456d6,'+200','#5ec8ff',2.55],[0xd62f26,'+50','#ff8a7a',1.55],[0x1fae4e,'+100','#7ae89a',.55]];
- PEEF.buckets=shelf.map(([col,lab,labCol,y],i)=>{
-  const bz=cz-2+(i-1)*2.6;
-  frBox(g,cx-Wd/2+1.5,y+1.02,bz,1.9,.14,2.2,0x6a4a2e,0,false);
-  frBucket(g,cx-14.2,y+1.1,bz,.8,1.05,col);
-  frSign(g,lab,labCol,cx-Wd/2+1.05,y+2.9,bz,2.1,Math.PI/2);
-  return{x:cx-14.2,y:y+2.2,z:bz,pts:[200,50,100][i],col:labCol}});
- frSign(g,'PEEF BUCKETS','#ffd23e',cx-Wd/2+1.05,6.6,cz-2,7,Math.PI/2);
+ frBox(g,kx+3.0,.55,cz-9.8,1.7,1.1,1.7,0x9a7a52);
+ frBox(g,kx+3.0,.4,cz+6.4,1.4,.8,1.4,0x9a7a52);
  /* ---- BAR at the BACK (north), entrance is the south street door ---- */
  const bz2=cz-Dp/2+2.4;
  frBox(g,cx-3,.65,bz2,16,1.3,2.4,0x4a2e1a);
@@ -2969,10 +3023,10 @@ function frBuildWorld(){
  const spokeMat=new THREE.MeshLambertMaterial({map:spokeTex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  for(let i=0;i<12;i++){
   const a=-Math.PI/2+i*Math.PI/6;
-  const len=FR_RING2+8-20;
+  const len=FR_RING2+8-37;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(11,len),spokeMat);
   m.rotation.x=-Math.PI/2;m.rotation.z=-a-Math.PI/2;
-  const mid=20+len/2;
+  const mid=37+len/2;
   m.position.set(Math.cos(a)*mid,.05,Math.sin(a)*mid);
   m.receiveShadow=true;W.add(m);
  }
@@ -3814,7 +3868,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=36',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -3924,7 +3978,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=36',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -4021,14 +4075,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=36',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=36',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -4050,7 +4104,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=36',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -4069,13 +4123,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=36',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=36',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -4179,7 +4233,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=35',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=36',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
