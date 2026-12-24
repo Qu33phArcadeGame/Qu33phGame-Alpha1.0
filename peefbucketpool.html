@@ -482,8 +482,8 @@ const rackTex={};for(const c in COLORS)rackTex[c]=markerSideTex(COLORS[c].css,c.
 /* ---------- 3D model players (same models as QU33PH WORLD) ---------- */
 const texLoader=new THREE.TextureLoader();
 const gltfLoader=new GLTFLoader();gltfLoader.setMeshoptDecoder(MeshoptDecoder);
-const MODEL_FILE={jump:'char-qu33ph.glb',coby:'char-coby.glb',eph3:'char-ephe.glb',
- smok3y:'smokey-standing.glb',b3ll:'char-b3ll.glb',bo:'char-bo.glb',hem:'char-hem.glb'};
+const MODEL_FILE={jump:'char-qu33ph.glb?v=22',coby:'char-coby.glb?v=22',eph3:'char-ephe.glb?v=22',
+ smok3y:'smokey-standing.glb?v=22',b3ll:'char-b3ll.glb?v=22',bo:'char-bo.glb?v=22',hem:'char-hem.glb?v=22'};
 const MODEL_YAW={eph3:-Math.PI/2}; // standing Smokey forward +Z like humans
 const MODEL_SCALE={jump:1.45,coby:1.45,eph3:1.7,smok3y:1.7,b3ll:1.35,bo:1.35,hem:1.35};
 function cloneSkinned(src){
@@ -561,7 +561,7 @@ function buildCharRow(rowId,isCpu){
   const row=$(rowId);row.innerHTML='';
   for(const ch of CHARS){const b=document.createElement('button');
     b.className='char-btn';b.dataset.id=ch.id;
-    b.innerHTML='<img src="adventures3d/charicon-'+ch.id+'.png" alt=""><span>'+ch.name+'</span>';
+    b.innerHTML='<img src="adventures3d/charicon-'+ch.id+'.png?v=22" alt=""><span>'+ch.name+'</span>';
     b.onclick=()=>{if(isCpu){selCpu=ch.id;setSprite(cpuSpr,ch.id,'CPU');}
       else{selYou=ch.id;setSprite(playerSpr,ch.id,'YOU');}
       syncCharRows();};
