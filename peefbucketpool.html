@@ -482,8 +482,8 @@ const rackTex={};for(const c in COLORS)rackTex[c]=markerSideTex(COLORS[c].css,c.
 /* ---------- 3D model players (same models as QU33PH WORLD) ---------- */
 const texLoader=new THREE.TextureLoader();
 const gltfLoader=new GLTFLoader();gltfLoader.setMeshoptDecoder(MeshoptDecoder);
-const MODEL_FILE={jump:'char-qu33ph.glb?v=23',coby:'char-coby.glb?v=23',eph3:'char-ephe.glb?v=23',
- smok3y:'smokey-standing.glb?v=23',b3ll:'char-b3ll.glb?v=23',bo:'char-bo.glb?v=23',hem:'char-hem.glb?v=23'};
+const MODEL_FILE={jump:'char-qu33ph.glb?v=27',coby:'char-coby.glb?v=27',eph3:'char-ephe.glb?v=27',
+ smok3y:'smokey-standing.glb?v=27',b3ll:'char-b3ll.glb?v=27',bo:'char-bo.glb?v=27',hem:'char-hem.glb?v=27'};
 const MODEL_YAW={eph3:-Math.PI/2}; // standing Smokey forward +Z like humans
 const MODEL_SCALE={jump:1.45,coby:1.45,eph3:1.7,smok3y:1.7,b3ll:1.35,bo:1.35,hem:1.35};
 function cloneSkinned(src){
@@ -561,7 +561,7 @@ function buildCharRow(rowId,isCpu){
   const row=$(rowId);row.innerHTML='';
   for(const ch of CHARS){const b=document.createElement('button');
     b.className='char-btn';b.dataset.id=ch.id;
-    b.innerHTML='<img src="adventures3d/charicon-'+ch.id+'.png?v=23" alt=""><span>'+ch.name+'</span>';
+    b.innerHTML='<img src="adventures3d/charicon-'+ch.id+'.png?v=27" alt=""><span>'+ch.name+'</span>';
     b.onclick=()=>{if(isCpu){selCpu=ch.id;setSprite(cpuSpr,ch.id,'CPU');}
       else{selYou=ch.id;setSprite(playerSpr,ch.id,'YOU');}
       syncCharRows();};
@@ -578,7 +578,65 @@ setSprite(playerSpr,selYou,'YOU');setSprite(cpuSpr,selCpu,'CPU');syncCharRows();
 
 /* ---------- roll animation: arm swing / paw swipe / wing push ---------- */
 const ROLL_KIND={jump:'human',coby:'human',eph3:'cat',smok3y:'cat',b3ll:'chicken',bo:'chicken',hem:'chicken'};
-let pendingShot=null;
+/* ---------- throw contact: marker held in hand/paw/wing, thrown ---------- */
+const GRIP={jump:['armR',-.22,-.63,0],coby:['armR',-.22,-.63,0],
+ eph3:['legFR',0,-.45,.03],smok3y:['pawFL',0,-.1,.08],
+ b3ll:['wingR',-.22,-.45,-.1],bo:['wingR',-.22,-.45,-.1],hem:['wingR',-.22,-.45,-.1]};
+let throwState=null;
+function gripPos(p,out){const g=GRIP[p.id],bone=g&&p.bones[g[0]];
+  if(bone){out.set(g[1],g[2],g[3]);return bone.localToWorld(out);}
+  out.copy(p.group.position);out.y+=1.6;return out;}
+function startGrab(who){const cue=who==='you'?cueYou:cueCpu;
+  const p=who==='you'?playerSpr:cpuSpr;
+  if(!cue||!cue.active||cue.falling)return;
+  if(throwState&&throwState.cue===cue){
+    if(throwState.stage==='return'){throwState.stage='grab';throwState.t=0;
+      throwState.from=cue.mesh.outer.position.clone();}
+    return;}
+  throwState={cue,p,who,stage:'grab',t:0,from:cue.mesh.outer.position.clone(),
+    dx:0,dz:0,speed:0,shootT:-1,landX:cue.x,landZ:cue.z,
+    relPos:new THREE.Vector3(),flyDur:.45};
+  cue.held=true;cue.vx=0;cue.vz=0;}
+function cancelGrab(who){if(throwState&&throwState.who===who&&throwState.shootT<0){
+  throwState.stage='return';throwState.t=0;
+  throwState.from=throwState.cue.mesh.outer.position.clone();}}
+const _grip=new THREE.Vector3(),_held=new THREE.Vector3(),_land=new THREE.Vector3();
+function updateThrow(dt){if(!throwState)return;const ts=throwState,cue=ts.cue;
+  if(ts.shootT>=0)ts.shootT+=dt;
+  if(ts.p.obj)ts.p.obj.updateWorldMatrix(true,true);
+  gripPos(ts.p,_grip);
+  let dirx=ts.dx,dirz=ts.dz;
+  if(!dirx&&!dirz){dirx=-ts.p.group.position.x;dirz=-ts.p.group.position.z;
+    const l=Math.hypot(dirx,dirz)||1;dirx/=l;dirz/=l;}
+  _held.copy(_grip);const _cat=ROLL_KIND[ts.p.id]==='cat',_fwd=_cat?.52:.24;
+  _held.x+=dirx*_fwd;_held.z+=dirz*_fwd;_held.y+=_cat?.34:.04;
+  const pos=cue.mesh.outer.position;
+  cue.mesh.outer.rotation.y=Math.atan2(-dirx,-dirz);
+  if(ts.stage==='grab'){ts.t+=dt/.2;const k=Math.min(1,ts.t),e=k*k*(3-2*k);
+    pos.lerpVectors(ts.from,_held,e);pos.y+=Math.sin(k*Math.PI)*.55;
+    if(k>=1)ts.stage='held';}
+  else if(ts.stage==='held'){pos.lerp(_held,Math.min(1,dt*40));}
+  else if(ts.stage==='return'){ts.t+=dt/.28;const k=Math.min(1,ts.t),e=k*k*(3-2*k);
+    _land.set(cue.x,MARKER_Y,cue.z);pos.lerpVectors(ts.from,_land,e);
+    pos.y+=Math.sin(k*Math.PI)*.5;
+    if(k>=1){cue.held=false;throwState=null;pos.copy(_land);}return;}
+  else if(ts.stage==='fly'){ts.t+=dt/ts.flyDur;const k=Math.min(1,ts.t);
+    _land.set(ts.landX,MARKER_Y,ts.landZ);
+    pos.lerpVectors(ts.relPos,_land,k);
+    pos.y+=Math.sin(k*Math.PI)*(0.85+ts.flyDur*1.4);
+    cue.mesh.inner.rotation.x-=dt*15;
+    if(k>=1){cue.x=ts.landX;cue.z=ts.landZ;cue.held=false;
+      cue.vx=ts.dx*ts.speed;cue.vz=ts.dz*ts.speed;
+      pos.copy(_land);clickSnd(6);throwState=null;}
+    return;}
+  // grab/held: marker gripped, slight tilt in the appendage
+  cue.mesh.inner.rotation.x+=(0.35-cue.mesh.inner.rotation.x)*Math.min(1,dt*10);
+  // release at the swing-forward moment: marker leaves the appendage
+  if(ts.shootT>=0.24&&(ts.stage==='held'||ts.stage==='grab')){
+    ts.stage='fly';ts.t=0;ts.relPos.copy(pos);
+    const d=Math.hypot(ts.landX-pos.x,ts.landZ-pos.z);
+    ts.flyDur=clamp(d/8.5,.3,.55);beep(520,.12,'triangle',.07);}
+}
 function startRoll(p,dx,dz,power){p.aimWind=null;
   p.roll={t:0,dur:0.78,dx,dz,power:clamp(power,0,1)};}
 function rollPose(p){
@@ -624,15 +682,15 @@ function applyRollPose(p,dt){
     boneRot(p,'head',sw*0.12,-sw*0.15,0);
   }else if(kind==='cat'){
     if(p.id==='smok3y'){ // standing quadruped, Ephe-style paw swipe (v21)
-      boneRot(p,'upperFL',-sw*0.95,0,0);
+      boneRot(p,'upperFL',-sw*0.6,0,0);
       boneRot(p,'lowerFL',Math.max(0,sw)*0.35,0,0);
       boneRot(p,'pawFL',-sw*0.25,0,0);
       boneRot(p,'upperFR',sw*0.3,0,0);
       boneRot(p,'spine',-sw*0.22,sw*0.1,0);boneRot(p,'head',sw*0.18,0,0);
       boneRot(p,'tail1',0,sw*0.6,0);
     }else{ // Ephe quadruped rig: front paw swipe
-      boneRot(p,'legFL',-sw*1.05,0,0);
-      boneRot(p,'legFR',sw*0.3,0,0);
+      boneRot(p,'legFR',-sw*0.68,0,0);
+      boneRot(p,'legFL',sw*0.3,0,0);
       boneRot(p,'spine',-sw*0.22,sw*0.1,0);boneRot(p,'head',sw*0.18,0,0);
       boneRot(p,'tail',0,sw*0.6,0);
     }
@@ -661,7 +719,7 @@ function makeBall(kind,color,x,z){
 }
 function rackUp(){
   for(const b of balls)scene.remove(b.mesh.outer);
-  balls=[];scoreYou=0;scoreCpu=0;turn='you';submitted=false;
+  balls=[];throwState=null;scoreYou=0;scoreCpu=0;turn='you';submitted=false;
   cueYou=makeBall('you',null,-3.0,-0.62);
   cueCpu=makeBall('cpu',null,-3.0,0.62);
   let i=0;
@@ -724,7 +782,7 @@ function stepPhysics(dt){
   const steps=Math.max(1,Math.ceil(dt/(1/240))), h=dt/steps;
   for(let s=0;s<steps;s++){
     for(const b of balls){
-      if(!b.active||b.falling)continue;
+      if(!b.active||b.falling||b.held)continue;
       b.x+=b.vx*h;b.z+=b.vz*h;
       // bucket capture first
       let captured=false;
@@ -744,8 +802,8 @@ function stepPhysics(dt){
         if(ns<0.08){b.vx=0;b.vz=0;}else{b.vx*=ns/sp;b.vz*=ns/sp;}}
     }
     // marker-marker elastic collisions
-    for(let i=0;i<balls.length;i++){const a=balls[i];if(!a.active||a.falling)continue;
-      for(let j=i+1;j<balls.length;j++){const b=balls[j];if(!b.active||b.falling)continue;
+    for(let i=0;i<balls.length;i++){const a=balls[i];if(!a.active||a.falling||a.held)continue;
+      for(let j=i+1;j<balls.length;j++){const b=balls[j];if(!b.active||b.falling||b.held)continue;
         let dx=b.x-a.x,dz=b.z-a.z;const d2=dx*dx+dz*dz,min=R*2;
         if(d2>=min*min||d2===0)continue;
         const d=Math.sqrt(d2);dx/=d;dz/=d;
@@ -765,14 +823,14 @@ function pocketBall(b,bk){
     else shotOppPocketed=true;
   }
 }
-function allSettled(){return balls.every(b=>!b.active||(!b.falling&&b.vx===0&&b.vz===0));}
+function allSettled(){return balls.every(b=>!b.active||(!b.falling&&!b.held&&b.vx===0&&b.vz===0));}
 function respot(b){
   const spots=[[-3.0,b.kind==='you'?-0.62:0.62],[-3.0,0],[-3.6,0],[-2.4,0],[-3.0,-1.2],[-3.0,1.2],[0,0]];
   for(const [x,z] of spots){
     if(balls.every(o=>o===b||!o.active||Math.hypot(o.x-x,o.z-z)>R*2.2)){
       b.x=x;b.z=z;break;}
   }
-  b.vx=0;b.vz=0;b.falling=0;b.active=true;b.mesh.outer.visible=true;
+  b.vx=0;b.vz=0;b.falling=0;b.active=true;b.held=false;b.mesh.outer.visible=true;
   b.mesh.outer.position.set(b.x,MARKER_Y,b.z);b.mesh.outer.scale.setScalar(1);
 }
 
@@ -783,7 +841,10 @@ function shoot(who,dx,dz,power){
   dx/=len;dz/=len;
   const speed=2.1+clamp(power,0,1)*9.4;
   cue.vx=0;cue.vz=0;
-  pendingShot={cue,dx,dz,speed,delay:0.24}; // ball launches at arm/paw/wing release
+  startGrab(who); // marker in hand/paw/wing through windup, thrown at release
+  if(throwState&&throwState.cue===cue){throwState.dx=dx;throwState.dz=dz;
+    throwState.speed=speed;throwState.shootT=0;
+    throwState.landX=cue.x;throwState.landZ=cue.z;}
   startRoll(who==='you'?playerSpr:cpuSpr,dx,dz,power);
   shotPocketed=[];shotScratch=false;shotOppPocketed=false;
   phase='rolling';hideAim();updateHud();
@@ -898,7 +959,7 @@ function cpuShoot(){
   if(phase!=='cpuWait')return;
   const plan=cpuPlan();if(!plan){phase='aim';turn='you';updateHud();return;}
   showAim(cueCpu,plan.dx,plan.dz,plan.power);
-  cpuSpr.aimWind={dx:plan.dx,dz:plan.dz,power:plan.power};
+  cpuSpr.aimWind={dx:plan.dx,dz:plan.dz,power:plan.power};startGrab('cpu');
   banner('CPU AIMING…');
   cpuTimer=setTimeout(()=>{if(phase==='cpuWait')shoot('cpu',plan.dx,plan.dz,plan.power);},650);
 }
@@ -927,7 +988,7 @@ gl.addEventListener('pointermove',e=>{
   const dist=Math.hypot(dxPx,dyPx),power=clamp(dist/280,0,1);
   const dir=screenToWorldDir(dxPx,dyPx);
   if(dir&&dist>12){showAim(cueYou,dir.dx,dir.dz,power);
-    playerSpr.aimWind={dx:dir.dx,dz:dir.dz,power};
+    playerSpr.aimWind={dx:dir.dx,dz:dir.dz,power};startGrab('you');
     $('powerWrap').classList.add('on');$('powerFill').style.width=(power*100)+'%';
     hint(power<0.25?'KEEP SWIPING…':power<0.65?'RELEASE TO ROLL':'FULL SEND!');}
 });
@@ -937,10 +998,10 @@ function endDrag(e){
   const dist=Math.hypot(dxPx,dyPx),power=clamp(dist/280,0,1);
   const dir=screenToWorldDir(dxPx,dyPx);drag=null;hideAim();
   if(phase==='aim'&&turn==='you'&&dir&&power>0.09)shoot('you',dir.dx,dir.dz,power);
-  else if(phase==='aim'){playerSpr.aimWind=null;hint('SWIPE TO ROLL YOUR MARKER');}
+  else if(phase==='aim'){playerSpr.aimWind=null;cancelGrab('you');hint('SWIPE TO ROLL YOUR MARKER');}
 }
 gl.addEventListener('pointerup',endDrag);
-gl.addEventListener('pointercancel',()=>{drag=null;hideAim();playerSpr.aimWind=null;});
+gl.addEventListener('pointercancel',()=>{drag=null;hideAim();playerSpr.aimWind=null;cancelGrab('you');});
 
 /* ---------- main loop ---------- */
 rackUp();banner('PEEF BUCKETS POOL');hint('PICK YOUR PLAYER');
@@ -949,12 +1010,9 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=clamp((now-lastT)/1000,0,0.25);lastT=now;
   for(const u of holoUniforms)u.uTime.value=now*0.001;
-  if(pendingShot){pendingShot.delay-=dt;
-    if(pendingShot.delay<=0){pendingShot.cue.vx=pendingShot.dx*pendingShot.speed;
-      pendingShot.cue.vz=pendingShot.dz*pendingShot.speed;pendingShot=null;}}
   if(phase==='rolling'){
     stepPhysics(dt);
-    if(!pendingShot&&allSettled()){settleWait+=dt;if(settleWait>0.35){settleWait=0;resolveShot();}}
+    if(allSettled()){settleWait+=dt;if(settleWait>0.35){settleWait=0;resolveShot();}}
     else settleWait=0;
   }
   // falling into buckets: drop + shrink; rack marker = PEEF!, cue handled in resolveShot
@@ -968,7 +1026,7 @@ function frame(now){
       b.mesh.inner.rotation.x+=dt*9;
       if(k>=1){b.active=false;b.mesh.outer.visible=false;
         if(b.kind==='rack')popup(b.fallBucket.vx,b.fallBucket.vz,'PEEF! +'+b.pts,'peef');}
-    }else if(b.active){
+    }else if(b.active&&!b.held){
       const sp=Math.hypot(b.vx,b.vz);
       if(sp>0.01){
         const targetYaw=Math.atan2(-b.vx,-b.vz);
@@ -994,6 +1052,7 @@ function frame(now){
     if(p.mixer)p.mixer.update(dt);
     applyRollPose(p,dt);
   }
+  updateThrow(dt);
   // slight aim camera shift toward the active cue
   const cue=turn==='you'?cueYou:cueCpu;
   const shift=(phase==='aim'||phase==='cpuWait')&&cue?0.14:0;
@@ -1020,12 +1079,18 @@ window.__pool={
   hideIntro:()=>$('intro').classList.add('hidden'),
   freezeRoll:(who,u,power=0.9,dx=1,dz=0)=>{const p=who==='you'?playerSpr:cpuSpr;
     startRoll(p,dx,dz,power);p.roll.t=u*p.roll.dur;p.rollFrozen=true;
+    startGrab(who);if(throwState){throwState.dx=dx;throwState.dz=dz;
+      throwState.stage='held';throwState.shootT=-1;}
     if(p.obj){let t=Math.atan2(dx,dz)+(MODEL_YAW[p.id]||0),td=t-p.baseYaw;while(td>Math.PI)td-=Math.PI*2;while(td<-Math.PI)td+=Math.PI*2;p.obj.rotation.y=p.baseYaw+clamp(td,-0.6,0.6);}},
   unfreezeRoll:()=>{playerSpr.rollFrozen=false;cpuSpr.rollFrozen=false;
-    playerSpr.roll=null;cpuSpr.roll=null;},
+    playerSpr.roll=null;cpuSpr.roll=null;
+    if(throwState&&throwState.shootT<0)cancelGrab(throwState.who);},
   rollState:()=>({you:playerSpr.roll?+(playerSpr.roll.t/playerSpr.roll.dur).toFixed(2):null,
     cpu:cpuSpr.roll?+(cpuSpr.roll.t/cpuSpr.roll.dur).toFixed(2):null,
-    pending:!!pendingShot,
+    pending:!!(throwState&&throwState.shootT>=0),
+    throw:throwState?{stage:throwState.stage,who:throwState.who,
+      cuePos:throwState.cue.mesh.outer.position.toArray().map(v=>+v.toFixed(2)),
+      grip:gripPos(throwState.p,new THREE.Vector3()).toArray().map(v=>+v.toFixed(2))}:null,
     youBones:Object.keys(playerSpr.bones),cpuBones:Object.keys(cpuSpr.bones),
     youYaw:playerSpr.obj?+playerSpr.obj.rotation.y.toFixed(3):null,cpuYaw:cpuSpr.obj?+cpuSpr.obj.rotation.y.toFixed(3):null,
     youBase:+playerSpr.baseYaw.toFixed(3),cpuBase:+cpuSpr.baseYaw.toFixed(3)}),
