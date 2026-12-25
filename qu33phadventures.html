@@ -882,10 +882,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=40',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=41',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=40',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=41',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -936,7 +936,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=40');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=41');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -948,7 +948,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=40');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=41');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1039,13 +1039,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=40',walk:'adventures3d/char-qu33ph.glb?v=40',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=40',walk:'adventures3d/char-coby.glb?v=40',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=40',walk:'adventures3d/char-ephe.glb?v=40',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=40',walk:'adventures3d/smokey-standing.glb?v=40',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=40',walk:'adventures3d/char-b3ll.glb?v=40',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=40',walk:'adventures3d/char-bo.glb?v=40',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=40',walk:'adventures3d/char-hem.glb?v=40',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=41',walk:'adventures3d/char-qu33ph.glb?v=41',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=41',walk:'adventures3d/char-coby.glb?v=41',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=41',walk:'adventures3d/char-ephe.glb?v=41',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=41',walk:'adventures3d/smokey-standing.glb?v=41',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=41',walk:'adventures3d/char-b3ll.glb?v=41',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=41',walk:'adventures3d/char-bo.glb?v=41',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=41',walk:'adventures3d/char-hem.glb?v=41',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1130,7 +1130,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=40" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=41" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -2854,9 +2854,9 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
  for(let i=0;i<8;i++)frBox(g,wx-.01,3.7,cz-9.2+i*2.05,.03,7.4,.035,0xcabfa9,0,false);
  for(const ty of[1.85,3.7,5.55])frBox(g,wx-.01,ty,cz-2,.03,.035,15.6,0xcabfa9,0,false);
  /* blinds, far section: pale pleated panel + fine horizontal slats */
- frBox(g,wx-.12,5.05,cz-6.25,.16,3.7,6.3,0xc9beb0,0,false);
- for(let i=0;i<34;i++)
-  frBox(g,wx-.22,3.32+i*.105,cz-6.25,.04,.035,6.3,i%2?0xb3a695:0xd8cec0,0,false);
+ frBox(g,wx-.12,4.23,cz-6.25,.16,5.34,6.3,0xc9beb0,0,false);
+ for(let i=0;i<50;i++)
+  frBox(g,wx-.22,1.72+i*.105,cz-6.25,.04,.035,6.3,i%2?0xb3a695:0xd8cec0,0,false);
  frBox(g,wx-.12,6.98,cz-6.25,.2,.22,6.5,0xe9e2d4,0,false);  /* blind header */
  /* windows, near section: black frame, 3x2 panes, road + trees */
  const treeTex=canvasTex(512,320,(gg,w,h)=>{
@@ -2870,16 +2870,18 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
    gg.beginPath();gg.arc(x,y,13+(i%5)*6,0,7);gg.fill();}
   gg.fillStyle='#3d6b32';for(let x=10;x<w;x+=34)gg.fillRect(x,h*.66,24,h*.1);
  });
- const win=new THREE.Mesh(new THREE.PlaneGeometry(5.7,3.55),
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(5.7,5.3),
   new THREE.MeshBasicMaterial({map:treeTex}));
- win.position.set(wx-.14,5.05,cz+2.6);win.rotation.y=-Math.PI/2;g.add(win);
+ win.position.set(wx-.14,4.21,cz+2.6);win.rotation.y=-Math.PI/2;g.add(win);
  for(const fz of[cz-.35,cz+1.62,cz+3.58,cz+5.55])
-  frBox(g,wx-.2,5.05,fz,.16,3.8,.24,0x101216,0,false);
- for(const fy of[3.18,5.05,6.92])
+  frBox(g,wx-.2,4.21,fz,.16,5.5,.24,0x101216,0,false);
+ for(const fy of[1.6,3.35,5.1,6.92])
   frBox(g,wx-.2,fy,cz+2.6,.16,.24,6.1,0x101216,0,false);
- /* black sill ledges under blinds + windows (the little ledge) */
- frBox(g,wx-.45,3.08,cz-6.25,.85,.2,6.5,0x101216,0,false);
- frBox(g,wx-.45,3.08,cz+2.6,.85,.2,6.1,0x101216,0,false);
+ /* black sill ledges under blinds + windows: lowered to just above
+    the counter top (1.45) — ledge top 1.56, about an inch up, so a
+    marker can hop onto the sill for a mega when the chair is up */
+ frBox(g,wx-.45,1.49,cz-6.25,.85,.14,6.5,0x101216,0,false);
+ frBox(g,wx-.45,1.49,cz+2.6,.85,.14,6.1,0x101216,0,false);
  /* counter: dark-green cabinets UNDER a white top, open shelf center */
  frBox(g,kx,.62,cz-2,2.7,1.24,14.6,0x2e5247);
  for(const dz of[-6.4,-4.1,-1.8,2.9,5.2]){              /* cabinet doors */
@@ -2907,10 +2909,10 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
   frCyl(g,chx+lx,1.65,chz+lz,.06,.45,0x2b2f36,8);
  /* mega dot: ONE red dot flat facing UP on a white index card, up on
     the black windowsill ledge at the far end of the blinds */
- frBox(g,wx-.45,3.2,cz-8.75,.62,.035,.98,0xffffff,0,false); /* index card */
+ frBox(g,wx-.45,1.58,cz-8.75,.62,.035,.98,0xffffff,0,false); /* index card */
  const dot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.02,24),
   new THREE.MeshBasicMaterial({color:0xd62f26}));
- dot.position.set(wx-.45,3.225,cz-8.75);g.add(dot);
+ dot.position.set(wx-.45,1.605,cz-8.75);g.add(dot);
  /* PEEF BUCKETS buckets ON THE GROUND to the LEFT of the counter */
  const groundBuckets=[[0x2456d6,'+200','#5ec8ff',cz-6.2,200],
                       [0xd62f26,'+50','#ff8a7a',cz-2,50],
@@ -4068,7 +4070,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=41',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -4178,7 +4180,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=41',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -4275,14 +4277,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=41',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=41',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -4304,7 +4306,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=41',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -4323,13 +4325,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=41',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=41',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=frCloneSkinned(gltf.scene);m.scale.setScalar(3.3);
@@ -4342,7 +4344,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const bones={};m.traverse(o=>{if(o.isBone)bones[o.name]=o});
   ssFx.flyer=wrap;ssFx.flyBones=bones;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=41',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -4524,7 +4526,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=40',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=41',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
