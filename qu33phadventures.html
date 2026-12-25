@@ -907,10 +907,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=46',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=47',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=46',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=47',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -961,7 +961,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=46');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=47');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -973,7 +973,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=46');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=47');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1064,13 +1064,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=46',walk:'adventures3d/char-qu33ph.glb?v=46',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=46',walk:'adventures3d/char-coby.glb?v=46',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=46',walk:'adventures3d/char-ephe.glb?v=46',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=46',walk:'adventures3d/smokey-standing.glb?v=46',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=46',walk:'adventures3d/char-b3ll.glb?v=46',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=46',walk:'adventures3d/char-bo.glb?v=46',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=46',walk:'adventures3d/char-hem.glb?v=46',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=47',walk:'adventures3d/char-qu33ph.glb?v=47',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=47',walk:'adventures3d/char-coby.glb?v=47',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=47',walk:'adventures3d/char-ephe.glb?v=47',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=47',walk:'adventures3d/smokey-standing.glb?v=47',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=47',walk:'adventures3d/char-b3ll.glb?v=47',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=47',walk:'adventures3d/char-bo.glb?v=47',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=47',walk:'adventures3d/char-hem.glb?v=47',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1155,7 +1155,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=46" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=47" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -2318,12 +2318,12 @@ function peefStart(game){
  document.getElementById('peefPrompt').classList.remove('show');PEEF.shown=false;
  const pb=document.getElementById('poolPlayBtn');pb.classList.remove('show');PEEF.poolShown=false;
  const jb=document.getElementById('jumpPlayBtn');if(jb){jb.classList.remove('show');PEEF.jumpShown=false}
- if(game==='jumpcab'){document.body.classList.add('jumpcab');jumpCabReset();
-  showHint('QU33PH JUMP — ◀ ▶ to move, JUMP to jump. Climb forever, dodge the markers!');
-  peefHud('🕹️ QU33PH JUMP · 0 · BEST '+PEEF.jump.best)}
+ if(game==='jumpcab'){document.body.classList.add('jumpcab');PEEF.jump.mode='menu';PEEF.jump.sel=0;PEEF.jump.over=false;PEEF.jump.started=false;jumpCabDraw(false);
+  showHint('QU33PH JUMP — ◀ ▶ pick a mode, JUMP to play: COMBO · JUMP · RUN · FLAP');
+  peefHud('🕹️ QU33PH JUMP · pick a mode')}
  else if(game==='pool')peefPoolRack();
  else if(game==='buckets'){PEEF.throws=0;PEEF.score=0;PEEF.throwOn=true;
-  showHint('PEEF BUCKETS — swipe UP the counter to the buckets on the floor at its left! Harder = farther. Blue +200 · Red +50 · Green +100');
+  showHint('PEEF BUCKETS — roll the marker UP the counter and off its left edge into the floor buckets — peefing on purpose! Harder = farther bucket. Blue +200 · Red +50 · Green +100');
   peefHud('🪣 PEEF BUCKETS · 0 pts · 5 throws')}
  else{PEEF.orig={markers:[],idx:0,score:0,round:1,colors:PEEF.orig.colors,names:PEEF.orig.names};
   for(const m of PEEF.origMeshes||[])m.visible=false;
@@ -2470,11 +2470,11 @@ function peefOrigThrow(dx,dy){
  const col=O.colors[O.idx];
  if(!PEEF.origMeshes)PEEF.origMeshes=O.colors.map(c=>peefMarkerMesh(c));
  const mesh=PEEF.origMeshes[O.idx];mesh.visible=true;
- const start=peefHand(currentPlayer(),{x:62.26,y:1.7,z:815.6});
+ const start=peefHand(currentPlayer(),{x:62.26,y:2.15,z:814.0});
  mesh.position.set(start.x,start.y,start.z);
  const p=Math.min(1,Math.max(.15,-dy/460));
  PEEF.flying={t0:elapsed,dur:.45,x0:start.x,y0:start.y,z0:start.z,
-  x1:62.26,y1:1.62,z1:810.5,orig:{mesh,vx:dx/60,vz:-(3.5+p*7.5)}};
+  x1:62.26,y1:2.02,z1:810.5,orig:{mesh,vx:dx/60,vz:-(3.5+p*7.5)}};
 }
 function peefOrigStep(dt){
  const O=PEEF.orig;let moving=false;
@@ -2483,7 +2483,7 @@ function peefOrigStep(dt){
   if(m.x<61.51){m.x=61.51;m.vx=Math.abs(m.vx)*.7}
   if(m.x>63.01){m.x=63.01;m.vx=-Math.abs(m.vx)*.7}
   if(m.z<799.8){m.z=799.8;m.vz=Math.abs(m.vz)*.55}
-  if(m.z>812.2){m.z=812.2;m.vz=-Math.abs(m.vz)*.55}
+  if(m.z>812.6){m.z=812.6;m.vz=-Math.abs(m.vz)*.55}
   /* chair obstacle on the counter */
   const dx=m.x-62.26,dz=m.z-801.2,d=Math.hypot(dx,dz);
   if(d<.95&&d>0){m.x=60.4+dx/d*.95;m.z=801.2+dz/d*.95;
@@ -2494,7 +2494,7 @@ function peefOrigStep(dt){
     const dot=(m.vx-n.vx)*ddx+(m.vz-n.vz)*ddz;
     if(dot<0){m.vx-=dot*ddx;m.vz-=dot*ddz;n.vx+=dot*ddx;n.vz+=dot*ddz;n.stopped=false}}}
   if(Math.hypot(m.vx,m.vz)<.22){m.vx=m.vz=0;m.stopped=true}
-  m.mesh.position.set(m.x,1.62,m.z);
+  m.mesh.position.set(m.x,2.02,m.z);
   m.mesh.rotation.y=Math.atan2(m.vx,m.vz||-.001);
  }
  if(O.idx>=3&&!moving&&!PEEF.flying&&!O.scored){
@@ -2541,11 +2541,12 @@ function peefGameStep(dt){
    const o=PEEF.jumpBtns[name],p=Math.max(J.pressT[name],J.held[name]?.8:0);
    o.mesh.position.y=o.baseY-.05*p;o.mat.emissiveIntensity=.15+p*1.1;}
  }else{
-  peefPlaceChar(selChar,62.26,816.3,0); /* behind counter, original angle */
+  peefPlaceChar(selChar,62.26,814.6,0); /* standing room: counter end 813.1, arcade 815.5 */
   const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
  }
  /* flying throw (hand -> game) */
- if(PEEF.flying){
+ if(PEEF.flying&&PEEF.flying.roll)peefRollStep(dt);
+ else if(PEEF.flying){
   const f=PEEF.flying,t=Math.min(1,(elapsed-f.t0)/f.dur);
   const mesh=f.pool?f.pool.cue.mesh:f.orig?f.orig.mesh:PEEF.mesh;
   /* pool: first 45% is the windup, marker held in hand/paw/wing,
@@ -2612,7 +2613,7 @@ function peefPromptUpdate(px,pz){
   const jb0=document.getElementById('jumpPlayBtn');
   if(jb0){jb0.classList.remove('show');PEEF.jumpShown=false}return}
  const nearTable=FR.walk.on&&Math.hypot(px-(PEEF.cx-8),pz-(PEEF.cz-1))<8.2;
- const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx+10.4),pz-(PEEF.cz-2))<6.6;
+ const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx+10.4),pz-(PEEF.cz+1))<7.5;
  const nearJump=FR.walk.on&&Math.hypot(px-59.6,pz-816.9)<5.8;
  const jb=document.getElementById('jumpPlayBtn');
  const showJump=nearJump&&FR.active;
@@ -2674,11 +2675,28 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
  solid(ax,az,1.05,1.5,4.3);
  jumpCabDraw(true);
 }
-function jumpCabReset(){
- const J=PEEF.jump;J.x=192;J.y=430;J.vx=0;J.vy=0;J.face=1;J.onGround=true;
- J.airJumps=0;J.camY=0;J.score=0;J.coins=0;J.over=false;J.started=true;
- J.move=0;J.jumpQ=false;J.acc=0;J.startY=430;J.bestY=430;
- J.best=parseInt(localStorage.getItem('qu33phJumpCabBest_'+selChar)||'0',10)||0;
+const JUMP_MODES=[
+ {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
+ {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
+ {id:'run',name:'RUN',blurb:'endless runner — leap the markers'},
+ {id:'flap',name:'FLAP',blurb:'thread the pipes forever'}];
+function jumpBestKey(mode){return 'qu33phJumpCabBest_'+selChar+'_'+mode}
+function jumpCabReset(mode){
+ const J=PEEF.jump;J.mode=mode||J.mode||'jump';
+ J.x=192;J.y=430;J.vx=0;J.vy=0;J.face=1;J.onGround=true;
+ J.airJumps=0;J.camY=0;J.camX=0;J.score=0;J.coins=0;J.over=false;J.started=true;
+ J.move=0;J.jumpQ=false;J.acc=0;J.startY=430;J.bestY=430;J.t=0;
+ J.phase=J.mode==='combo'?'climb':J.mode;J.phaseT=0;J.cycle=0;
+ J.best=parseInt(localStorage.getItem(jumpBestKey(J.mode))||'0',10)||0;
+ J.plats=[];J.obs=[];J.coinList=[];J.pipes=[];J.mega=null;J.chairPad=null;
+ if(J.mode==='flap')jumpFlapInit();
+ else if(J.mode==='run')jumpRunInit();
+ else jumpClimbInit();
+ jumpCabDraw(false);
+}
+function jumpClimbInit(){
+ const J=PEEF.jump;
+ J.x=192;J.y=430;J.vy=0;J.camY=0;J.startY=430;J.bestY=430;
  J.plats=[{x:40,y:468,w:304,ground:true}];J.obs=[];J.coinList=[];J.genY=468;
  let x=192;
  while(J.genY>-520){J.genY-=58+Math.random()*22;
@@ -2691,7 +2709,51 @@ function jumpCabReset(){
    J.obs.push({x:x+w/2,y:J.genY,w:20,h:36,col:['#d62f26','#1fae4e','#2456d6'][Math.floor(Math.random()*3)]});
   else if(Math.random()<.45)J.coinList.push({x:x+w/2,y:J.genY-30,got:false});
  }
- jumpCabDraw(false);
+}
+function jumpRunInit(){
+ const J=PEEF.jump;
+ J.x=90;J.y=403;J.vy=0;J.camX=0;J.camY=0;J.genX=0;J.groundY=430;
+ J.plats=[{x:-60,y:430,w:560,ground:true}];J.obs=[];J.coinList=[];J.genX=500;
+ jumpRunGen();
+}
+function jumpRunGen(){
+ const J=PEEF.jump;
+ while(J.genX<J.camX+900){
+  const gap=54+Math.random()*46;
+  J.genX+=gap;
+  J.groundY=Math.max(330,Math.min(448,J.groundY+(Math.random()-.5)*56));
+  const w=210+Math.random()*230;
+  J.plats.push({x:J.genX,y:J.groundY,w,ground:true});
+  const n=1+(Math.random()<.4?1:0);
+  for(let i=0;i<n;i++){
+   const ox=J.genX+70+Math.random()*(w-130);
+   J.obs.push({x:ox,y:J.groundY,w:20,h:36,
+    col:['#d62f26','#1fae4e','#2456d6'][Math.floor(Math.random()*3)],
+    patrol:Math.random()<.35,minX:ox-44,maxX:ox+44,
+    vx:(Math.random()<.5?-1:1)*(.7+Math.random()*.7)});}
+  if(Math.random()<.6)J.coinList.push({x:J.genX+w/2,y:J.groundY-78,got:false});
+  J.genX+=w;
+ }
+ J.plats=J.plats.filter(p=>p.x+p.w>J.camX-120);
+ J.obs=J.obs.filter(o=>o.x>J.camX-120);
+ J.coinList=J.coinList.filter(c=>c.x>J.camX-120);
+}
+function jumpFlapInit(){
+ const J=PEEF.jump;
+ J.x=112;J.y=256;J.vy=0;J.camX=0;J.camY=0;J.pipes=[];J.passed=0;
+ for(let i=0;i<5;i++)J.pipes.push({x:430+i*196,gapY:150+Math.random()*210,passed:false});
+}
+function jumpChairInit(){
+ /* combo chair-launch flight: bounce off the red chair, thread the
+    MEGA, land on the far counter — like the original combo mode */
+ const J=PEEF.jump;
+ J.x=70;J.y=403;J.vy=0;J.camX=0;J.camY=0;
+ J.plats=[{x:-40,y:430,w:300,ground:true},
+  {x:196,y:430,w:64,chair:true},
+  {x:400,y:380,w:280,ground:true},
+  {x:760,y:430,w:420,ground:true}];
+ J.obs=[];J.coinList=[{x:290,y:300,got:false},{x:380,y:280,got:false}];
+ J.mega={x:330,y:262,hit:false};J.chairPad=J.plats[1];J.genX=1180;J.groundY=430;
 }
 function jumpCabGen(){
  const J=PEEF.jump;
@@ -2714,48 +2776,115 @@ function jumpCabGen(){
 function jumpCabOver(){
  const J=PEEF.jump;J.over=true;
  if(J.score>J.best){J.best=J.score;
-  try{localStorage.setItem('qu33phJumpCabBest_'+selChar,String(J.best))}catch(e){}}
+  try{localStorage.setItem(jumpBestKey(J.mode),String(J.best))}catch(e){}}
  peefHud('🕹️ QU33PH JUMP · '+J.score+' · BEST '+J.best);
- showHint('Game over — '+J.score+'! Press JUMP to play again, EXIT GAME to step away.');
+ showHint('Game over — '+J.score+'! JUMP = retry, ◀ ▶ = mode menu, EXIT GAME to step away.');
 }
 function jumpCabStep(dt){
  const J=PEEF.jump,ab=JUMP_ABIL[selChar]||JUMP_ABIL.jump;
  for(const k in J.pressT)J.pressT[k]=Math.max(0,J.pressT[k]-dt*5);
+ if(J.mode==='menu'){jumpCabDraw(false);return}
  if(J.over){jumpCabDraw(false);return}
  J.acc+=dt;const h=1/60;let n=0;
- while(J.acc>=h&&n++<5){J.acc-=h;J.t=(J.t||0)+1;
-  for(const pl of J.plats)if(pl.amp!=null){
-   const nx=pl.baseX+Math.sin(J.t*pl.spd+pl.phase)*pl.amp;pl.dx=nx-pl.x;pl.x=nx}
-  J.move=(J.held.right?1:0)-(J.held.left?1:0);
-  J.vx=J.move*3.4*ab.speed;if(J.move)J.face=J.move;
-  if(J.onGround)J.airJumps=0;
-  if(J.jumpQ){J.jumpQ=false;
-   if(J.onGround){J.vy=-10.4*ab.jump;J.onGround=false}
-   else if(ab.air>J.airJumps){J.airJumps++;J.vy=-10.4*ab.jump*.94}}
-  J.vy+=.58*ab.grav;if(J.vy>15*ab.grav)J.vy=15*ab.grav;
-  const prevBottom=J.y+27;
-  J.x+=J.vx;J.y+=J.vy;
-  if(J.x<14)J.x=14;if(J.x>370)J.x=370;
-  J.onGround=false;
-  if(J.vy>=0){const nb=J.y+27;
-   for(const pl of J.plats){
-    if(J.x+6>pl.x&&J.x-6<pl.x+pl.w&&nb>=pl.y&&prevBottom<=pl.y+9){
-     J.y=pl.y-27;J.vy=0;J.onGround=true;if(pl.dx)J.x+=pl.dx;break}}}
-  if(J.y<J.bestY)J.bestY=J.y;
-  J.score=Math.max(0,Math.floor((J.startY-J.bestY)/13));
-  /* camera follows up only, deadzone like the original */
-  const topB=J.camY+512*.36;
-  if(J.y<topB)J.camY+=(J.y-topB)*.18;
-  jumpCabGen();
-  for(const o of J.obs){
-   if(J.x+7>o.x-o.w/2&&J.x-7<o.x+o.w/2&&J.y+27>o.y-o.h&&J.y-27<o.y-2){
-    jumpCabOver();break}}
-  if(J.over)break;
-  for(const c of J.coinList)if(!c.got&&Math.abs(J.x-c.x)<18&&Math.abs(J.y-c.y)<20){
-   c.got=true;J.coins++}
-  if(J.y-J.camY>620){jumpCabOver();break}
+ while(J.acc>=h&&n++<5){J.acc-=h;J.t=(J.t||0)+1;J.phaseT=(J.phaseT||0)+h;
+  const phase=J.mode==='combo'?J.phase:J.mode;
+  if(phase==='flap'){
+   if(J.jumpQ){J.jumpQ=false;J.vy=-8.6*Math.sqrt(ab.jump)}
+   J.vy+=.46*ab.grav;if(J.vy>11)J.vy=11;
+   J.y+=J.vy;J.face=1;
+   const sp=3.1*ab.speed;
+   for(const p of J.pipes){p.x-=sp;
+    if(!p.passed&&p.x+34<J.x){p.passed=true;J.passed=(J.passed||0)+1;
+     if(J.mode!=='combo')J.score=J.passed;else J.score+=5}}
+   if(J.pipes.length&&J.pipes[0].x<-70)J.pipes.shift();
+   const last=J.pipes[J.pipes.length-1];
+   if(!last||last.x<384+40)J.pipes.push({x:(last?last.x:430)+196,
+    gapY:140+Math.random()*230,passed:false});
+   for(const p of J.pipes){
+    if(J.x+13>p.x&&J.x-13<p.x+62&&(J.y-22<p.gapY-76||J.y+22>p.gapY+76)){
+     jumpCabOver();break}}
+   if(J.over)break;
+   if(J.y>492||J.y<20){jumpCabOver();break}
+   if(J.mode==='combo'&&J.phaseT>16){J.phase='climb';J.phaseT=0;J.cycle++;
+    const sc=J.score,cn=J.coins;jumpClimbInit();J.score=sc;J.coins=cn}
+  }else if(phase==='run'||phase==='chair'){
+   const sp=(phase==='chair'?3.6:4.1)*ab.speed;
+   J.camX+=sp;J.x+=sp;
+   J.move=(J.held.right?1:0)-(J.held.left?1:0);
+   if(J.onGround)J.airJumps=0;
+   if(J.jumpQ){J.jumpQ=false;
+    if(J.onGround){J.vy=-10.4*ab.jump;J.onGround=false}
+    else if(ab.air>J.airJumps){J.airJumps++;J.vy=-10.4*ab.jump*.94}}
+   J.vy+=.58*ab.grav;if(J.vy>15*ab.grav)J.vy=15*ab.grav;
+   const prevBottom=J.y+27;
+   J.y+=J.vy;J.face=1;J.onGround=false;
+   if(J.vy>=0){const nb=J.y+27;
+    for(const pl of J.plats){
+     if(J.x+6>pl.x&&J.x-6<pl.x+pl.w&&nb>=pl.y&&prevBottom<=pl.y+11){
+      if(pl.chair){ /* chair launch! */
+       J.y=pl.y-27;J.vy=-13.5*ab.jump;J.onGround=false;
+       popup('CHAIR LAUNCH!','#ffd23e',50,38);
+      }else{J.y=pl.y-27;J.vy=0;J.onGround=true}
+      break}}}
+   for(const o of J.obs){
+    if(o.patrol){o.x+=o.vx;if(o.x<o.minX||o.x>o.maxX)o.vx*=-1}
+    if(J.x+7>o.x-o.w/2&&J.x-7<o.x+o.w/2&&J.y+27>o.y-o.h&&J.y-27<o.y-2){
+     jumpCabOver();break}}
+   if(J.over)break;
+   for(const c of J.coinList)if(!c.got&&Math.abs(J.x-c.x)<20&&Math.abs(J.y-c.y)<22){
+    c.got=true;J.coins++}
+   if(J.mega&&!J.mega.hit&&Math.hypot(J.x-J.mega.x,J.y-J.mega.y)<44){
+    J.mega.hit=true;J.score+=25;popup('MEGA! +25','#ffd23e',50,38)}
+   if(J.mode!=='combo')J.score=Math.max(0,Math.floor(J.camX/13));
+   else if(phase==='run')J.score+=sp/13*.16;
+   jumpRunGen();
+   if(J.y>560){jumpCabOver();break}
+   if(J.mode==='combo'&&phase==='chair'&&J.x>900){
+    J.phase='flap';J.phaseT=0;const sc=Math.floor(J.score),cn=J.coins;
+    jumpFlapInit();J.score=sc;J.coins=cn}
+   else if(J.mode==='combo'&&phase==='run'&&J.phaseT>18){
+    J.phase='chair';J.phaseT=0;const sc=Math.floor(J.score),cn=J.coins;
+    jumpChairInit();J.score=sc;J.coins=cn}
+  }else{ /* climb (jump mode + combo climb phase) */
+   for(const pl of J.plats)if(pl.amp!=null){
+    const nx=pl.baseX+Math.sin(J.t*pl.spd+pl.phase)*pl.amp;pl.dx=nx-pl.x;pl.x=nx}
+   J.move=(J.held.right?1:0)-(J.held.left?1:0);
+   J.vx=J.move*3.4*ab.speed;if(J.move)J.face=J.move;
+   if(J.onGround)J.airJumps=0;
+   if(J.jumpQ){J.jumpQ=false;
+    if(J.onGround){J.vy=-10.4*ab.jump;J.onGround=false}
+    else if(ab.air>J.airJumps){J.airJumps++;J.vy=-10.4*ab.jump*.94}}
+   J.vy+=.58*ab.grav;if(J.vy>15*ab.grav)J.vy=15*ab.grav;
+   const prevBottom=J.y+27;
+   J.x+=J.vx;J.y+=J.vy;
+   if(J.x<14)J.x=14;if(J.x>370)J.x=370;
+   J.onGround=false;
+   if(J.vy>=0){const nb=J.y+27;
+    for(const pl of J.plats){
+     if(J.x+6>pl.x&&J.x-6<pl.x+pl.w&&nb>=pl.y&&prevBottom<=pl.y+9){
+      J.y=pl.y-27;J.vy=0;J.onGround=true;if(pl.dx)J.x+=pl.dx;break}}}
+   if(J.y<J.bestY)J.bestY=J.y;
+   const climbScore=Math.max(0,Math.floor((J.startY-J.bestY)/13));
+   if(J.mode!=='combo')J.score=climbScore;
+   else J.score=Math.max(J.score,(J.comboBase||0)+climbScore);
+   const topB=J.camY+512*.36;
+   if(J.y<topB)J.camY+=(J.y-topB)*.18;
+   jumpCabGen();
+   for(const o of J.obs){
+    if(J.x+7>o.x-o.w/2&&J.x-7<o.x+o.w/2&&J.y+27>o.y-o.h&&J.y-27<o.y-2){
+     jumpCabOver();break}}
+   if(J.over)break;
+   for(const c of J.coinList)if(!c.got&&Math.abs(J.x-c.x)<18&&Math.abs(J.y-c.y)<20){
+    c.got=true;J.coins++}
+   if(J.y-J.camY>620){jumpCabOver();break}
+   if(J.mode==='combo'&&J.phaseT>18){
+    J.phase='run';J.phaseT=0;J.comboBase=Math.floor(J.score);
+    const sc=J.comboBase,cn=J.coins;jumpRunInit();J.score=sc;J.coins=cn}
+  }
  }
- peefHud('🕹️ QU33PH JUMP · '+J.score+' · 🪙 '+J.coins+' · BEST '+Math.max(J.best,J.score));
+ J.score=Math.floor(J.score);
+ const mName=(JUMP_MODES.find(m=>m.id===J.mode)||{}).name||'';
+ peefHud('🕹️ QU33PH JUMP '+mName+' · '+J.score+' · 🪙 '+J.coins+' · BEST '+Math.max(J.best,J.score));
  jumpCabDraw(false);
 }
 function jumpCabDraw(attract){
@@ -2789,16 +2918,89 @@ function jumpCabDraw(attract){
    g.save();g.translate(x,y);if(face<0)g.scale(-1,1);
    g.drawImage(img,0,sy,img.width,sh,-ww/2,-hh/2,ww,hh);g.restore();
   }else{g.fillStyle='#ffd23e';g.beginPath();g.arc(x,y,hh/3,0,7);g.fill()}};
- if(attract||!J.started){
+ if(!attract&&J.mode==='menu'){
+  g.textAlign='center';
+  g.fillStyle='#ffd23e';g.font='900 40px Arial';g.fillText('QU33PH',W/2,64);
+  g.fillStyle='#ff2e88';g.font='900 52px Arial';g.fillText('JUMP',W/2,118);
+  drawChar(W/2,168,1,false);
+  JUMP_MODES.forEach((m,i)=>{
+   const y=212+i*66,sel=(J.sel||0)===i;
+   g.fillStyle=sel?'#ffd23e':'rgba(10,12,20,.88)';
+   g.beginPath();g.roundRect(42,y,W-84,54,12);g.fill();
+   g.strokeStyle='#fff';g.lineWidth=sel?4:2;g.stroke();
+   g.fillStyle=sel?'#17102e':'#fff';g.font='900 26px Arial';g.textAlign='left';
+   g.fillText(m.name,62,y+35);
+   g.font='700 14px Arial';g.textAlign='right';
+   g.fillText('BEST '+(parseInt(localStorage.getItem(jumpBestKey(m.id))||'0',10)||0),W-58,y+24);
+   g.font='600 13px Arial';g.fillText(m.blurb,W-58,y+44);
+   g.textAlign='center';});
+  g.fillStyle='#fff';g.font='900 19px Arial';
+  g.fillText('◀ ▶ PICK MODE · JUMP = PLAY',W/2,496);
+ }else if(attract||!J.started){
   g.textAlign='center';
   g.fillStyle='#ffd23e';g.font='900 44px Arial';g.fillText('QU33PH',W/2,86);
   g.fillStyle='#ff2e88';g.font='900 58px Arial';g.fillText('JUMP',W/2,146);
   drawPlat(72,428,240);drawChar(W/2,392,1,true);
   drawMarker(66,428,'#d62f26',-.4);drawMarker(318,428,'#2456d6',.4);
   g.fillStyle='#fff';g.font='900 23px Arial';
-  g.fillText(Math.floor(elapsed*1.6)%2?'WALK UP TO PLAY':'CLIMB FOREVER!',W/2,478);
+  g.fillText(Math.floor(elapsed*1.6)%2?'WALK UP TO PLAY':'COMBO · JUMP · RUN · FLAP',W/2,478);
   g.font='700 16px Arial';g.fillStyle='#cfc6ff';
   g.fillText('◀ ▶ move · JUMP · dodge the markers',W/2,500);
+ }else if((J.mode==='combo'?J.phase:J.mode)==='flap'){
+  for(const p of J.pipes){
+   const drawPipe=(x,y,h)=>{g.fillStyle='#1fae4e';g.fillRect(x,y,62,h);
+    g.fillStyle='#157a38';g.fillRect(x+8,y,12,h);
+    g.fillStyle='#2fd35f';g.fillRect(x-4,y+(h>0&&y===0?h-26:0),70,26)};
+   drawPipe(p.x,0,p.gapY-76);drawPipe(p.x,p.gapY+76,H-(p.gapY+76));}
+  drawChar(J.x,J.y,1,false);
+  g.fillStyle='rgba(8,10,16,.82)';g.fillRect(0,0,W,44);
+  g.textAlign='left';g.fillStyle='#fff';g.font='900 24px Arial';
+  g.fillText('FLAP '+J.score,14,31);
+  g.textAlign='right';g.fillStyle='#ffd23e';
+  g.fillText('BEST '+Math.max(J.best,J.score),W-14,31);
+  if(J.over){
+   g.fillStyle='rgba(8,10,16,.72)';g.fillRect(0,150,W,190);
+   g.textAlign='center';g.fillStyle='#ff5a5a';g.font='900 46px Arial';
+   g.fillText('GAME OVER',W/2,222);
+   g.fillStyle='#fff';g.font='900 28px Arial';g.fillText('SCORE '+J.score,W/2,266);
+   g.fillStyle='#ffd23e';g.font='900 20px Arial';
+   g.fillText('JUMP = RETRY · ◀▶ = MENU',W/2,306);}
+ }else if((J.mode==='combo'?J.phase:J.mode)==='run'||(J.mode==='combo'?J.phase:J.mode)==='chair'){
+  const cx2=J.camX||0;
+  for(const pl of J.plats){const x=pl.x-cx2;
+   if(x+pl.w<-30||x>W+30)continue;
+   if(pl.chair){ /* red chair launch pad */
+    g.fillStyle='#a63a26';g.fillRect(x,pl.y-8,pl.w,10);
+    g.fillStyle='#84301f';g.fillRect(x+pl.w-12,pl.y-44,12,38);
+    g.strokeStyle='#e8edf2';g.lineWidth=5;g.beginPath();
+    g.moveTo(x+8,pl.y+2);g.lineTo(x+20,pl.y-34);
+    g.moveTo(x+pl.w-8,pl.y+2);g.lineTo(x+pl.w-20,pl.y-34);g.stroke();
+   }else drawPlat(x,pl.y,pl.w)}
+  for(const c of J.coinList){if(c.got)continue;const x=c.x-cx2;
+   if(x<-30||x>W+30)continue;
+   g.fillStyle='#ffd23e';g.beginPath();g.arc(x,c.y,11,0,7);g.fill();
+   g.strokeStyle='#b8860b';g.lineWidth=3;g.stroke();
+   g.fillStyle='#7d5a06';g.font='900 14px Arial';g.textAlign='center';g.fillText('Q',x,c.y+5);}
+  if(J.mega&&!J.mega.hit){const x=J.mega.x-cx2;
+   g.fillStyle='#ffd23e';g.beginPath();g.arc(x,J.mega.y,24,0,7);g.fill();
+   g.strokeStyle='#ff2e88';g.lineWidth=5;g.stroke();
+   g.fillStyle='#17102e';g.font='900 15px Arial';g.textAlign='center';
+   g.fillText('MEGA',x,J.mega.y+5);}
+  for(const o of J.obs){const x=o.x-cx2;
+   if(x>-50&&x<W+50)drawMarker(x,o.y,o.col,Math.sin((J.t||0)*.08+o.x)*.12)}
+  drawChar(J.x-cx2,J.y,1,false);
+  g.fillStyle='rgba(8,10,16,.82)';g.fillRect(0,0,W,44);
+  g.textAlign='left';g.fillStyle='#fff';g.font='900 24px Arial';
+  g.fillText(((J.mode==='combo'?J.phase:J.mode)==='chair'?'CHAIR FLIGHT ':'RUN ')+J.score,14,31);
+  g.textAlign='right';g.fillStyle='#ffd23e';
+  g.fillText('🪙 '+J.coins+'  BEST '+Math.max(J.best,J.score),W-14,31);
+  if(J.over){
+   g.fillStyle='rgba(8,10,16,.72)';g.fillRect(0,150,W,190);
+   g.textAlign='center';g.fillStyle='#ff5a5a';g.font='900 46px Arial';
+   g.fillText('GAME OVER',W/2,222);
+   g.fillStyle='#fff';g.font='900 28px Arial';g.fillText('SCORE '+J.score,W/2,266);
+   g.fillStyle='#ffd23e';g.font='900 20px Arial';
+   g.fillText('JUMP = RETRY · ◀▶ = MENU',W/2,306);}
  }else{
   for(const pl of J.plats){const y=pl.y-camY;if(y>-40&&y<H+40)drawPlat(pl.x,y,pl.w)}
   for(const c of J.coinList){if(c.got)continue;const y=c.y-camY;
@@ -2820,7 +3022,7 @@ function jumpCabDraw(attract){
    g.fillText('GAME OVER',W/2,222);
    g.fillStyle='#fff';g.font='900 28px Arial';g.fillText('SCORE '+J.score,W/2,266);
    g.fillStyle='#ffd23e';g.font='900 20px Arial';
-   g.fillText('PRESS JUMP TO RETRY',W/2,306);}
+   g.fillText('JUMP = RETRY · ◀▶ = MENU',W/2,306);}
  }
  if(PEEF.jumpTex)PEEF.jumpTex.needsUpdate=true;
 }
@@ -2830,24 +3032,79 @@ function peefJumpPress(btn,down){
  const el=document.getElementById(btn==='left'?'jumpLeftBtn':
   btn==='right'?'jumpRightBtn':'jumpJumpBtn');
  if(el)el.classList.toggle('on',down);
- if(down&&btn==='jump'){if(J.over)jumpCabReset();else J.jumpQ=true}
+ if(down){
+  if(J.mode==='menu'){
+   if(btn==='left')J.sel=((J.sel||0)+JUMP_MODES.length-1)%JUMP_MODES.length;
+   else if(btn==='right')J.sel=((J.sel||0)+1)%JUMP_MODES.length;
+   else if(btn==='jump')jumpCabReset(JUMP_MODES[J.sel||0].id);
+   jumpCabDraw(false);
+  }else if(J.over){
+   if(btn==='jump')jumpCabReset(J.mode);
+   else{J.mode='menu';J.over=false;jumpCabDraw(false)}
+  }else if(btn==='jump')J.jumpQ=true;
+ }
 }
 
 function peefThrow(dx,dy){
+ /* v47: like the original — roll UP the counter, veer off its left
+    edge and drop into the floor buckets. Peefing on purpose. */
  if(PEEF.flying||!PEEF.mesh)return;
  const power=Math.min(1,Math.max(.12,-dy/460));
- const tz=812.6-power*11.2+Math.max(-1.6,Math.min(1.6,dx/90));
- const ty=.95+power*1.25,tx=PEEF.cx+8.3;
- let best=null,bd=1e9;
- for(const b of PEEF.buckets){const d=Math.hypot(tz-b.z,(ty-b.y)*1.2);
-  if(d<bd){bd=d;best=b}}
- const hit=bd<1.5;PEEF.throws++;
- const start=peefHand(currentPlayer(),{x:62.26,y:1.7,z:815.6});
+ PEEF.throws++;
+ const start=peefHand(currentPlayer(),{x:62.26,y:2.15,z:814.0});
  PEEF.mesh.visible=true;PEEF.mesh.rotation.set(0,0,0);
  PEEF.mesh.position.set(start.x,start.y,start.z);
- PEEF.flying={t0:elapsed,dur:.75,x0:start.x,y0:start.y,z0:start.z,
-  x1:hit?best.x:tx,y1:hit?best.y:Math.max(.4,ty-1.2),z1:hit?best.z:tz,
-  buckets:true,pts:hit?best.pts:0,col:hit?best.col:'#ffd23e'};
+ PEEF.flying={roll:true,t0:elapsed,phase:'hand',t:0,
+  x:start.x,y:start.y,z:start.z,
+  vx:-(1.75-power*.95)+Math.max(-.9,Math.min(.9,dx/260)),
+  vz:-(2.4+power*7.8),vy:0,spin:0,done:false};
+}
+function peefRollStep(dt){
+ const f=PEEF.flying,mesh=PEEF.mesh;if(!f||!mesh)return;
+ f.t+=dt;peefSwing(Math.min(1,f.t/.55));
+ const TOP=2.02,EDGE=60.68; /* counter top + west edge x */
+ if(f.phase==='hand'){ /* hand -> counter surface near south end */
+  const k=Math.min(1,f.t/.32);
+  f.x=lerp(f.x,62.1,dt*9);f.z=lerp(f.z,812.9,dt*9);
+  f.y=lerp(f.y,TOP,dt*9)+Math.sin(k*Math.PI)*.25;
+  if(k>=1){f.phase='roll';f.x=62.1;f.z=812.9;f.y=TOP}
+ }else if(f.phase==='roll'){ /* rolling up the counter, veering left */
+  f.x+=f.vx*dt;f.z+=f.vz*dt;
+  const fr=Math.pow(.6,dt);f.vz*=fr;f.vx*=Math.pow(.85,dt);
+  f.y=TOP;f.spin+=Math.abs(f.vz)*dt*2.6;
+  if(f.x<EDGE){f.phase='fall';f.vy=0}          /* off the edge! */
+  else if(f.z<799.2){f.phase='fall';f.vy=0}    /* off the far end */
+  else if(Math.abs(f.vz)<.35){f.phase='stop'}  /* died on the counter */
+ }else if(f.phase==='fall'){ /* dropping toward the floor buckets */
+  f.vy-=13*dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt;
+  f.spin+=dt*7;
+  for(const b of PEEF.buckets){
+   if(f.y<1.75&&Math.hypot(f.x-b.x,f.z-b.z)<1.32){
+    f.phase='in';f.bucket=b;break}}
+  if(f.phase==='fall'&&f.y<=.32){f.y=.32;f.phase='stop'}
+ }else if(f.phase==='in'){ /* settle into the bucket */
+  const b=f.bucket;
+  f.x=lerp(f.x,b.x,dt*10);f.z=lerp(f.z,b.z,dt*10);
+  f.y=lerp(f.y,.85,dt*8);
+  if(f.t>0&&Math.abs(f.y-.85)<.05)f.phase='stop';
+ }
+ mesh.position.set(f.x,f.y,f.z);
+ mesh.rotation.set(f.spin,Math.atan2(f.vx,f.vz||-.001),0);
+ const settled=(f.phase==='stop')||f.t>4.5;
+ if(settled&&!f.done){
+  f.done=true;
+  if(PEEF.bones)for(const{b,rx}of PEEF.bones)b.rotation.x=rx;
+  const b=f.bucket;
+  if(b){frAward(b.pts,'PEEF!',b.col);PEEF.score+=b.pts;
+   popup('PEEF! +'+b.pts,b.col,50,38)}
+  else popup('MISS','#ff8a7a',50,38);
+  PEEF.flying=null;
+  setTimeout(()=>{if(PEEF.mesh)PEEF.mesh.visible=false},900);
+  if(PEEF.throws>=5){showHint('PEEF BUCKETS — '+PEEF.score+' pts! Exit and walk up to play again.');
+   peefHud('🪣 PEEF BUCKETS · '+PEEF.score+' pts · done')}
+  else{showHint('PEEF BUCKETS — roll it off the counter! '+(5-PEEF.throws)+' left · '+PEEF.score+' pts');
+   peefHud('🪣 PEEF BUCKETS · '+PEEF.score+' pts · '+(5-PEEF.throws)+' throws')}
+ }
 }
 (function(){
  const $id=id=>document.getElementById(id);
@@ -3160,9 +3417,9 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
  for(let i=0;i<9;i++)frBox(g,wx-.01,3.7,cz-9.2+i*2.05,.03,7.4,.035,0xcabfa9,0,false);
  for(const ty of[1.85,3.7,5.55])frBox(g,wx-.01,ty,cz-.9,.03,.035,17.8,0xcabfa9,0,false);
  /* blinds, far section: pale pleated panel + fine horizontal slats */
- frBox(g,wx-.12,4.23,cz-6.25,.16,5.34,6.3,0xc9beb0,0,false);
- for(let i=0;i<50;i++)
-  frBox(g,wx-.22,1.72+i*.105,cz-6.25,.04,.035,6.3,i%2?0xb3a695:0xd8cec0,0,false);
+ frBox(g,wx-.12,4.45,cz-6.25,.16,4.9,6.3,0xc9beb0,0,false);
+ for(let i=0;i<46;i++)
+  frBox(g,wx-.22,2.12+i*.105,cz-6.25,.04,.035,6.3,i%2?0xb3a695:0xd8cec0,0,false);
  frBox(g,wx-.12,6.98,cz-6.25,.2,.22,6.5,0xe9e2d4,0,false);  /* blind header */
  /* windows, near section: black frame, 3x2 panes, road + trees */
  const treeTex=canvasTex(512,320,(gg,w,h)=>{
@@ -3176,50 +3433,50 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
    gg.beginPath();gg.arc(x,y,13+(i%5)*6,0,7);gg.fill();}
   gg.fillStyle='#3d6b32';for(let x=10;x<w;x+=34)gg.fillRect(x,h*.66,24,h*.1);
  });
- const win=new THREE.Mesh(new THREE.PlaneGeometry(5.7,5.3),
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(5.7,4.9),
   new THREE.MeshBasicMaterial({map:treeTex}));
- win.position.set(wx-.14,4.21,cz+2.6);win.rotation.y=-Math.PI/2;g.add(win);
+ win.position.set(wx-.14,4.45,cz+2.6);win.rotation.y=-Math.PI/2;g.add(win);
  for(const fz of[cz-.35,cz+1.62,cz+3.58,cz+5.55])
-  frBox(g,wx-.2,4.21,fz,.16,5.5,.24,0x101216,0,false);
- for(const fy of[1.6,3.35,5.1,6.92])
+  frBox(g,wx-.2,4.45,fz,.16,5.1,.24,0x101216,0,false);
+ for(const fy of[2.02,3.65,5.28,6.92])
   frBox(g,wx-.2,fy,cz+2.6,.16,.24,6.1,0x101216,0,false);
  /* black sill ledges under blinds + windows: lowered to just above
     the counter top (1.45) — ledge top 1.56, about an inch up, so a
     marker can hop onto the sill for a mega when the chair is up */
- frBox(g,wx-.45,1.49,cz-6.25,.85,.14,6.5,0x101216,0,false);
- frBox(g,wx-.45,1.49,cz+2.6,.85,.14,6.1,0x101216,0,false);
+ frBox(g,wx-.45,1.93,cz-6.25,.85,.14,6.5,0x101216,0,false);
+ frBox(g,wx-.45,1.93,cz+2.6,.85,.14,6.1,0x101216,0,false);
  /* counter: dark-green cabinets UNDER a white top, open shelf center */
- frBox(g,kx,.62,cz-.9,2.7,1.24,16.8,0x2e5247); /* extended south, fills to cabinet */
- for(const dz of[-6.4,-4.1,-1.8,2.9,5.2]){              /* cabinet doors */
-  frBox(g,kx-1.37,.62,cz+dz,.05,1.08,2.1,0x355e51,0,false);
-  frBox(g,kx-1.43,.92,cz+dz+.82,.05,.34,.06,0xc8ccd2,0,false);} /* handles */
- frBox(g,kx-1.34,.62,cz+.55,.1,1.08,2.5,0x16302a,0,false);  /* open shelf recess */
- frBox(g,kx-1.28,.62,cz+.55,.34,.06,2.5,0x2e5247,0,false);  /* shelf board */
- frBox(g,kx,1.36,cz-1.0,3.15,.18,17.0,0xf2f0ea,0,false);    /* white top, empty */
- frBox(g,kx-1.6,1.3,cz-1.0,.06,.1,17.0,0xd9d5c9,0,false);   /* top edge */
+ frBox(g,kx,.85,cz-2.3,2.7,1.7,14.6,0x2e5247); /* v47 taller, south end 813.0: standing room before arcade */
+ for(const dz of[-6.4,-4.1,-1.8,2.9]){                  /* cabinet doors */
+  frBox(g,kx-1.37,.85,cz+dz,.05,1.5,2.1,0x355e51,0,false);
+  frBox(g,kx-1.43,1.25,cz+dz+.82,.05,.34,.06,0xc8ccd2,0,false);} /* handles */
+ frBox(g,kx-1.34,.85,cz+.55,.1,1.5,2.5,0x16302a,0,false);  /* open shelf recess */
+ frBox(g,kx-1.28,.85,cz+.55,.34,.06,2.5,0x2e5247,0,false);  /* shelf board */
+ frBox(g,kx,1.79,cz-2.3,3.15,.18,14.8,0xf2f0ea,0,false);    /* white top y=1.88, empty, ends 813.1 */
+ frBox(g,kx-1.6,1.73,cz-2.3,.06,.1,14.8,0xd9d5c9,0,false);   /* top edge */
  /* clean south end: filler cabinet panel + end cap + trim + toe kick,
     so the last door no longer clips past the counter body */
- frBox(g,kx-1.37,.62,cz+6.35,.05,1.08,2.05,0x355e51,0,false);
- frBox(g,kx-1.43,.92,cz+7.15,.05,.34,.06,0xc8ccd2,0,false);
- frBox(g,kx,.62,cz+7.52,2.72,1.24,.08,0x2e5247,0,false);     /* end cap */
- frBox(g,kx-1.38,.62,cz+7.52,.06,1.24,.1,0x16302a,0,false);  /* corner trim */
- frBox(g,kx-1.3,.07,cz-.9,.14,.14,16.8,0x16302a,0,false);    /* toe kick */
+ frBox(g,kx-1.37,.85,cz+4.35,.05,1.5,1.1,0x355e51,0,false);
+ frBox(g,kx-1.43,1.25,cz+4.75,.05,.34,.06,0xc8ccd2,0,false);
+ frBox(g,kx,.85,cz+5.05,2.72,1.7,.08,0x2e5247,0,false);      /* end cap 813.05 */
+ frBox(g,kx-1.38,.85,cz+5.05,.06,1.7,.1,0x16302a,0,false);   /* corner trim */
+ frBox(g,kx-1.3,.07,cz-2.3,.14,.14,14.6,0x16302a,0,false);   /* toe kick */
  /* AC unit inset in the counter top, exact original-game look:
     tan rectangular panel, thin darker border, blank window-side
     half, grouped vertical-slot grille strip on the room side
     (5 groups of long slots separated by tan bars) */
- frBox(g,kx+.05,1.455,cz+2.4,2.4,.03,4.95,0x8a755c,0,false);  /* border */
- frBox(g,kx+.05,1.465,cz+2.4,2.28,.03,4.8,0xbfae97,0,false);  /* tan panel */
- frBox(g,kx-.72,1.475,cz+2.4,.68,.025,4.45,0x9a8668,0,false); /* grille recess */
+ frBox(g,kx+.05,1.885,cz+2.4,2.4,.03,4.95,0x8a755c,0,false);  /* border */
+ frBox(g,kx+.05,1.895,cz+2.4,2.28,.03,4.8,0xbfae97,0,false);  /* tan panel */
+ frBox(g,kx-.72,1.905,cz+2.4,.68,.025,4.45,0x9a8668,0,false); /* grille recess */
  for(let gr=0;gr<5;gr++)for(let i=0;i<8;i++)
-  frBox(g,kx-.99+i*.078,1.49,cz+.62+gr*.89,.038,.014,.66,0x2e2620,0,false);
+  frBox(g,kx-.99+i*.078,1.92,cz+.62+gr*.89,.038,.014,.66,0x2e2620,0,false);
  for(let gr=0;gr<6;gr++)  /* tan bars between slot groups */
-  frBox(g,kx-.72,1.492,cz+.24+gr*.89,.68,.016,.1,0xbfae97,0,false);
- solid(kx,cz-.9,1.6,8.5,1.5);
+  frBox(g,kx-.72,1.922,cz+.24+gr*.89,.68,.016,.1,0xbfae97,0,false);
+ solid(kx,cz-2.3,1.6,7.4,1.9);
  /* field lines: end line, AC line of destiny (77%), start line */
- frBox(g,kx,1.465,cz-7.1,2.9,.015,.12,0xc22e1f,0,false);
- frBox(g,kx,1.465,cz+1.3,2.9,.015,.12,0x8a6a2e,0,false);
- frBox(g,kx,1.465,cz+4.6,2.9,.015,.12,0x2f7bff,0,false);
+ frBox(g,kx,1.895,cz-7.1,2.9,.015,.12,0xc22e1f,0,false);
+ frBox(g,kx,1.895,cz+1.3,2.9,.015,.12,0x8a6a2e,0,false);
+ frBox(g,kx,1.895,cz+4.6,2.9,.015,.12,0x2f7bff,0,false);
  /* chair ON the counter, center far end — the exact chair from
     Coby's photo: rust-red molded seat face-down on the counter,
     rust-red backrest tilted behind it touching the counter, chrome
@@ -3231,50 +3488,60 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
   const rustDk=new THREE.MeshStandardMaterial({color:0x84301f,roughness:.55});
   const chrome=new THREE.MeshStandardMaterial({color:0xe8edf2,metalness:.92,roughness:.16});
   const seat=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),rust);
-  seat.scale.set(.74,.08,.6);seat.position.set(chx,1.52,chz+.28);
+  seat.scale.set(.74,.08,.6);seat.position.set(chx,1.95,chz+.28);
   seat.castShadow=true;seat.receiveShadow=true;g.add(seat);
   const seatTop=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),rustDk);
-  seatTop.scale.set(.6,.07,.54);seatTop.position.set(chx,1.58,chz+.28);
+  seatTop.scale.set(.6,.07,.54);seatTop.position.set(chx,2.01,chz+.28);
   seatTop.castShadow=true;g.add(seatTop);
   const back=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),rust);
-  back.scale.set(.8,.64,.1);back.position.set(chx,2.02,chz-.64);
+  back.scale.set(.8,.64,.1);back.position.set(chx,2.45,chz-.64);
   back.rotation.x=-.45;back.castShadow=true;back.receiveShadow=true;g.add(back);
   const tube=(pts,r,mat)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(
    new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(chx+q[0],q[1],chz+q[2]))),
    40,r,10),mat);m.castShadow=true;g.add(m);return m};
   /* sled U-tube around the seat front */
-  tube([[-.52,2.02,-.38],[-.56,1.66,.02],[-.54,1.56,.58],[-.32,1.54,.84],
-        [0,1.54,.9],[.32,1.54,.84],[.54,1.56,.58],[.56,1.66,.02],[.52,2.02,-.38]],
+  tube([[-.52,2.45,-.38],[-.56,2.09,.02],[-.54,1.99,.58],[-.32,1.97,.84],
+        [0,1.97,.9],[.32,1.97,.84],[.54,1.99,.58],[.56,2.09,.02],[.52,2.45,-.38]],
        .058,chrome);
   /* long rising tubes to black caps */
   for(const sx of[-1,1]){
-   tube([[sx*.52,1.98,-.38],[sx*.58,2.62,-.68],[sx*.63,3.28,-.98]],.056,chrome);
+   tube([[sx*.52,2.41,-.38],[sx*.58,3.05,-.68],[sx*.63,3.71,-.98]],.056,chrome);
    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.15,12),
     new THREE.MeshStandardMaterial({color:0x14161a,roughness:.6}));
-   cap.position.set(chx+sx*.635,3.33,chz-1.0);cap.rotation.x=.42;
+   cap.position.set(chx+sx*.635,3.76,chz-1.0);cap.rotation.x=.42;
    cap.castShadow=true;g.add(cap);
    /* screws where the sled frame meets the seat */
    for(const[px,pz]of[[sx*.54,.58],[sx*.3,.85]]){
     const sc=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,12),chrome);
-    sc.position.set(chx+px,1.6,chz+pz);g.add(sc);}}
+    sc.position.set(chx+px,2.03,chz+pz);g.add(sc);}}
   /* thin crossbar between the rising tubes */
   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.18,8),chrome);
-  bar.position.set(chx,2.72,chz-.73);bar.rotation.z=Math.PI/2;g.add(bar);}
+  bar.position.set(chx,3.15,chz-.73);bar.rotation.z=Math.PI/2;g.add(bar);}
  /* mega dot: ONE red dot flat facing UP on a white index card, up on
     the black windowsill ledge at the far end of the blinds */
- frBox(g,wx-.45,1.58,cz-8.75,.62,.035,.98,0xffffff,0,false); /* index card */
+ frBox(g,wx-.45,2.02,cz-8.75,.62,.035,.98,0xffffff,0,false); /* index card */
  const dot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.02,24),
   new THREE.MeshBasicMaterial({color:0xd62f26}));
- dot.position.set(wx-.45,1.605,cz-8.75);g.add(dot);
+ dot.position.set(wx-.45,2.045,cz-8.75);g.add(dot);
  /* PEEF BUCKETS buckets ON THE GROUND to the LEFT of the counter */
  const groundBuckets=[[0x2456d6,'+200','#5ec8ff',cz-6.2,200],
                       [0xd62f26,'+50','#ff8a7a',cz-2,50],
                       [0x1fae4e,'+100','#7ae89a',cz+2.2,100]];
  PEEF.buckets=groundBuckets.map(([col,lab,labCol,bz,pts])=>{
-  frBucket(g,kx-3.1,0,bz,1.05,2.0,col);              /* base on floor y=0 */
-  frCyl(g,kx-3.1,1.35,bz-1.25,.05,2.7,0x2b2f36,6);   /* value sign stand */
-  frSign(g,lab,labCol,kx-3.1,2.95,bz-1.25,2.0,-Math.PI/2);
-  return{x:kx-3.1,y:2.15,z:bz,pts,col:labCol}});
+  frBucket(g,kx-3.1,0,bz,1.05,1.55,col);             /* rim 1.55, below counter top 1.88 */
+  frCyl(g,kx-3.1,1.1,bz-1.25,.05,2.2,0x2b2f36,6);    /* value sign stand */
+  frSign(g,lab,labCol,kx-3.1,2.45,bz-1.25,2.0,-Math.PI/2);
+  return{x:kx-3.1,y:1.65,z:bz,pts,col:labCol}});
+ /* tall green cabinets at the far end of the counter, like the
+    original game: stacked doors, silver handles, open shelf bay */
+ frBox(g,kx-.35,2.8,cz-10.55,2.6,5.6,1.7,0x2e5247);
+ for(const[dy,dh]of[[4.95,1.1],[3.85,1.0],[1.55,1.15],[.5,.95]]){
+  frBox(g,kx-1.68,dy,cz-10.55,.06,dh,1.5,0x355e51,0,false);
+  frBox(g,kx-1.74,dy,cz-9.95,.06,.3,.07,0xc8ccd2,0,false);}
+ frBox(g,kx-1.66,2.72,cz-10.55,.08,1.15,1.5,0x16302a,0,false); /* open shelf */
+ frBox(g,kx-1.6,2.18,cz-10.55,.3,.07,1.5,0x2e5247,0,false);
+ frBox(g,kx-.35,5.68,cz-10.55,2.75,.16,1.85,0x24453b,0,false); /* cap */
+ solid(kx-.35,cz-10.55,1.35,.9,5.7);
  /* supplies on the floor on the room side (counter top stays empty) */
  frJar(g,kx-4.9,0,cz-8.6);frJar(g,kx-4.9,0,cz+5.2);
  for(let i=0;i<6;i++)frMarkerProp(g,kx-5.2+(i%3)*.55,0,cz-1.8+Math.floor(i/3)*.7,
@@ -4431,7 +4698,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=47',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -4541,7 +4808,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=47',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -4638,14 +4905,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=47',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=47',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -4667,7 +4934,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=47',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -4686,16 +4953,16 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=47',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=47',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
-  const m=frCloneSkinned(gltf.scene);m.scale.set(3.3,2.85,3.6); /* v46: belly line clean, no chest shelf */
+  const m=gltf.scene;m.scale.setScalar(2.55); /* v47: sitting statue proportions, uniform — no stretched chest */
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
    if(o.material&&o.material.emissive){o.material=o.material.clone();
     o.material.emissive=new THREE.Color(0x8a6200);
@@ -4715,9 +4982,9 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     cone.position.set(hx,hy+hl*.22,hz-hl*.3);
     cone.rotation.set(rx,0,rz);cone.castShadow=false;
     bones.head.add(cone);}}
-  ssFx.flyer=wrap;ssFx.flyBones=bones;
+  ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=47',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -4858,32 +5125,22 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
      const heading=Math.atan2(tx,tz);
      ssFx.flyer.rotation.set(0,heading-jumpD.yaw,0);
      const B=ssFx.flyBones||{};
-     const ext=1;
-     /* fully extended superman: front legs straight forward with a
-        slight V, hind legs straight back, head up looking ahead,
-        ears back, tail streaming straight behind */
-     if(B.upperFL){B.upperFL.rotation.x=-1.5*ext;B.upperFL.rotation.z=.13}
-     if(B.upperFR){B.upperFR.rotation.x=-1.5*ext;B.upperFR.rotation.z=-.13}
-     if(B.lowerFL)B.lowerFL.rotation.x=.05;
-     if(B.lowerFR)B.lowerFR.rotation.x=.05;
-     if(B.pawFL)B.pawFL.rotation.x=.05;
-     if(B.pawFR)B.pawFR.rotation.x=.05;
-     if(B.upperHL){B.upperHL.rotation.x=1.3*ext;B.upperHL.rotation.z=.05}
-     if(B.upperHR){B.upperHR.rotation.x=1.3*ext;B.upperHR.rotation.z=-.05}
-     if(B.lowerHL)B.lowerHL.rotation.x=-.2;
-     if(B.lowerHR)B.lowerHR.rotation.x=-.2;
-     if(B.pawHL)B.pawHL.rotation.x=-.2;
-     if(B.pawHR)B.pawHR.rotation.x=-.2;
-     if(B.spine)B.spine.rotation.x=-.12;
-     if(B.chest)B.chest.rotation.x=-.22; /* v46: chest up, belly smooth */
-     if(B.neck)B.neck.rotation.x=-.38;
-     if(B.head)B.head.rotation.x=-.18;
-     if(B.earL)B.earL.rotation.x=.4;
-     if(B.earR)B.earR.rotation.x=.4;
-     if(B.tail1)B.tail1.rotation.x=-.15+Math.sin(t*3)*.05;
-     if(B.tail2)B.tail2.rotation.x=.1+Math.sin(t*3+1)*.06;
-     if(B.tail3)B.tail3.rotation.x=.15+Math.sin(t*3+2)*.06;
-     ssFx.flyer.children[0].rotation.x=.02;
+     /* v47 complete rework: the SITTING statue model itself, uniform
+        scale, whole body pitched into a natural superman glide —
+        chest/belly keep their true statue shape, front paws reach
+        forward, hindquarters trail, tail streams behind. */
+     const R=(b,dx,dz)=>{if(!b)return;const r=(ssFx.flyRest||{})[b.name]||{x:0,z:0};
+      b.rotation.x=r.x+dx;if(dz!==undefined)b.rotation.z=r.z+dz};
+     R(B.upperFL,.35,.06);R(B.upperFR,.35,-.06);
+     R(B.lowerFL,.1);R(B.lowerFR,.1);
+     R(B.pawFL,.08);R(B.pawFR,.08);
+     R(B.upperHL,.18);R(B.pawHL,.1);
+     R(B.spine,0);R(B.chest,0);
+     R(B.neck,-.38);R(B.head,-.3);
+     R(B.earL,.3);R(B.earR,.3);
+     R(B.tail1,-.5+Math.sin(t*3)*.05);R(B.tail2,-.3+Math.sin(t*3+1)*.06);
+     ssFx.flyer.children[0].rotation.x=.8;
+     ssFx.flyer.children[0].position.y=-1.1;
      ssFx.flyer.rotation.z=.14*Math.sin(k*Math.PI*2); /* gentle banking */
     }
     fxG.position.set(flx,wy-2,flz);
@@ -4912,7 +5169,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=46',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=47',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -5612,7 +5869,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
   FR.walk.grounded=true;document.body.classList.add('walking');
   camPos.set(x-Math.sin(heading)*7,FR.walk.y+3.2,z+Math.cos(heading)*7)},
  frGround:(x,z,ref)=>frGroundAt(x,z,ref),frRamps:()=>FR.ramps.filter(r=>r.z>700),
- frSaveNow:()=>frSave(true),frToggleCar,frCineEnter,frCineExit,frCineSetT:v=>{FR.cine.t=v},peef:()=>({game:PEEF.game,phase:PEEF.phase,turn:PEEF.turn,scoreYou:PEEF.scoreYou,scoreCpu:PEEF.scoreCpu,throws:PEEF.throws,score:PEEF.score,orig:{idx:PEEF.orig.idx,score:PEEF.orig.score,round:PEEF.orig.round},jump:{score:PEEF.jump.score,over:PEEF.jump.over,x:PEEF.jump.x,y:PEEF.jump.y,coins:PEEF.jump.coins,plats:PEEF.jump.plats.length,held:{...PEEF.jump.held}},balls:PEEF.balls.filter(b=>b.active).length}),peefStart,peefExit,peefJumpPress,playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
+ frSaveNow:()=>frSave(true),frToggleCar,frCineEnter,frCineExit,frCineSetT:v=>{FR.cine.t=v},peef:()=>({game:PEEF.game,phase:PEEF.phase,turn:PEEF.turn,scoreYou:PEEF.scoreYou,scoreCpu:PEEF.scoreCpu,throws:PEEF.throws,score:PEEF.score,orig:{idx:PEEF.orig.idx,score:PEEF.orig.score,round:PEEF.orig.round},jump:{mode:PEEF.jump.mode,phase:PEEF.jump.phase,sel:PEEF.jump.sel,score:PEEF.jump.score,over:PEEF.jump.over,x:PEEF.jump.x,y:PEEF.jump.y,coins:PEEF.jump.coins,plats:PEEF.jump.plats.length,held:{...PEEF.jump.held}},balls:PEEF.balls.filter(b=>b.active).length}),peefStart,peefExit,peefJumpPress,jumpCab:()=>PEEF.jump,playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
