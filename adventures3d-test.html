@@ -882,10 +882,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=37',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=38',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=37',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=38',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -936,7 +936,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=37');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=38');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -948,7 +948,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=37');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=38');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1039,13 +1039,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=37',walk:'adventures3d/char-qu33ph.glb?v=37',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=37',walk:'adventures3d/char-coby.glb?v=37',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=37',walk:'adventures3d/char-ephe.glb?v=37',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=37',walk:'adventures3d/smokey-standing.glb?v=37',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=37',walk:'adventures3d/char-b3ll.glb?v=37',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=37',walk:'adventures3d/char-bo.glb?v=37',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=37',walk:'adventures3d/char-hem.glb?v=37',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=38',walk:'adventures3d/char-qu33ph.glb?v=38',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=38',walk:'adventures3d/char-coby.glb?v=38',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=38',walk:'adventures3d/char-ephe.glb?v=38',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=38',walk:'adventures3d/smokey-standing.glb?v=38',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=38',walk:'adventures3d/char-b3ll.glb?v=38',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=38',walk:'adventures3d/char-bo.glb?v=38',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=38',walk:'adventures3d/char-hem.glb?v=38',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1130,7 +1130,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=37" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=38" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -2178,18 +2178,62 @@ const PEEF={cx:49,cz:808,shown:false,poolShown:false,dismissed:0,throwOn:false,t
  orig:{markers:[],idx:0,score:0,round:1,colors:[0x1fae4e,0xd62f26,0x2456d6],names:['GREEN','RED','BLUE']}};
 const PEEF_RACK=[0x2456d6,0xd62f26,0x1fae4e,0x1fae4e,0x2456d6,0xd62f26,0xd62f26,0x1fae4e,0x2456d6,0xd62f26];
 const PEEF_PTS={};PEEF_PTS[0xd62f26]=1;PEEF_PTS[0x1fae4e]=2;PEEF_PTS[0x2456d6]=3;
+const PEEF_HOLO_U=[];
+function peefHoloMat(dark){ /* exact foil shader from peefbucketpool.html */
+ const u={uTime:{value:0},uDark:{value:dark?1:0}};PEEF_HOLO_U.push(u);
+ return new THREE.ShaderMaterial({uniforms:u,
+  vertexShader:`varying vec3 vN;varying vec3 vV;varying vec2 vUv;
+   void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.0);
+    vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-wp.xyz);
+    gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`uniform float uTime;uniform float uDark;
+   varying vec3 vN;varying vec3 vV;varying vec2 vUv;
+   vec3 hsv(float h,float s,float v){vec3 k=clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0);
+     return v*mix(vec3(1.0),k,s);}
+   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   void main(){
+     vec3 N=normalize(vN),V=normalize(vV);
+     float fres=pow(1.0-abs(dot(N,V)),1.6);
+     float band=vUv.x*2.0+vUv.y*0.7;
+     float hue=fract(band*0.55+fres*0.85+uTime*0.07+uDark*0.5);
+     vec3 foil=hsv(hue,0.85,1.0);
+     vec3 base=mix(vec3(0.82,0.86,0.95),vec3(0.05,0.05,0.10),uDark);
+     vec3 col=mix(base,foil,0.35+0.65*fres);
+     vec3 L=normalize(vec3(0.45,0.85,0.4));
+     float diff=0.45+0.55*max(dot(N,L),0.0);
+     float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0);
+     float sparkle=step(0.985,hash(floor(vUv*vec2(90.0,36.0))+floor(uTime*3.0)));
+     float stripes=0.92+0.08*sin((vUv.x*40.0+vUv.y*8.0)+uTime*2.2);
+     col=col*diff*stripes+spec*vec3(1.0)+sparkle*vec3(0.9);
+     col+=foil*fres*0.55;
+     gl_FragColor=vec4(col,1.0);
+   }`});}
+const PEEF_SIDE_TEX={};
+function peefSideTex(col){
+ if(PEEF_SIDE_TEX[col])return PEEF_SIDE_TEX[col];
+ const name=col===0xd62f26?'RED':col===0x1fae4e?'GREEN':'BLUE';
+ const css='#'+col.toString(16).padStart(6,'0');
+ const t=canvasTex(512,256,(g,w,h)=>{ /* exact markerSideTex from pool game */
+  g.fillStyle=css;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,h*0.34,w,h*0.32);
+  g.fillStyle=css;g.font='900 62px Arial';g.textAlign='center';
+  g.fillText(name+' +'+PEEF_PTS[col],w/4,h*0.58);
+  g.fillText(name+' +'+PEEF_PTS[col],w*0.75,h*0.58);
+  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,0,w,16);g.fillRect(0,h-16,w,16);});
+ PEEF_SIDE_TEX[col]=t;return t}
 function peefMarkerMesh(col,holo){
  const g=new THREE.Group();
- const mat=holo?new THREE.MeshStandardMaterial({color:holo==='you'?0xe8ecf4:0x23232e,metalness:.85,roughness:.18,emissive:holo==='you'?0x445577:0x331144,emissiveIntensity:.7})
-   :frMat(0xf2f0e8);
+ const mat=holo?peefHoloMat(holo==='cpu')
+   :new THREE.MeshStandardMaterial({map:peefSideTex(col),roughness:.38});
  const body=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.95,16),mat);
  body.rotation.x=Math.PI/2;body.castShadow=true;g.add(body);
- const cap=new THREE.Mesh(new THREE.CylinderGeometry(.185,.185,.34,16),holo?mat:frMat(col));
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.185,.185,.34,16),holo?mat:new THREE.MeshStandardMaterial({color:col,roughness:.35}));
  cap.rotation.x=Math.PI/2;cap.position.z=-.55;cap.castShadow=true;g.add(cap);
  const band=new THREE.Mesh(new THREE.TorusGeometry(.175,.025,8,20),frMat(0xffffff));
  band.position.z=-.36;g.add(band);
- const tip=new THREE.Mesh(new THREE.ConeGeometry(.14,.26,14),holo?mat:frMat(col));
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.14,.26,14),holo?mat:new THREE.MeshStandardMaterial({color:col,roughness:.5}));
  tip.rotation.x=-Math.PI/2;tip.position.z=.6;g.add(tip);
+ g.scale.setScalar(.85);
  g.visible=false;scene.add(g);return g;
 }
 function peefHud(txt){const e=document.getElementById('peefGameScore');if(e)e.textContent=txt;
@@ -2203,7 +2247,8 @@ function peefHand(entry,fallback){
  if(bones.length){const v=new THREE.Vector3();bones[0].b.getWorldPosition(v);
   return{x:v.x,y:v.y+.2,z:v.z}}return fallback}
 function peefSwing(t){if(PEEF.bones)for(const{b,rx}of PEEF.bones)
- b.rotation.x=rx+Math.sin(Math.min(1,t*1.5)*Math.PI)*-1.2}
+ b.rotation.x=rx+(t<.45?Math.sin(t/.45*Math.PI/2)*.9
+  :Math.cos((t-.45)/.55*Math.PI)*1.15-.25)}
 function peefPlaceChar(id,x,z,heading){
  ensurePlayer(id);const e=playerCache[id],def=PLAYER_MODELS[id];if(!e)return;
  e.driverGroup.visible=false;e.walkerGroup.visible=true;
@@ -2215,6 +2260,30 @@ function peefPlaceChar(id,x,z,heading){
 }
 function peefCpuId(){const ids=CHARS.map(c=>c.id).filter(id=>id!==selChar);
  return ids[(CHARS.findIndex(c=>c.id===selChar)+3)%ids.length]}
+/* a couple of random characters always in the room, facing the camera */
+function peefAmbient(){
+ const near=Math.hypot((FR.walk.on?FR.walk.x:FR.x)-PEEF.cx,
+  (FR.walk.on?FR.walk.z:FR.z)-PEEF.cz)<46;
+ if(!near)return;
+ if(!PEEF.ambient||PEEF.ambient.some(id=>id===selChar||id===peefCpuId())){
+  const pool=CHARS.map(c=>c.id).filter(id=>id!==selChar&&id!==peefCpuId());
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
+   [pool[i],pool[j]]=[pool[j],pool[i]]}
+  PEEF.ambient=pool.slice(0,2);}
+ const spots=[[36.2,799.5],[46.2,812.5]];
+ PEEF.ambient.forEach((id,i)=>{
+  const[x,z]=spots[i];
+  const heading=Math.atan2(camera.position.x-x,-(camera.position.z-z));
+  peefPlaceChar(id,x,z,heading);});
+}
+function peefLabel(txt,col){
+ const tex=canvasTex(384,96,(g,w,h)=>{g.fillStyle='rgba(0,0,0,.85)';
+  g.beginPath();g.roundRect(6,10,w-12,h-20,34);g.fill();
+  g.strokeStyle=col;g.lineWidth=6;g.stroke();
+  g.fillStyle='#fff';g.font='900 40px Arial';g.textAlign='center';
+  g.fillText(txt,w/2,64);});
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+ sp.scale.set(2.1,.52,1);sp.visible=false;scene.add(sp);return sp}
 function peefStart(game){
  PEEF.game=game;PEEF.phase='aim';PEEF.throwOn=false;
  document.body.classList.add('peefgame');
@@ -2234,6 +2303,7 @@ function peefExit(){
  if(PEEF.mesh)PEEF.mesh.visible=false;
  for(const m of PEEF.origMeshes||[])m.visible=false;
  const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
+ if(PEEF.labYou)PEEF.labYou.visible=PEEF.labCpu.visible=false;
  for(const m of PEEF.decor||[])m.visible=true;
  PEEF.game=null;PEEF.phase='idle';PEEF.throwOn=false;PEEF.flying=null;
  document.body.classList.remove('peefgame');peefHud('');
@@ -2253,6 +2323,9 @@ function peefPoolRack(){
  let i=0;
  for(let r=0;r<4;r++)for(let c=0;c<=r;c++)
   mk('rack',PEEF_RACK[i++],T.x+(c-r/2)*.52,T.z-1.6-r*.5);
+ if(!PEEF.labYou){PEEF.labYou=peefLabel('YOU','#ffd24a');
+  PEEF.labCpu=peefLabel('CPU','#ff5a5a')}
+ PEEF.labYou.visible=PEEF.labCpu.visible=true;
  peefHud('🎱 YOU 0 — 0 CPU · your throw');
  showHint('PEEF BUCKETS POOL — swipe to throw your marker at the rack!');
 }
@@ -2275,7 +2348,7 @@ function peefPoolShoot(who,dx,dy){
  const entry=who==='you'?currentPlayer():playerCache[peefCpuId()];
  const start=peefHand(entry,{x:cue.x,y:1.7,z:who==='you'?cue.z+2.2:cue.z-2.2});
  cue.mesh.position.set(start.x,start.y,start.z);
- PEEF.flying={t0:elapsed,dur:.5,x0:start.x,y0:start.y,z0:start.z,
+ PEEF.flying={t0:elapsed,dur:1.0,x0:start.x,y0:start.y,z0:start.z,
   x1:cue.x,y1:PEEF.table.y,z1:cue.z,pool:{cue,vx,vz,who}};
 }
 function peefPoolResolve(){
@@ -2345,7 +2418,9 @@ function peefPoolStep(dt){
   }
  }
  for(const b of PEEF.balls){if(!b.active||b.falling)continue;
-  b.mesh.position.set(b.x,T.y,b.z);
+  const held=(PEEF.flying&&PEEF.flying.pool&&PEEF.flying.pool.cue===b)||
+   (PEEF.phase==='aim'&&b===PEEF.cueYou)||(PEEF.phase==='cpuWait'&&b===PEEF.cueCpu);
+  if(!held)b.mesh.position.set(b.x,T.y,b.z);
   const sp=Math.hypot(b.vx,b.vz);
   if(sp>0){b.spin+=sp*dt*2.4;b.mesh.rotation.set(0,Math.atan2(b.vx,b.vz),0);
    b.mesh.children.forEach(c=>c.rotation.y=b.spin)}}
@@ -2402,8 +2477,17 @@ function peefOrigStep(dt){
 function peefGameStep(dt){
  /* characters at their spots, facing the game */
  if(PEEF.game==='pool'){
-  peefPlaceChar(selChar,PEEF.table.x-2.2,PEEF.table.z+6.9,0);
-  peefPlaceChar(peefCpuId(),PEEF.table.x+2.2,PEEF.table.z-6.9,Math.PI);
+  peefPlaceChar(selChar,PEEF.table.x-.8,PEEF.table.z+6.9,0);
+  peefPlaceChar(peefCpuId(),PEEF.table.x+.8,PEEF.table.z-6.9,Math.PI);
+  if(PEEF.labYou){PEEF.labYou.position.set(PEEF.table.x-.8,3.5,PEEF.table.z+6.9);
+   PEEF.labCpu.position.set(PEEF.table.x+.8,3.5,PEEF.table.z-6.9)}
+  /* shooter holds their marker in hand/paw/wing while aiming */
+  if(!PEEF.flying&&(PEEF.phase==='aim'||PEEF.phase==='cpuWait')){
+   const who=PEEF.phase==='aim'?'you':'cpu';
+   const cue=who==='you'?PEEF.cueYou:PEEF.cueCpu;
+   const entry=who==='you'?currentPlayer():playerCache[peefCpuId()];
+   if(cue&&cue.active){const hp=peefHand(entry,null);
+    if(hp)cue.mesh.position.set(hp.x,hp.y,hp.z)}}
  }else{
   peefPlaceChar(selChar,56.6,810,Math.PI/2);
   const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
@@ -2412,9 +2496,13 @@ function peefGameStep(dt){
  if(PEEF.flying){
   const f=PEEF.flying,t=Math.min(1,(elapsed-f.t0)/f.dur);
   const mesh=f.pool?f.pool.cue.mesh:f.orig?f.orig.mesh:PEEF.mesh;
-  if(mesh)mesh.position.set(f.x0+(f.x1-f.x0)*t,
-   f.y0+(f.y1-f.y0)*t+Math.sin(t*Math.PI)*1.1,f.z0+(f.z1-f.z0)*t);
-  peefSwing(t);
+  /* pool: first 45% is the windup, marker held in hand/paw/wing,
+     then it leaves the appendage and flies to the table */
+  const ft=f.pool?Math.max(0,(t-.45)/.55):t;
+  if(mesh)mesh.position.set(f.x0+(f.x1-f.x0)*ft,
+   f.y0+(f.y1-f.y0)*ft+Math.sin(ft*Math.PI)*1.1,f.z0+(f.z1-f.z0)*ft);
+  if(mesh&&f.pool)mesh.rotation.y=Math.atan2(f.pool.vx,f.pool.vz);
+  peefSwing(f.pool?t:t);
   if(t>=1){
    if(PEEF.bones)for(const{b,rx}of PEEF.bones)b.rotation.x=rx;
    PEEF.flying=null;
@@ -2437,15 +2525,20 @@ function peefGameStep(dt){
  if(PEEF.game==='pool')peefPoolStep(dt);
  else if(PEEF.game==='original')peefOrigStep(dt);
  /* clean camera per game */
+ peefAmbient();
+ for(const u of PEEF_HOLO_U)u.uTime.value=elapsed;
  const T=PEEF.table;let cp,cl;
- if(PEEF.game==='pool'){cp=[T.x+7.5,6.9,T.z+11.5];cl=[T.x-.5,1.0,T.z-1.5]}
+ if(PEEF.game==='pool'){
+  if(innerWidth<innerHeight){cp=[T.x,7.2,T.z+13];cl=[T.x,1.0,T.z-2]}
+  else{cp=[T.x+8.5,6.9,T.z+12];cl=[T.x-.5,1.0,T.z-1.5]}}
  else if(PEEF.game==='buckets'){cp=[50,7.0,818];cl=[58,.7,803]}
  else{cp=[52.5,7.6,816.5];cl=[60.6,1.2,802.5]}
  camPos.lerp(new THREE.Vector3(cp[0],cp[1],cp[2]),Math.min(1,dt*4));
  camera.position.copy(camPos);
  camLook.lerp(new THREE.Vector3(cl[0],cl[1],cl[2]),Math.min(1,dt*5));
  camera.lookAt(camLook);
- camera.fov=lerp(camera.fov,52,Math.min(1,dt*3));camera.updateProjectionMatrix();
+ camera.fov=lerp(camera.fov,innerWidth<innerHeight?58:52,Math.min(1,dt*3));
+ camera.updateProjectionMatrix();
  sky.position.copy(camera.position);
  for(const fn of FR.anims)fn(elapsed);
  updateParticles(dt);
@@ -2634,25 +2727,73 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
  frBox(g,cx,.16,cz,Wd-1.6,.1,Dp-1.6,0x8a6844,0,false);
  /* ---- POOL TABLE on the LEFT: exact Pool-game table, scaled 1.22 ---- */
  const tx=cx-8,tz=cz-1;
- frBox(g,tx,.23,tz,10.5,.06,15,0x4a1230,0,false);               /* rug */
- frBox(g,tx,.72,tz,5.25,.62,10.9,0x3a2013);                     /* apron body */
+ /* rug: exact pool-game circle rug, ellipse scaled */
+ const rug=new THREE.Mesh(new THREE.CircleGeometry(6.4,40),
+  new THREE.MeshStandardMaterial({color:0x4a1230,roughness:1}));
+ rug.rotation.x=-Math.PI/2;rug.position.set(tx,.23,tz);
+ rug.scale.set(.92,1.32,1);rug.receiveShadow=true;g.add(rug);
+ /* wood + cloth textures copied from peefbucketpool.html */
+ const woodTex=canvasTex(256,256,(gg,w,h)=>{gg.fillStyle='#5a3420';gg.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){gg.strokeStyle=`rgba(${30+Math.random()*60|0},${16+Math.random()*30|0},8,${.25+Math.random()*.4})`;
+   gg.lineWidth=1+Math.random()*3;gg.beginPath();const y=Math.random()*h;gg.moveTo(0,y);
+   gg.bezierCurveTo(w*.3,y+Math.random()*8-4,w*.7,y+Math.random()*8-4,w,y);gg.stroke();}});
+ woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;
+ const woodMat=new THREE.MeshStandardMaterial({map:woodTex,roughness:.65});
+ const darkWood=new THREE.MeshStandardMaterial({color:0x3a2013,roughness:.7});
+ const cushionMat=new THREE.MeshStandardMaterial({color:0x0a5c52,roughness:.95});
+ const clothTex=canvasTex(512,1024,(gg,w,h)=>{
+  const grad=gg.createRadialGradient(w/2,h/2,60,w/2,h/2,h*.62);
+  grad.addColorStop(0,'#0f7a6d');grad.addColorStop(1,'#084f47');
+  gg.fillStyle=grad;gg.fillRect(0,0,w,h);
+  for(let i=0;i<9000;i++){gg.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;
+   gg.fillRect(Math.random()*w,Math.random()*h,2,2);}
+  gg.strokeStyle='rgba(255,255,255,.55)';gg.lineWidth=4;
+  gg.beginPath();gg.arc(w/2,h/2,86,0,7);gg.stroke();
+  gg.beginPath();gg.moveTo(14,h*0.78);gg.lineTo(w-14,h*0.78);gg.stroke();
+  gg.fillStyle='rgba(255,255,255,.8)';gg.font='900 44px Arial';gg.textAlign='center';
+  gg.fillText('QU33PH',w/2,h/2+15);
+  gg.font='900 22px Arial';gg.fillStyle='rgba(255,210,74,.9)';
+  gg.fillText('PEEF BUCKETS POOL',w/2,h/2+52);
+  for(const[x,y]of[[w/2,h*0.78],[w/2,h*0.28]]){gg.fillStyle='#fff';
+   gg.beginPath();gg.arc(x,y,7,0,7);gg.fill();}});
+ frBox(g,tx,.72,tz,5.25,.62,10.9,darkWood);                    /* apron body */
  const cloth=new THREE.Mesh(new THREE.BoxGeometry(5.6,.16,11.2),
-  new THREE.MeshLambertMaterial({color:0x0e7a6d}));
+  new THREE.MeshStandardMaterial({color:0x084f47,roughness:.96}));
  cloth.position.set(tx,1.24,tz);cloth.receiveShadow=true;g.add(cloth);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.035,8,36),frMat(0xd8f2ec));
- ring.rotation.x=Math.PI/2;ring.position.set(tx,1.33,tz);g.add(ring);
- frBox(g,tx,1.33,tz-3.4,5.6,.03,.09,0xd8f2ec,0,false);          /* head string */
- for(const[rx,rz,rw,rd]of[[-3.05,-2.85,.5,5.2],[3.05,-2.85,.5,5.2],[-3.05,2.85,.5,5.2],[3.05,2.85,.5,5.2],[0,-5.85,6.6,.5],[0,5.85,6.6,.5]])
-  frBox(g,tx+rx,1.42,tz+rz,rw,.3,rd,0x6a4426,0,false);          /* wood rails */
- for(const[rx,rz,rw,rd]of[[-2.72,-2.85,.18,5.2],[2.72,-2.85,.18,5.2],[-2.72,2.85,.18,5.2],[2.72,2.85,.18,5.2],[0,-5.52,5.6,.18],[0,5.52,5.6,.18]])
-  frBox(g,tx+rx,1.38,tz+rz,rw,.24,rd,0x0a5c52,0,false);         /* cushions */
+ const clothTop=new THREE.Mesh(new THREE.PlaneGeometry(5.6,11.2),
+  new THREE.MeshStandardMaterial({map:clothTex,roughness:.96}));
+ clothTop.rotation.x=-Math.PI/2;
+ clothTop.position.set(tx,1.325,tz);clothTop.receiveShadow=true;g.add(clothTop);
+ /* segmented wood rails + cushions, gaps at the buckets (pool game) */
+ for(const[rx,rz,rw,rd]of[[-3.05,-2.85,.5,5.2],[3.05,-2.85,.5,5.2],
+     [-3.05,2.85,.5,5.2],[3.05,2.85,.5,5.2],
+     [-1.75,-5.85,3.1,.5],[1.75,-5.85,3.1,.5],
+     [-1.75,5.85,3.1,.5],[1.75,5.85,3.1,.5]])
+  frBox(g,tx+rx,1.42,tz+rz,rw,.3,rd,woodMat,false);
+ for(const[rx,rz,rw,rd]of[[-2.72,-2.85,.18,5.2],[2.72,-2.85,.18,5.2],
+     [-2.72,2.85,.18,5.2],[2.72,2.85,.18,5.2],[0,-5.52,5.6,.18],[0,5.52,5.6,.18]])
+  frBox(g,tx+rx,1.38,tz+rz,rw,.24,rd,cushionMat,false);
+ /* diamond sights */
+ const sightMat=new THREE.MeshStandardMaterial({color:0xf5f0e6,roughness:.5});
+ for(const sx of[-3.05,3.05])for(let i=0;i<6;i++){
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.04,4),sightMat);
+  d.position.set(tx+sx,1.59,tz-4.6+i*1.84);d.rotation.y=Math.PI/4;g.add(d);}
+ for(const sz of[-5.85,5.85])for(const ox of[-2.2,-1.1,1.1,2.2]){
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.04,4),sightMat);
+  d.position.set(tx+ox,1.59,tz+sz);d.rotation.y=Math.PI/4;g.add(d);}
  for(const[lx,lz]of[[-2.4,-5],[2.4,-5],[-2.4,5],[2.4,5],[0,-5],[0,5]]){
-  frCyl(g,tx+lx,.5,tz+lz,.3,1.0,0x6a4426,12);
-  frCyl(g,tx+lx,.07,tz+lz,.44,.14,0x3a2013,12);}
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,1.0,14),woodMat);
+  leg.position.set(tx+lx,.5,tz+lz);leg.castShadow=true;g.add(leg);
+  frCyl(g,tx+lx,.07,tz+lz,.44,.14,darkWood,12);}
  solid(tx,tz,3.4,6.1,1.5);
- const bcol=[0xd62f26,0xffd24a,0x2456d6,0x1fae4e,0xff7a1a,0x8a3ffc];
+ /* bucket pockets: mirrored red/green/blue exactly like the pool game,
+    offset outward with bracket arms */
+ const bcol=[0xd62f26,0x1fae4e,0x2456d6,0x2456d6,0x1fae4e,0xd62f26];
  [[-2.8,-5.3],[-2.92,0],[-2.8,5.3],[2.8,-5.3],[2.92,0],[2.8,5.3]].forEach(([bx,bz],i)=>{
-  frBucket(g,tx+bx,.45,tz+bz,.62,.95,bcol[i])});
+  const dx=Math.sign(bx)*(bz===0?1:.72),dz=bz===0?0:Math.sign(bz)*.72;
+  frBucket(g,tx+bx+dx*.45,.42,tz+bz+dz*.45,.62,1.0,bcol[i]);
+  const arm=frBox(g,tx+bx+dx*.1,1.02,tz+bz+dz*.1,.16,.1,.85,darkWood,0,false);
+  arm.rotation.y=Math.atan2(dx,dz);});
  /* racked markers + cues resting on felt (decor until game starts) */
  PEEF.decor=[];
  let ri=0;
@@ -2662,15 +2803,39 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
  for(const[dz,holo]of[[3.6,'you'],[-4.4,'cpu']]){
   const m=peefMarkerMesh(0xffffff,holo);m.visible=true;
   m.position.set(tx,1.32,tz+dz);PEEF.decor.push(m)}
- for(const lz of[-3.6,0,3.6]){
-  frCyl(g,tx,6.4,tz+lz,.05,2.2,0x2b2f36,6);
-  frCone(g,tx,5.15,tz+lz,1.15,.85,0x14532d,14);
-  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),
-   new THREE.MeshBasicMaterial({color:0xfff3c4}));
-  bulb.position.set(tx,4.85,tz+lz);g.add(bulb);
- }
- const lampLight=new THREE.PointLight(0xffe9b8,55,32,1.7);
+ /* hanging marker lamps: red / yellow / blue like the pool game */
+ [0xd62f26,0xffd24a,0x2456d6].forEach((lc,i)=>{
+  const lz=-3.6+i*3.6;
+  frCyl(g,tx,6.4,tz+lz,.05,2.2,0x14141a,6);
+  const shade=new THREE.Mesh(new THREE.CylinderGeometry(.22,.78,.95,26,1,true),
+   new THREE.MeshStandardMaterial({color:lc,roughness:.4,emissive:lc,
+    emissiveIntensity:.28,side:THREE.DoubleSide}));
+  shade.position.set(tx,5.15,tz+lz);shade.castShadow=true;g.add(shade);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.26,14,10),
+   new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffdf8a,emissiveIntensity:2.2}));
+  bulb.position.set(tx,4.82,tz+lz);g.add(bulb);});
+ const lampLight=new THREE.PointLight(0xffd24a,55,32,1.7);
  lampLight.position.set(tx,4.6,tz);g.add(lampLight);
+ /* pool-room assets: posters, arcade cabinet, floor buckets, chair */
+ const poster=(title,lines,bg,fg,x,y,z,yaw)=>{
+  const tex=canvasTex(384,512,(gg,w,h)=>{gg.fillStyle=bg;gg.fillRect(0,0,w,h);
+   gg.strokeStyle=fg;gg.lineWidth=14;gg.strokeRect(14,14,w-28,h-28);
+   gg.fillStyle=fg;gg.textAlign='center';gg.font='900 58px Arial';
+   title.split('\n').forEach((t,i)=>gg.fillText(t,w/2,120+i*64));
+   gg.font='900 34px Arial';lines.forEach((t,i)=>gg.fillText(t,w/2,300+i*52));
+   for(let i=0;i<3;i++){const mx=86+i*106;gg.save();gg.translate(mx,452);gg.rotate(-.5);
+    gg.fillStyle=['#d62f26','#1fae4e','#2456d6'][i];gg.fillRect(-14,-52,28,86);
+    gg.beginPath();gg.moveTo(-14,34);gg.lineTo(14,34);gg.lineTo(0,58);gg.fill();gg.restore();}});
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(2.5,3.35),
+   new THREE.MeshStandardMaterial({map:tex,roughness:.85}));
+  p.position.set(x,y,z);p.rotation.y=yaw;g.add(p);
+  frBox(g,x-Math.sin(yaw)*.07,y,z-Math.cos(yaw)*.07,2.66,3.5,.07,darkWood,yaw,false);};
+ poster('QU33PH',['ARCADE','SEASON 2'],'#15102a','#ffd24a',cx-Wd/2+1.05,4.4,cz-8.5,Math.PI/2);
+ poster('RED +1',['GREEN +2','BLUE +3'],'#0c2b22','#7dffb0',cx-Wd/2+1.05,4.4,cz+6.5,Math.PI/2);
+ frCabinet(g,cx-Wd/2+2.6,cz+Dp/2-2.6,Math.PI/2);
+ frBucket(g,cx-4.5,0,cz-Dp/2+2.2,.62,1.05,0xd62f26);
+ frBucket(g,cx-3.0,0,cz-Dp/2+2.2,.62,1.05,0x2456d6);
+ frBucket(g,cx-Wd/2+2.2,0,cz-Dp/2+2.2,.62,1.05,0x1fae4e);
  frSign(g,'PEEF BUCKETS POOL','#ff2e88',cx-Wd/2+1.05,4.6,tz,11,Math.PI/2);
  frSign(g,'WALK UP TO PLAY','#ffd23e',cx-Wd/2+1.05,3.2,tz,8,Math.PI/2);
  /* ---- COUNTER on the RIGHT: exact original single-player counter in 3D ----
@@ -2742,13 +2907,12 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
  frBox(g,chx,2.95,chz-.52,1.05,.5,.16,0x2e465c,0,false);
  for(const[lx,lz]of[[-.52,-.46],[.52,-.46],[-.52,.46],[.52,.46]])
   frCyl(g,chx+lx,1.7,chz+lz,.06,.45,0x2b2f36,8);
- /* MEGA DOTS device sitting ON the far windowsill */
- frBox(g,cx+Wd/2-2.45,4.02,cz-6.8,.55,.5,.95,0x14161a,0,false);
- frBox(g,cx+Wd/2-2.78,4.08,cz-6.8,.1,.62,1.05,0xf2f0e8,0,false);
- const dot=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),
+ /* mega dot: ONE red dot flat facing UP on a white index card lying
+    flat on the far windowsill (sill top y=3.77) */
+ frBox(g,cx+Wd/2-2.45,3.785,cz-6.8,.58,.03,.95,0xffffff,0,false); /* index card */
+ const dot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.02,24),
   new THREE.MeshBasicMaterial({color:0xd62f26}));
- dot.position.set(cx+Wd/2-2.9,4.08,cz-6.8);g.add(dot);
- frSign(g,'MEGA DOTS','#ffd23e',cx+Wd/2-2.6,4.75,cz-6.8,2.6,-Math.PI/2);
+ dot.position.set(cx+Wd/2-2.45,3.81,cz-6.8);g.add(dot);
  /* PEEF BUCKETS buckets ON THE GROUND to the LEFT of the counter */
  const groundBuckets=[[0x2456d6,'+200','#5ec8ff',cz-6.2,200],
                       [0xd62f26,'+50','#ff8a7a',cz-2,50],
@@ -3420,6 +3584,7 @@ function frWalkStep(dt,jumpHeld){
    showEnvToast('SINTOW');
    showHint('Sintow — PEEF ROOM + PEEFER club are connected — pool left, counter right, dance floor next door!')}
  }
+ peefAmbient();
  frUpdateMarkers();
  FR.mapT-=dt;
  if(FR.mapT<=0){FR.mapT=.15;frDrawMap()}
@@ -3871,7 +4036,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=38',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -3981,7 +4146,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=38',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -4078,14 +4243,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=38',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=38',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -4107,7 +4272,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=38',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -4126,13 +4291,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=38',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=38',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -4236,7 +4401,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=37',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=38',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
