@@ -253,6 +253,35 @@ body.cine #jumpPlayBtn{display:none!important}
  padding:10px 14px;background:rgba(8,10,16,.72);border:3px solid #fff;border-radius:18px;
  box-shadow:0 10px 34px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none}
 body.jumpcab #jumpControls{display:flex}
+/* v52 landscape: every button in ONE top row (MENU · FULL · HUB · SAVE
+   ... MPH · EXIT CAR) so the steering wheel gets the whole bottom-left */
+@media (orientation:landscape) and (max-height:560px){
+ #topbar{top:6px;left:6px;right:auto;gap:5px}
+ #menuBtn{width:92px;height:44px;min-height:44px}
+ #menuBtn .lab,#fsBtn .lab{display:none}
+ #fsBtn{top:6px;left:103px;width:92px;min-width:92px;height:44px;min-height:44px}
+ #frBtns{position:fixed;top:6px;left:200px;width:172px;margin:0;gap:5px;z-index:46}
+ #frBtns .frBtn{min-height:44px;font-size:11px;padding:8px 4px 8px 18px}
+ #frSaved{position:fixed;top:52px;left:200px;width:172px;z-index:46}
+ #speedo{top:6px;right:6px;min-width:104px;height:44px;min-height:44px;padding:3px 12px 4px 26px}
+ #speedo .mph{font-size:20px}
+ body.world #speedo{right:139px}
+ #carToggle{top:6px;right:6px;width:128px;min-height:44px;padding:8px 6px;
+  justify-content:center;font-size:13px;white-space:nowrap}
+ #frHud{top:56px;left:6px;width:96px}
+ #frMap{width:96px;height:96px}
+ #frNear{position:absolute;left:102px;top:0;width:158px;margin:0;
+  text-align:left;font-size:11px}
+ #wheelWrap{width:min(44vh,178px);height:min(44vh,178px);left:8px;bottom:8px}
+ #gasBtn,#brakeBtn,#jumpBtn{width:min(16vh,76px);height:min(46vh,164px)}
+ #pedals{right:8px;bottom:8px;gap:7px}
+ #joy{width:148px;height:148px;left:14px;bottom:14px}
+ #envToast{top:56px;left:50%;width:min(52vw,520px);font-size:18px}
+ #frHint{top:104px;left:50%;width:min(52vw,520px)}
+ #peefGameHud{top:56px}
+}
+/* counter-game HUD clears the stacked MENU/FULL buttons in portrait too */
+@media (orientation:portrait){#peefGameHud{top:106px}}
 .jumpBtn{width:74px;height:74px;border-radius:50%;border:4px solid #fff;cursor:pointer;
  font:inherit;font-weight:900;color:#fff;font-size:26px;touch-action:none;
  background:radial-gradient(circle at 35% 30%,#7ae89a,#1fae4e 55%,#0d6e32);
@@ -907,10 +936,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=51',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=52',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=51',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=52',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -961,7 +990,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=51');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=52');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -973,7 +1002,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=51');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=52');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1064,13 +1093,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=51',walk:'adventures3d/char-qu33ph.glb?v=51',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=51',walk:'adventures3d/char-coby.glb?v=51',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=51',walk:'adventures3d/char-ephe.glb?v=51',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=51',walk:'adventures3d/smokey-standing.glb?v=51',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=51',walk:'adventures3d/char-b3ll.glb?v=51',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=51',walk:'adventures3d/char-bo.glb?v=51',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=51',walk:'adventures3d/char-hem.glb?v=51',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=52',walk:'adventures3d/char-qu33ph.glb?v=52',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=52',walk:'adventures3d/char-coby.glb?v=52',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=52',walk:'adventures3d/char-ephe.glb?v=52',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=52',walk:'adventures3d/smokey-standing.glb?v=52',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=52',walk:'adventures3d/char-b3ll.glb?v=52',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=52',walk:'adventures3d/char-bo.glb?v=52',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=52',walk:'adventures3d/char-hem.glb?v=52',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1155,7 +1184,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=51" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=52" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -1402,16 +1431,16 @@ function frSouthDist(x,z){
  if(z<235||z>815)return 1e9;
  const cx=z<300?0:frSouthX(z);
  let d=Math.abs(x-cx)-7.5;
- if(z>700)d=Math.min(d,Math.max(Math.abs(x)-140,z-868)-6); /* Sintow streets pad */
+ if(z>700)d=Math.min(d,Math.max(Math.abs(x)-262,z-890)-6); /* Sintow strip pad */
  return d;
 }
-function frInSouth(x,z){return z>250&&z<880&&Math.abs(x-frSouthX(z))<215}
+function frInSouth(x,z){return z>250&&z<905&&Math.abs(x-frSouthX(z))<275}
 function frBoundClamp(o){
  /* south corridor (field + Sintow) has its own rectangular outer edge */
  if(o.z>250){
   let hit=false;
-  if(o.x>208){o.x=208;hit=true} if(o.x<-208){o.x=-208;hit=true}
-  if(o.z>872){o.z=872;hit=true}
+  if(o.x>262){o.x=262;hit=true} if(o.x<-262){o.x=-262;hit=true}
+  if(o.z>895){o.z=895;hit=true}
   if(hit)return true;
   if(frInSouth(o.x,o.z))return false;
  }
@@ -1457,7 +1486,7 @@ function frTerrain(x,z){
   const field=clamp((z-390)/90,0,1);
   h=h*(1-field)+crest*(1-field*.85);
   if(z>690)h*=clamp((760-z)/70,0,1);                              /* city pad flat */
-  if(z>430&&Math.abs(x)>150)h+=Math.min(18,(Math.abs(x)-150)*.08); /* field rim hills */
+  if(z>430&&z<700&&Math.abs(x)>150)h+=Math.min(18,(Math.abs(x)-150)*.08); /* field rim hills, not Sintow strip */
  }
  return h;
 }
@@ -2528,7 +2557,7 @@ function peefGameStep(dt){
  }else if(PEEF.game==='jumpcab'){
   const J=PEEF.jump;
   const lean=(J.held.right?1:0)-(J.held.left?1:0);
-  peefPlaceChar(selChar,60.05,816.9+lean*.3,Math.PI/2); /* facing the machine */
+  peefPlaceChar(selChar,38.7,816.8-lean*.3,-Math.PI/2); /* v52 west-wall machine, facing west */
   const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
   jumpCabStep(dt);
   /* character presses the buttons: arm/paw/wing swings with each press,
@@ -2541,7 +2570,7 @@ function peefGameStep(dt){
    const o=PEEF.jumpBtns[name],p=Math.max(J.pressT[name],J.held[name]?.8:0);
    o.mesh.position.y=o.baseY-.05*p;o.mat.emissiveIntensity=.15+p*1.1;}
  }else{
-  peefPlaceChar(selChar,62.26,814.6,0); /* standing room: counter end 813.1, arcade 815.5 */
+  peefPlaceChar(selChar,62.26,814.6,0); /* standing room at counter end, arcade moved west */
   const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
  }
  /* flying throw (hand -> game) */
@@ -2583,8 +2612,8 @@ function peefGameStep(dt){
  const T=PEEF.table;let cp,cl;
  if(PEEF.game==='jumpcab'){
   /* over-the-shoulder: character + screen + control panel all in frame */
-  if(innerWidth<innerHeight){cp=[53.6,4.5,819.6];cl=[61.7,2.5,816.7]}
-  else{cp=[52.8,4.1,819.2];cl=[61.7,2.4,816.7]}}
+  if(innerWidth<innerHeight){cp=[44.5,4.6,819.5];cl=[36.2,2.5,816.8]}
+  else{cp=[46,4.2,818.5];cl=[36.2,2.4,816.8]}}
  else if(PEEF.game==='pool'){
   if(innerWidth<innerHeight){cp=[T.x,7.2,T.z+13];cl=[T.x,1.0,T.z-2]}
   else{cp=[T.x+8.5,6.9,T.z+12];cl=[T.x-.5,1.0,T.z-1.5]}}
@@ -2614,7 +2643,7 @@ function peefPromptUpdate(px,pz){
   if(jb0){jb0.classList.remove('show');PEEF.jumpShown=false}return}
  const nearTable=FR.walk.on&&Math.hypot(px-(PEEF.cx-8),pz-(PEEF.cz-1))<8.2;
  const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx+10.4),pz-(PEEF.cz+1))<7.5;
- const nearJump=FR.walk.on&&Math.hypot(px-59.6,pz-816.9)<5.8;
+ const nearJump=FR.walk.on&&Math.hypot(px-38.7,pz-816.8)<5.8;
  const jb=document.getElementById('jumpPlayBtn');
  const showJump=nearJump&&FR.active;
  if(jb&&showJump!==PEEF.jumpShown){PEEF.jumpShown=showJump;
@@ -2642,37 +2671,41 @@ const JUMP_ABIL={jump:{speed:1,jump:1,grav:1,air:0},coby:{speed:1,jump:1,grav:1,
  b3ll:{speed:1.5,jump:1.025,grav:.70,air:1},bo:{speed:1.5,jump:1.025,grav:.70,air:1},
  hem:{speed:1.5,jump:1.025,grav:.70,air:1}};
 function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
- const ax=cx+13.55,az=cz+8.9;                    /* 62.55, 816.9 beside counter */
- frBox(g,ax+.2,2.15,az,1.55,4.3,2.75,0x241a3a);  /* cabinet body */
- frBox(g,ax+.2,2.15,az-1.42,1.5,4.34,.1,0x6a3ec9,0,false); /* side art */
- frBox(g,ax+.2,2.15,az+1.42,1.5,4.34,.1,0xff2e88,0,false);
- frBox(g,ax-.62,4.02,az,.22,.62,2.6,0x11131c,0,false);     /* marquee box */
- frSign(g,'QU33PH JUMP','#ffd23e',ax-.76,4.02,az,2.45,-Math.PI/2);
- frBox(g,ax-.55,2.82,az,.2,2.55,2.3,0x0a0c12,0,false);     /* screen bezel */
+ /* v52: cabinet on the WEST wall facing east — clear of the counter,
+    its character spot and the original-angle camera (east side).
+    Built in local coords (screen faces -x), group rotated to face +x. */
+ const cab=new THREE.Group();cab.position.set(35.4,0,816.8);
+ cab.rotation.y=Math.PI;g.add(cab);
+ frBox(cab,.2,2.15,0,1.55,4.3,2.75,0x241a3a);  /* cabinet body */
+ frBox(cab,.2,2.15,-1.42,1.5,4.34,.1,0x6a3ec9,0,false); /* side art */
+ frBox(cab,.2,2.15,1.42,1.5,4.34,.1,0xff2e88,0,false);
+ frBox(cab,-.62,4.02,0,.22,.62,2.6,0x11131c,0,false);     /* marquee box */
+ frSign(cab,'QU33PH JUMP','#ffd23e',-.76,4.02,0,2.45,-Math.PI/2);
+ frBox(cab,-.55,2.82,0,.2,2.55,2.3,0x0a0c12,0,false);     /* screen bezel */
  const cv=document.createElement('canvas');cv.width=384;cv.height=512;
  PEEF.jumpCanvas=cv;PEEF.jumpCtx=cv.getContext('2d');
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=8;PEEF.jumpTex=tex;
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.72,2.3),
   new THREE.MeshBasicMaterial({map:tex}));
- scr.position.set(ax-.67,2.82,az);scr.rotation.y=-Math.PI/2;g.add(scr);
- /* control panel jutting toward the player (west), 3 chunky buttons */
- frBox(g,ax-1.0,1.42,az,1.0,.2,2.55,0x171226);
- frBox(g,ax-.72,.68,az,.55,1.36,2.3,0x1d1533);
- frBox(g,ax-.62,.55,az,.1,.85,1.1,0x0d0a18,0,false);       /* coin door */
- frCyl(g,ax-.7,.72,az-.28,.09,.06,0xffd23e,12).rotation.z=Math.PI/2;
- frCyl(g,ax-.7,.72,az+.28,.09,.06,0xffd23e,12).rotation.z=Math.PI/2;
+ scr.position.set(-.67,2.82,0);scr.rotation.y=-Math.PI/2;cab.add(scr);
+ /* control panel jutting toward the player, 3 chunky buttons */
+ frBox(cab,-1.0,1.42,0,1.0,.2,2.55,0x171226);
+ frBox(cab,-.72,.68,0,.55,1.36,2.3,0x1d1533);
+ frBox(cab,-.62,.55,0,.1,.85,1.1,0x0d0a18,0,false);       /* coin door */
+ frCyl(cab,-.7,.72,-.28,.09,.06,0xffd23e,12).rotation.z=Math.PI/2;
+ frCyl(cab,-.7,.72,.28,.09,.06,0xffd23e,12).rotation.z=Math.PI/2;
  PEEF.jumpBtns={};
- const btns=[['left',az-.85,0x1fae4e],['right',az,0x1fae4e],['jump',az+.85,0xd62f26]];
+ const btns=[['left',-.85,0x1fae4e],['right',0,0x1fae4e],['jump',.85,0xd62f26]];
  for(const[name,bz,col]of btns){
   const ring=new THREE.Mesh(new THREE.CylinderGeometry(.27,.29,.07,20),frMat(0x0a0c12));
-  ring.position.set(ax-1.1,1.55,bz);g.add(ring);
+  ring.position.set(-1.1,1.55,bz);cab.add(ring);
   const mat=new THREE.MeshStandardMaterial({color:col,roughness:.3,
    emissive:col,emissiveIntensity:.15});
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.21,.23,.14,20),mat);
-  b.position.set(ax-1.1,1.63,bz);b.castShadow=true;g.add(b);
+  b.position.set(-1.1,1.63,bz);b.castShadow=true;cab.add(b);
   PEEF.jumpBtns[name]={mesh:b,mat,baseY:1.63};}
- solid(ax,az,1.05,1.5,4.3);
+ solid(35.65,816.8,1.25,1.45,4.3);
  jumpCabDraw(true);
 }
 const JUMP_MODES=[
@@ -3226,23 +3259,26 @@ function frBuildSouth(W){
  /* ---- Sintow city edge: explorable streets, skyline behind ---- */
  const city=new THREE.Group();W.add(city);
  const streetMat=frMat(0x49505a);
- for(const sx of[-99,-66,-33,0,33,66,99]){
-  const m=frBox(city,sx,.05,795,15,.1,172,streetMat,0,false);m.receiveShadow=true;
- }
- for(const sz of[745,795,845]){
-  const m=frBox(city,0,.11,sz,264,.1,15,streetMat,0,false);m.receiveShadow=true;
- }
- /* sidewalks + center dashes */
- for(const sx of[-99,-66,-33,0,33,66,99])for(const e of[-8.6,8.6])
-  frBox(city,sx+e,.13,795,2.2,.16,172,0x9aa0a6,0,false);
+ /* v52 Sintow = ONE LONG HORIZONTAL STRIP: main avenue east-west at
+    z=840 (x -258..258), entry road north-south at x=0 from the welcome
+    arch, wide sidewalks + plaza gaps so there's room to walk around */
+ {const m=frBox(city,0,.05,840,516,.1,20,streetMat,0,false);m.receiveShadow=true}
+ {const m=frBox(city,0,.06,786,16,.1,128,streetMat,0,false);m.receiveShadow=true}
+ for(const sz of[826.5,853.5])frBox(city,0,.13,sz,516,.16,7,0x9aa0a6,0,false);
+ for(const sx of[-9.6,9.6])frBox(city,sx,.13,786,3.2,.16,128,0x9aa0a6,0,false);
+ /* plaza pads in front of the venues */
+ for(const px of[-120,49,82])frBox(city,px,.12,823,34,.14,4,0xa8adb3,0,false);
  const dashI=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.05,3),
-  new THREE.MeshBasicMaterial({color:0xf2c531}),220);
+  new THREE.MeshBasicMaterial({color:0xf2c531}),140);
  {let di=0;
-  for(const sx of[-99,-66,-33,0,33,66,99])
-   for(let z=716;z<876&&di<220;z+=13){
-    dummy.position.set(sx,.19,z);dummy.rotation.set(0,0,0);
-    dummy.scale.set(1,1,1);dummy.updateMatrix();
-    dashI.setMatrixAt(di++,dummy.matrix)}
+  for(let x=-252;x<256&&di<140;x+=13){
+   dummy.position.set(x,.19,840);dummy.rotation.set(0,Math.PI/2,0);
+   dummy.scale.set(1,1,1);dummy.updateMatrix();
+   dashI.setMatrixAt(di++,dummy.matrix)}
+  for(let z=722;z<836&&di<140;z+=13){
+   dummy.position.set(0,.19,z);dummy.rotation.set(0,0,0);
+   dummy.scale.set(1,1,1);dummy.updateMatrix();
+   dashI.setMatrixAt(di++,dummy.matrix)}
   dashI.count=di;city.add(dashI)}
  const bases=['#8d99a8','#b8b0a2','#7a8a99','#a89a8a','#6a7a8a','#9a8a7a'];
  const texes=bases.map((b,i)=>buildingTexture(b,'#2c3e50',5+(i%3),8+i*2,i%2===0));
@@ -3251,32 +3287,32 @@ function frBuildSouth(W){
   ['SINTOW HEIGHTS','#3ec9b8'],['PEEF AVE','#ff2e88'],['QU33PH TOWER','#6a3ec9'],
   ['HOTEL','#d9a406'],['ARCADE','#6a3ec9'],['DINER','#0e7d86']];
  let bi=0;
- for(const bx of[-115,-82,-49,-16,16,49,82,115])for(const bz of[758,782,808,832,858]){
-  if(bx===16&&bz===758)continue; /* keep main street entry open */
-  if((bx===-82&&bz===782)||(bx===49&&bz===808)||(bx===82&&bz===808))continue; /* enterable venues below */
-  if((bx===-16&&bz===858)||(bx===115&&bz===745))continue;
-  let h=16+((bi*37)%44);const w=17+((bi*13)%6),dep=15;
-  if(bz===858)h=26+((bi*29)%38);
-  if(bx===-16&&bz===808)h=9;          /* low roof, ramp access */
-  if(bx===82&&bz===782)h=10;          /* low roof, ramp access */
+ const stripRows=[
+  {bz:762,xs:[-230,-184,-138,-92,-46,46,92,138,184,230],signZ:770.3,signYaw:0},
+  {bz:878,xs:[-207,-161,-115,-69,-23,23,69,115,161,207],signZ:869.7,signYaw:Math.PI}];
+ for(const row of stripRows)for(const bx of row.xs){
+  let h=16+((bi*37)%44);const w=20+((bi*13)%7),dep=16;
+  if(row.bz===878)h=20+((bi*29)%38);
+  if(bx===-92&&row.bz===762)h=9;          /* low roof, ramp access */
+  if(bx===184&&row.bz===762)h=10;         /* low roof, ramp access */
   const m=new THREE.Mesh(boxGeo,new THREE.MeshLambertMaterial({map:texes[bi%texes.length]}));
-  m.position.set(bx,h/2,bz);m.scale.set(w,h,dep);m.castShadow=true;m.receiveShadow=true;
+  m.position.set(bx,h/2,row.bz);m.scale.set(w,h,dep);m.castShadow=true;m.receiveShadow=true;
   city.add(m);
-  FR.solids.push({x:bx,z:bz,hw:w/2,hd:dep/2,top:h,yaw:0,r2:(Math.hypot(w,dep)/2+2)**2});
-  if(bz<=808&&bi%2===0){
+  FR.solids.push({x:bx,z:row.bz,hw:w/2,hd:dep/2,top:h,yaw:0,r2:(Math.hypot(w,dep)/2+2)**2});
+  if(bi%2===0){
    const[txt,col]=signs[(bi/2)%signs.length];
-   frSign(city,txt,col,bx,Math.min(h-2,13),bz-dep/2-.3,Math.min(w+4,26),Math.PI);
+   frSign(city,txt,col,bx,Math.min(h-2,13),row.signZ,Math.min(w+4,26),row.signYaw);
   }
   bi++;
  }
  /* distant skyline towers behind the edge (vista only) */
  const skyG=new THREE.Group();W.add(skyG);
  for(let i=0;i<26;i++){
-  const x=-190+i*15+((i*29)%9),h=42+((i*47)%70),z=892+((i*31)%46);
+  const x=-260+i*21+((i*29)%9),h=42+((i*47)%70),z=922+((i*31)%46);
   const m=new THREE.Mesh(boxGeo,new THREE.MeshLambertMaterial({map:texes[i%texes.length]}));
   m.position.set(x,h/2,z);m.scale.set(13+((i*17)%10),h,13);skyG.add(m);
  }
- FR.cull.push({g:city,x:0,z:800,r:580},{g:skyG,x:0,z:900,r:820});
+ FR.cull.push({g:city,x:0,z:820,r:680},{g:skyG,x:0,z:930,r:860});
  frSign(city,'WELCOME TO SINTOW','#c22e1f',0,10.5,728,34,Math.PI);
  frBox(city,-15,4.5,728,.7,9,.7,0x2b2f36);frBox(city,15,4.5,728,.7,9,.7,0x2b2f36);
  FR.solids.push({x:-15,z:728,hw:.4,hd:.4,top:9,yaw:0,r2:12});
@@ -3394,8 +3430,8 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
   p.position.set(x,y,z);p.rotation.y=yaw;g.add(p);
   frBox(g,x-Math.sin(yaw)*.07,y,z-Math.cos(yaw)*.07,2.66,3.5,.07,darkWood,yaw,false);};
  poster('QU33PH',['ARCADE','SEASON 2'],'#15102a','#ffd24a',cx-Wd/2+1.05,4.4,cz-8.5,Math.PI/2);
- poster('RED +1',['GREEN +2','BLUE +3'],'#0c2b22','#7dffb0',cx-Wd/2+1.05,4.4,cz+6.5,Math.PI/2);
- frCabinet(g,cx-Wd/2+2.6,cz+Dp/2-2.6,Math.PI/2);
+ poster('RED +1',['GREEN +2','BLUE +3'],'#0c2b22','#7dffb0',cx-9,4.4,cz+Dp/2-1.05,Math.PI); /* v52 south wall, arcade took west wall */
+ /* v52: decor cabinet removed — playable Jump arcade lives there now */
  frBucket(g,cx-4.5,0,cz-Dp/2+2.2,.62,1.05,0xd62f26);
  frBucket(g,cx-3.0,0,cz-Dp/2+2.2,.62,1.05,0x2456d6);
  frBucket(g,cx-Wd/2+2.2,0,cz-Dp/2+2.2,.62,1.05,0x1fae4e);
@@ -3692,7 +3728,7 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
   solid(cx+14.5,cz-11.5,3,2,H+.5,H-1.6);
   return g;
  }
- venue(-82,782,'CLUB PEEF','#ff2e88',0x4a2a63);
+ venue(-120,808,'CLUB PEEF','#ff2e88',0x4a2a63,undefined,{doorSouth:true});
  venue(49,808,'PEEF ROOM','#ff2e88',0x14532d,'peef',{Wd:32,Dp:24,gapEast:6,doorSouth:true});
  venue(82,808,'PEEFER','#3ec9b8',0x241a3a,'peefer',{Wd:26,Dp:24,wall:0x4a3a63,gapWest:6});
  /* connected corridor Peef Room <-> PEEFER across the sidewalk */
@@ -3709,16 +3745,16 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
   frSign(cg,'PEEFER →','#3ec9b8',64.6,4,814,6,-Math.PI/2);
  }
  /* rooftop ramps to low buildings (side ramps + roof-edge platforms) */
- frRampWorld(city,-28,808,5,23,0,9,0x8a929c,0);
- frBox(city,-25.5,8.75,796.5,6,.5,4,0x5a6068);
- FR.solids.push({x:-25.5,z:796.5,hw:3,hd:2,top:9,minY:7.4,yaw:0,r2:30});
- frRampWorld(city,68,782,5,23,0,10,0x8a929c,0);
- frBox(city,71,9.75,770.5,6,.5,4,0x5a6068);
- FR.solids.push({x:71,z:770.5,hw:3,hd:2,top:10,minY:8.4,yaw:0,r2:30});
+ frRampWorld(city,-92,782,5,23,0,9,0x8a929c,0);
+ frBox(city,-92,8.75,768,6,.5,4,0x5a6068);
+ FR.solids.push({x:-92,z:768,hw:3,hd:2,top:9,minY:7.4,yaw:0,r2:30});
+ frRampWorld(city,184,782,5,23,0,10,0x8a929c,0);
+ frBox(city,184,9.75,768,6,.5,4,0x5a6068);
+ FR.solids.push({x:184,z:768,hw:3,hd:2,top:10,minY:8.4,yaw:0,r2:30});
  /* street props: lamps, crates, barrels, benches, marker props */
  const lampPts=[];
- for(const sx of[-99,-66,-33,0,33,66,99])
-  for(let z=724;z<872;z+=37)lampPts.push([sx+9.4,z]);
+ for(let x=-240;x<=240;x+=40){lampPts.push([x,827.5]);lampPts.push([x+20,852.5])}
+ for(let z=736;z<832;z+=32)lampPts.push([9.6,z]);
  const poleI=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.09,5.6,6),frMat(0x3c454f),lampPts.length);
  const bulbI=new THREE.InstancedMesh(new THREE.SphereGeometry(.26,8,6),
   new THREE.MeshBasicMaterial({color:0xfff3c4}),lampPts.length);
@@ -3731,52 +3767,52 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
  const rr2=rng(90210);
  const crateI=new THREE.InstancedMesh(boxGeo,frMat(0x9a7a52),46);
  for(let i=0;i<46;i++){
-  const sx=[-99,-66,-33,0,33,66,99][i%7]+(rr2()<.5?-10.2:10.2);
-  const z=724+rr2()*140,sc=.8+rr2()*.9;
-  dummy.position.set(sx,sc/2,z);dummy.rotation.set(0,rr2()*3,0);
+  const x=-246+rr2()*492,z=rr2()<.5?824.5:855.5,sc=.8+rr2()*.9;
+  dummy.position.set(x,sc/2,z);dummy.rotation.set(0,rr2()*3,0);
   dummy.scale.set(sc,sc,sc);dummy.updateMatrix();crateI.setMatrixAt(i,dummy.matrix);
  }
  crateI.castShadow=true;city.add(crateI);
  for(let i=0;i<16;i++){
-  const sx=[-66,-33,0,33,66][i%5]+(i%2?10.2:-10.2),z=736+i*8.4;
-  frCyl(city,sx,.55,z,.55,1.1,[0xc22e1f,0x1c5fc4,0x178a43][i%3],12);
+  const x=-225+i*30,z=i%2?855.5:824.5;
+  frCyl(city,x,.55,z,.55,1.1,[0xc22e1f,0x1c5fc4,0x178a43][i%3],12);
  }
- for(const[mx,mz,mc]of[[-60,740,0xff4030],[38,790,0x2fd35f],[94,840,0x2f7bff],[-94,800,0xff4030]])
+ for(const[mx,mz,mc]of[[-170,822,0xff4030],[160,822,0x2fd35f],[-40,856,0x2f7bff],[225,856,0xff4030]])
   frMarkerProp(city,mx,0,mz,5,mc,mx*.1,0);
- frSign(city,'PEEF AVE','#ff2e88',-27,4.4,740,13,Math.PI);
- frSign(city,'SINTOW HEIGHTS','#3ec9b8',72,4.4,790,16,Math.PI);
+ frSign(city,'PEEF AVE','#ff2e88',0,4.4,824,13,Math.PI);
+ frSign(city,'SINTOW HEIGHTS','#3ec9b8',184,4.4,770.3,16,0);
  /* NPC characters wandering the sidewalks */
  const npcIds=['jump','coby','eph3','smok3y','b3ll','bo','hem'];
  for(let i=0;i<12;i++){
   const id=npcIds[i%npcIds.length];
   const cat=id==='eph3'||id==='smok3y';
-  const s=frSprite(city,id,0,1.1,760,cat?1.7:1.35,cat?1.15:1.9);
-  const alongZ=i<8;
-  const lane=alongZ?[-66,-33,0,33,66,99,-99,33][i]+(i%2?8.6:-8.6)
-                   :[745,795,845,795][i-8]+(i%2?8.6:-8.6);
-  const npc={s,id,alongZ,lane,phase:i*1.93,speed:.16+((i*37)%10)*.012,
+  const s=frSprite(city,id,0,1.1,840,cat?1.7:1.35,cat?1.15:1.9);
+  const alongX=i<9;
+  const lane=alongX?(i%2?853.5:826.5):(i%2?9.6:-9.6);
+  const npc={s,id,alongX,lane,phase:i*1.93,speed:.10+((i*37)%10)*.008,
    y:cat?.62:1.0};
   FR.npcs.push(npc);
   FR.anims.push(t=>{
    const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z;
-   const along=795+Math.sin(t*npc.speed+npc.phase)*(alongZ?62:88);
-   const x=alongZ?npc.lane:along,z=alongZ?along:npc.lane;
-   s.visible=Math.hypot(px-x,pz-z)<285&&!(x>30&&x<97&&z>793&&z<823); /* NPCs stay out of venues */
+   const along=alongX?Math.sin(t*npc.speed+npc.phase)*228
+                     :782+Math.sin(t*npc.speed*1.6+npc.phase)*48;
+   const x=alongX?along:npc.lane,z=alongX?npc.lane:along;
+   s.visible=Math.hypot(px-x,pz-z)<285&&!(x>30&&x<97&&z>793&&z<823)
+    &&!(x>-140&&x<-100&&z>793&&z<823); /* NPCs stay out of venues */
    if(!s.visible)return;
    s.position.set(x,npc.y+Math.abs(Math.sin(t*6+npc.phase))*.1,z);
   });
  }
  /* Sintow markers: interiors, roofs, alleys */
- const km=[['sintow_0','green',-82,784,1.35],['sintow_1','blue',-82,782,9.3],
+ const km=[['sintow_0','green',-120,810,1.35],['sintow_1','blue',-120,808,9.3],
   ['sintow_2','green',49,810,1.35],['sintow_3','blue',49,808,9.3],
-  ['sintow_4','green',-16,808,10.2],['sintow_5','green',82,782,11.2],
-  ['sintow_6','red',-99,858,1.2],['sintow_7','red',99,730,1.2]];
+  ['sintow_4','green',-92,762,10.2],['sintow_5','green',184,762,11.2],
+  ['sintow_6','red',-238,840,1.2],['sintow_7','red',238,840,1.2]];
  for(const[id,col,x,z,y]of km)
   FR.markers.push({id,col,x,z,y,phase:x*.013+z*.007});
  /* south markers (new ids — old saves keep their taken set) */
  const sm=[['south_0','red',frSouthX(430)-26,430],['south_1','green',frSouthX(540)+30,540],
-  ['south_2','red',frSouthX(640)-34,640],['south_3','green',-33,795],
-  ['south_4','red',66,845],['south_5','blue',0,728]];
+  ['south_2','red',frSouthX(640)-34,640],['south_3','green',-24,795],
+  ['south_4','red',150,840],['south_5','blue',0,728]];
  for(const[id,col,x,z]of sm)
   FR.markers.push({id,col,x,z,y:(id==='south_5'?12.2:frTerrain(x,z)+1.1),phase:z*.01});
 }
@@ -4208,7 +4244,7 @@ function frWalkStep(dt,jumpHeld){
   frCullUpdate(w.x,w.z);peefPromptUpdate(w.x,w.z);
   if(w.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
    showEnvToast('SINTOW');
-   showHint('Sintow — PEEF ROOM + PEEFER club are connected — pool left, counter right, dance floor next door!')}
+   showHint('Sintow strip — one long avenue! CLUB PEEF west, PEEF ROOM + PEEFER east, all on the north side.')}
  }
  peefAmbient();
  frUpdateMarkers();
@@ -4421,7 +4457,7 @@ function frStep(dt,gas,brake,jumpHeld){
   FR.nearest=nearest;FR.nearestDist=nd;
   frCullUpdate(FR.x,FR.z);peefPromptUpdate(FR.x,FR.z);
   if(FR.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
-   showEnvToast('SINTOW');showHint('Sintow — PEEF ROOM + PEEFER club are connected — pool left, counter right, dance floor next door!')}
+   showEnvToast('SINTOW');showHint('Sintow strip — one long avenue! CLUB PEEF west, PEEF ROOM + PEEFER east, all on the north side.')}
   if(FR.z>390&&FR.z<700&&!FR._fieldSeen){FR._fieldSeen=true;
    showHint('Over the hill! Follow the twisty road south to Sintow.')}
  }
@@ -4488,21 +4524,19 @@ function frDrawMap(){
  g.strokeStyle='rgba(255,210,62,.9)';g.lineWidth=3;g.beginPath();
  for(let z=250;z<=800;z+=25){const x=MX(frSouthX(z)),y=MY(z);
   if(z===250)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
- g.fillStyle='#ff2e88';g.beginPath();g.arc(MX(0),MY(800),6,0,7);g.fill();
+ g.fillStyle='#ff2e88';g.beginPath();g.arc(MX(0),MY(840),6,0,7);g.fill();
  g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();
  g.fillStyle='#fff';g.font='900 10px system-ui';g.textAlign='center';
- g.fillText('SINTOW',MX(0),southView?MY(706):MY(800)+16);
+ g.fillText('SINTOW',MX(0),southView?MY(706):MY(840)+16);
  /* Sintow street grid + venues */
- g.strokeStyle='rgba(240,240,230,.75)';g.lineWidth=2;
- for(const sx of[-99,-66,-33,0,33,66,99]){g.beginPath();
-  g.moveTo(MX(sx),MY(712));g.lineTo(MX(sx),MY(878));g.stroke()}
- for(const sz of[745,795,845]){g.beginPath();
-  g.moveTo(MX(-132),MY(sz));g.lineTo(MX(132),MY(sz));g.stroke()}
- g.fillStyle='#ff2e88';g.beginPath();g.arc(MX(-82),MY(782),4.5,0,7);g.fill();
+ g.strokeStyle='rgba(240,240,230,.75)';g.lineWidth=2.4;
+ g.beginPath();g.moveTo(MX(-258),MY(840));g.lineTo(MX(258),MY(840));g.stroke();
+ g.beginPath();g.moveTo(MX(0),MY(712));g.lineTo(MX(0),MY(840));g.stroke();
+ g.fillStyle='#ff2e88';g.beginPath();g.arc(MX(-120),MY(808),4.5,0,7);g.fill();
  g.fillStyle='#ff6a2e';g.beginPath();g.arc(MX(49),MY(808),4.5,0,7);g.fill();
  g.fillStyle='#3ec9b8';g.beginPath();g.arc(MX(82),MY(808),4.5,0,7);g.fill();
  if(southView){g.fillStyle='#fff';g.font='900 8px system-ui';
-  g.fillText('CLUB',MX(-82),MY(782)-7);g.fillText('PEEF ROOM',MX(49),MY(808)-7);g.fillText('PEEFER',MX(82),MY(808)-7)}
+  g.fillText('CLUB',MX(-120),MY(808)-7);g.fillText('PEEF ROOM',MX(49),MY(808)-7);g.fillText('PEEFER',MX(82),MY(808)-7)}
  for(const d of FR_DISTRICTS){
   g.fillStyle=d.col;g.beginPath();
   g.arc(MX(d.cx),MY(d.cz),5.2,0,7);g.fill();
@@ -4522,7 +4556,7 @@ function frDrawMap(){
  g.fillStyle='#fff';g.font='900 11px system-ui';g.textAlign='center';
  g.fillText('N',C,13);
  if(_wz>400){
-  const dx=0-_wx,dz=800-_wz;
+  const dx=0-_wx,dz=840-_wz;
   const rel=Math.atan2(dx,-dz)-(FR.walk.on?FR.walk.heading:FR.heading);
   $('frNear').innerHTML='<span style="display:inline-block;transform:rotate('+
    (rel*180/Math.PI)+'deg)">▲</span> SINTOW '+Math.round(Math.hypot(dx,dz))+'m';
@@ -4707,7 +4741,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=52',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -4817,7 +4851,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=52',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -4914,14 +4948,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=52',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=52',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -4943,7 +4977,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=52',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -4962,25 +4996,57 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=52',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=52',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
-  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
-   if(o.material){o.material=o.material.clone();
-    /* v51: force fully opaque — no see-through flyer */
-    o.material.transparent=false;o.material.opacity=1;
-    o.material.alphaTest=0;o.material.depthWrite=true;
-    o.material.depthTest=true;o.material.side=THREE.DoubleSide;
-    if(o.material.emissive){o.material.emissive=new THREE.Color(0xcc8800);
-     o.material.emissiveIntensity=.30; /* v51: strong gold SS glow */
-     if(o.material.color)o.material.color=new THREE.Color(0xffe9b0)}}}});
+  {const flyMeshes=[];m.traverse(o=>{if(o.isMesh)flyMeshes.push(o)});
+   flyMeshes.forEach(o=>{o.castShadow=true;o.frustumCulled=false;
+    if(o.material){o.material=o.material.clone();
+     /* v52: fully opaque + MATTE. The white crack lines were the
+        metallic-roughness map + strong normal map shining through
+        seam creases under the gold glow — kill both. */
+     o.material.transparent=false;o.material.opacity=1;
+     o.material.alphaTest=0;o.material.depthWrite=true;
+     o.material.depthTest=true;o.material.side=THREE.DoubleSide;
+     o.material.metalness=0;o.material.roughness=.92;
+     o.material.metalnessMap=null;o.material.roughnessMap=null;
+     o.material.normalMap=null; /* seam-crack highlights gone */
+     o.material.envMapIntensity=.25;
+     if(o.material.emissive){o.material.emissive=new THREE.Color(0xcc8800);
+      o.material.emissiveIntensity=.30; /* strong gold SS glow */
+      if(o.material.color)o.material.color=new THREE.Color(0xffe9b0)}}
+    /* v52: solid inner core scaled toward the body centroid plugs any
+       real mesh gaps — looking into a crack shows solid gold body,
+       never sky. (Recomputed normals speckled black in testing, and
+       normal-displaced cores poke through thin parts; centroid scale
+       stays safely inside the skin.) Original normals kept, normal
+       map softened, no self-shadow acne while flying. */
+    o.castShadow=false;
+    const geo=o.geometry,posA=geo.attributes.position;
+    let cx0=0,cy0=0,cz0=0;
+    for(let i=0;i<posA.count;i++){cx0+=posA.getX(i);cy0+=posA.getY(i);cz0+=posA.getZ(i)}
+    cx0/=posA.count;cy0/=posA.count;cz0/=posA.count;
+    const coreGeo=geo.clone(),cp=coreGeo.attributes.position;
+    for(let i=0;i<cp.count;i++)cp.setXYZ(i,
+     cx0+(cp.getX(i)-cx0)*.93,cy0+(cp.getY(i)-cy0)*.93,
+     cz0+(cp.getZ(i)-cz0)*.93);
+    cp.needsUpdate=true;
+    /* core wears the same fur texture so any gap reads as fur, not a
+       glowing crack line */
+    const coreMat=o.material?o.material.clone()
+     :new THREE.MeshStandardMaterial({color:0xb08a3e});
+    coreMat.transparent=false;coreMat.opacity=1;coreMat.depthWrite=true;
+    coreMat.side=THREE.DoubleSide;
+    const core=new THREE.Mesh(coreGeo,coreMat);
+    core.name='flyerSolidCore';core.frustumCulled=false;
+    core.castShadow=false;core.receiveShadow=false;o.add(core)});}
   wrap.add(m);
   const bones={};
   /* v48: golden spiky SS hair at the full-boog head (model local:
@@ -5008,7 +5074,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=52',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -5185,7 +5251,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=51',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=52',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
