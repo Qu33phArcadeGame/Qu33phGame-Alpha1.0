@@ -309,6 +309,33 @@ body.jumpcab #jumpControls{display:flex}
  #frHud{top:56px}
 }
 @media (max-width:480px){#fsBtn .val{font-size:13px!important}}
+/* v54: EXIT CAR gets the marker-button cap block + white divider line,
+   exactly like MENU / FULL / the speedo (.pill::before) */
+#carToggle{border-radius:4px 8px 8px 4px;padding:10px 14px 10px 32px;
+ min-height:44px;justify-content:center;white-space:nowrap;overflow:hidden;
+ box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -4px 7px rgba(0,0,0,.45)}
+#carToggle::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15px;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);
+ border-right:3px solid #fff;border-radius:1px 2px 2px 1px;
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45)}
+@media (orientation:landscape) and (max-height:560px){
+ #carToggle{width:142px;padding:8px 6px 8px 26px}
+ body.world #speedo{right:153px}
+}
+/* v54: Adventures menu card sits BELOW the MENU/FULL stack so FULL
+   never blocks the QU33PH ADVENTURES title */
+#startOverlay,#loadOverlay{padding-top:108px}
+#startOverlay .card,#loadOverlay .card{max-height:calc(100dvh - 120px)}
+@media (orientation:landscape) and (max-height:560px){
+ #startOverlay,#loadOverlay{padding-top:56px}
+ #startOverlay .card,#loadOverlay .card{max-height:calc(100dvh - 62px)}
+}
+/* v54: BACK to the Season 2 menu, marker-button style like MENU/FULL */
+#s2BackBtn{width:118px;min-width:118px;height:44px;min-height:44px;
+ padding:2px 4px 3px 20px;margin:0 0 8px;text-decoration:none;overflow:hidden}
+#s2BackBtn .lab{color:#9a9a9a}
+#s2BackBtn .val{font-size:16px;line-height:1;white-space:nowrap}
+#s2BackBtn:active{transform:scale(.96)}
 </style></head><body>
 <div id="gl"></div>
 
@@ -360,6 +387,7 @@ body.jumpcab #jumpControls{display:flex}
 <button id="cinePrompt"><img src="adventures3d/marker-black.png" alt="">🎬 CINEMATIC</button>
 <button id="cineBack"><img src="adventures3d/marker-black.png" alt="">BACK</button>
 <div class="overlay" id="startOverlay"><div class="card">
+ <a class="pill" id="s2BackBtn" href="season2.html" aria-label="Back to Season 2 menu"><div class="lab">SEASON 2</div><div class="val">◀ BACK</div></a>
  <h1><span class="q">QU33PH</span> <span class="a">ADVENTURES</span></h1>
  <div class="sub">QU33PH ROAD: 60-second timed rounds on the generated roads. QU33PH WORLD: walk or drive the whole world — every game has its own place, and the markers are hidden far and wide. Blue markers are worth the most — the best ones are up high!</div>
  <div class="secLab">DRIVER</div><div id="charRow"></div>
@@ -953,10 +981,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=53',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=54',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=53',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=54',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1007,7 +1035,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=53');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=54');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1019,7 +1047,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=53');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=54');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1110,13 +1138,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=53',walk:'adventures3d/char-qu33ph.glb?v=53',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=53',walk:'adventures3d/char-coby.glb?v=53',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=53',walk:'adventures3d/char-ephe.glb?v=53',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=53',walk:'adventures3d/smokey-standing.glb?v=53',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=53',walk:'adventures3d/char-b3ll.glb?v=53',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=53',walk:'adventures3d/char-bo.glb?v=53',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=53',walk:'adventures3d/char-hem.glb?v=53',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=54',walk:'adventures3d/char-qu33ph.glb?v=54',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=54',walk:'adventures3d/char-coby.glb?v=54',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=54',walk:'adventures3d/char-ephe.glb?v=54',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=54',walk:'adventures3d/smokey-standing.glb?v=54',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=54',walk:'adventures3d/char-b3ll.glb?v=54',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=54',walk:'adventures3d/char-bo.glb?v=54',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=54',walk:'adventures3d/char-hem.glb?v=54',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1201,7 +1229,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=53" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=54" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -2835,7 +2863,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=53';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=54';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -4898,7 +4926,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=54',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -5008,7 +5036,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=54',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -5105,14 +5133,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=54',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=54',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -5134,7 +5162,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=54',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -5153,13 +5181,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=54',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=54',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -5231,7 +5259,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=54',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -5408,7 +5436,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=53',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=54',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
