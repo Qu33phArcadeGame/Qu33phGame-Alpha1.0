@@ -378,6 +378,33 @@ body.peefgame #frHint{top:calc(env(safe-area-inset-top,0px) + 54px);
  .jumpBtn.big{width:78px;height:78px;font-size:15px}
  #frNear{font-size:10px}
 }
+
+/* v56 timer marker button + pinball/bowling machines */
+#peefTimerBtn{display:none;align-items:center;gap:5px;background:linear-gradient(180deg,#3c3c3c,#000);
+ color:#fff;border:2.5px solid #fff;border-radius:4px 8px 8px 4px;padding:3px 8px 3px 4px;
+ font:inherit;font-weight:900;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+#peefTimerBtn.show{display:flex}
+#peefTimerBtn{width:66px;justify-content:center}#peefTimerBtn img{height:18px;width:18px;object-fit:contain;transform:rotate(90deg);flex:0 0 auto}
+#peefTimerBtn.sd{border-color:#ff3b45;color:#ff8a7a}
+#peefTimerBtn.paused{opacity:.55}
+#pinPlayBtn,#bowlPlayBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);
+ transform:translateX(-50%) translateY(16px);z-index:60;padding:16px 30px;cursor:pointer;
+ background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;
+ border:3px solid #fff;border-radius:12px;font-size:19px;font-weight:900;letter-spacing:.1em;
+ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+#pinPlayBtn.show,#bowlPlayBtn.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+body.cine #pinPlayBtn,body.cine #bowlPlayBtn{display:none!important}
+#pinControls{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+ transform:translateX(-50%);z-index:63;display:none;gap:14px;align-items:center;
+ padding:10px 14px;background:rgba(8,10,16,.72);border:3px solid #fff;border-radius:18px;
+ box-shadow:0 10px 34px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none}
+body.pincab #pinControls{display:flex}
+.pinBtn{width:84px;height:74px;border-radius:16px;border:4px solid #fff;cursor:pointer;
+ font:inherit;font-weight:900;color:#fff;font-size:15px;touch-action:none;
+ background:linear-gradient(180deg,#5a8bff,#2456d6 55%,#16297a);
+ box-shadow:0 6px 0 #0c1a4d,0 10px 18px rgba(0,0,0,.5)}
+.pinBtn.launch{background:linear-gradient(180deg,#ff9a8a,#d62f26 55%,#7d140e);box-shadow:0 6px 0 #4d0b07,0 10px 18px rgba(0,0,0,.5)}
+.pinBtn.on{transform:translateY(5px);filter:brightness(1.4)}
 </style></head><body>
 <div id="gl"></div>
 
@@ -398,8 +425,11 @@ body.peefgame #frHint{top:calc(env(safe-area-inset-top,0px) + 54px);
 </div>
 <button id="poolPlayBtn" aria-hidden="true">🎱 PLAY POOL</button>
 <button id="jumpPlayBtn" aria-hidden="true">🕹️ PLAY QU33PH JUMP</button>
+<button id="pinPlayBtn" aria-hidden="true">🎰 PLAY QU33PH PINBALL</button>
+<button id="bowlPlayBtn" aria-hidden="true">🎳 PLAY MINI BOWLING</button>
+<div id="pinControls"><button class="pinBtn" id="pinLeftBtn">◀ FLIP</button><button class="pinBtn launch" id="pinLaunchBtn">LAUNCH</button><button class="pinBtn" id="pinRightBtn">FLIP ▶</button></div>
 <div id="jumpControls"><button class="jumpBtn" id="jumpLeftBtn" aria-label="Move left">◀</button><button class="jumpBtn" id="jumpRightBtn" aria-label="Move right">▶</button><button class="jumpBtn big" id="jumpJumpBtn" aria-label="Jump">JUMP</button></div>
-<div id="peefGameHud"><span id="peefGameScore">PEEF ROOM</span><button id="peefExit">✕ EXIT GAME</button></div>
+<div id="peefGameHud"><button id="peefTimerBtn" aria-label="Timer — tap to pause"><img src="adventures3d/marker-black.png" alt=""><span id="peefTimerVal">30</span></button><span id="peefGameScore">PEEF ROOM</span><button id="peefExit">✕ EXIT GAME</button></div>
 <div class="hud" id="popups"></div>
 <div class="hud" id="speedo"><span class="mph" id="mphVal">0</span> <span class="unit">MPH</span>
  <div id="speedBarWrap"><div id="speedBar"></div></div></div>
@@ -1023,10 +1053,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=55',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=56',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=55',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=56',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1077,7 +1107,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=55');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=56');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1089,7 +1119,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=55');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=56');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1180,13 +1210,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=55',walk:'adventures3d/char-qu33ph.glb?v=55',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=55',walk:'adventures3d/char-coby.glb?v=55',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=55',walk:'adventures3d/char-ephe.glb?v=55',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=55',walk:'adventures3d/smokey-standing.glb?v=55',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=55',walk:'adventures3d/char-b3ll.glb?v=55',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=55',walk:'adventures3d/char-bo.glb?v=55',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=55',walk:'adventures3d/char-hem.glb?v=55',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=56',walk:'adventures3d/char-qu33ph.glb?v=56',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=56',walk:'adventures3d/char-coby.glb?v=56',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=56',walk:'adventures3d/char-ephe.glb?v=56',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=56',walk:'adventures3d/smokey-standing.glb?v=56',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=56',walk:'adventures3d/char-b3ll.glb?v=56',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=56',walk:'adventures3d/char-bo.glb?v=56',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=56',walk:'adventures3d/char-hem.glb?v=56',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1271,7 +1301,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=55" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=56" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -1827,10 +1857,10 @@ plinko(c){
   c.sign(String([1,2,3,3,2,1][i]),['#c22e1f','#178a43','#1c5fc4'][ [0,1,2,2,1,0][i] ],x,2.9,-11.4,2.6);
  }
  c.plat(0,-11,26,4,0.5,0x2a4a7a,0x3a5f96);                 /* slot floor */
- const ball=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),frMat(0xff4030));
- ball.castShadow=true;c.g.add(ball);
- FR.anims.push(t=>{const ph=(t*.14)%1;                     /* ball drops the pegs forever */
-  ball.position.set(Math.sin(ph*22)*7*(1-ph*.5),19-ph*16.5,-12.2)});
+ const ball=frMarkerProp(c.g,0,19,-12.2,3.4,0xff4030,0,Math.PI/2.3); /* giant marker drops the pegs */
+ FR.anims.push(t=>{const ph=(t*.14)%1;
+  ball.position.set(Math.sin(ph*22)*7*(1-ph*.5),19-ph*16.5,-12.2);
+  ball.rotation.z=Math.PI/2.3+Math.sin(ph*22)*.35;ball.rotation.y=t*1.4});
  /* stair platforms up the side to the top */
  c.plat(-17,-8,4.5,4.5,2.4,0x3a5f96);c.plat(-17,-13,4.5,4.5,4.8,0x3a5f96);
  c.plat(-12,-17.5,4.5,4.5,7.2,0x3a5f96);c.plat(-6,-17.5,4.5,4.5,9.6,0x3a5f96);
@@ -2419,7 +2449,7 @@ function peefAmbient(){
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
    [pool[i],pool[j]]=[pool[j],pool[i]]}
   PEEF.ambient=pool.slice(0,2);}
- const spots=[[32,800],[52,818.5]];
+ const spots=[[32,800],[46,818]];
  PEEF.ambient.forEach((id,i)=>{
   const[x,z]=spots[i];
   const heading=Math.atan2(camera.position.x-x,-(camera.position.z-z));
@@ -2439,17 +2469,25 @@ function peefStart(game){
  document.getElementById('peefPrompt').classList.remove('show');PEEF.shown=false;
  const pb=document.getElementById('poolPlayBtn');pb.classList.remove('show');PEEF.poolShown=false;
  const jb=document.getElementById('jumpPlayBtn');if(jb){jb.classList.remove('show');PEEF.jumpShown=false}
+ for(const id of['pinPlayBtn','bowlPlayBtn']){const e=document.getElementById(id);
+  if(e)e.classList.remove('show')}PEEF.pinShown=PEEF.bowlShown=false;
  if(game==='jumpcab'){document.body.classList.add('jumpcab');PEEF.jump.mode='menu';PEEF.jump.sel=0;PEEF.jump.over=false;PEEF.jump.started=false;jumpCabDraw(false);
   showHint('QU33PH JUMP — ◀ ▶ pick a mode, JUMP to play: COMBO · JUMP · RUN · FLAP');
   peefHud('🕹️ QU33PH JUMP · pick a mode')}
+ else if(game==='pinball'){document.body.classList.add('pincab');pinReset();
+  showHint('QU33PH PINBALL — LAUNCH the marker, ◀ ▶ blue-marker flippers! Green, red, blue markers are your 3 balls.');
+  peefHud('🎰 PINBALL · 0')}
+ else if(game==='bowling'){bowlReset();
+  showHint('MINI BOWLING — swipe up the lane to throw your marker at the ten marker pins!');
+  peefHud('🎳 BOWLING · throw 1/5 · 0 pins')}
  else if(game==='pool')peefPoolRack();
- else if(game==='buckets'){PEEF.throws=0;PEEF.score=0;PEEF.throwOn=true;
+ else if(game==='buckets'){PEEF.throws=0;PEEF.score=0;PEEF.throwOn=true;peefTimerReset();
   if(PEEF.bucketMeshes)PEEF.bucketMeshes.forEach((m,i)=>{
    m.visible=true;m.rotation.set(0,0,0);
    m.position.set(69.4,2.16,809.2+i*1.2)});
   showHint('PEEF BUCKETS — roll the marker UP the counter and off its left edge into the floor buckets — peefing on purpose! Harder = farther bucket. Blue +200 · Red +50 · Green +100');
   peefHud('🪣 PEEF BUCKETS · 0 pts · 5 throws')}
- else{PEEF.orig={markers:[],idx:0,score:0,round:1,colors:PEEF.orig.colors,names:PEEF.orig.names};
+ else{peefTimerReset();PEEF.orig={markers:[],idx:0,score:0,round:1,colors:PEEF.orig.colors,names:PEEF.orig.names};
   for(const m of PEEF.origMeshes||[])m.visible=false;
   showHint('QU33PH — swipe UP the counter: GREEN, then RED, then BLUE. Touching markers score!');
   peefHud('🖊️ QU33PH · Round 1 · GREEN to throw')}
@@ -2464,6 +2502,11 @@ function peefExit(){
  PEEF.game=null;PEEF.phase='idle';PEEF.throwOn=false;PEEF.flying=null;
  PEEF.jump.held={left:false,right:false,jump:false};
  document.body.classList.remove('peefgame');document.body.classList.remove('jumpcab');
+ document.body.classList.remove('pincab');
+ if(PEEF.chairGroup){PEEF.chairGroup.visible=false;PEEF.chairGroup.position.set(0,0,0)}
+ if(PEEF.bowlPins)for(const p of PEEF.bowlPins)p.mesh.visible=false;
+ if(PEEF.bowlBall)PEEF.bowlBall.visible=false;
+ const tb=document.getElementById('peefTimerBtn');if(tb)tb.classList.remove('show');
  for(const id of['jumpLeftBtn','jumpRightBtn','jumpJumpBtn']){
   const e=document.getElementById(id);if(e)e.classList.remove('on')}
  jumpCabDraw(true);peefHud('');
@@ -2692,6 +2735,7 @@ function peefPoolStep(dt){
  if(PEEF.phase==='cpuWait'&&elapsed>=PEEF.cpuAt)peefPoolShoot('cpu',0,0);
 }
 function peefOrigThrow(dx,dy){
+ if(PEEF.timer&&(PEEF.timer.over||PEEF.timer.cut>0))return;
  const O=PEEF.orig;if(O.idx>=3||PEEF.flying)return;
  const col=O.colors[O.idx];
  if(!PEEF.origMeshes)PEEF.origMeshes=O.colors.map(c=>peefMarkerMesh(c));
@@ -2710,8 +2754,8 @@ function peefOrigStep(dt){
   if(m.x>69.01){m.x=69.01;m.vx=-Math.abs(m.vx)*.7}
   if(m.z<799.8){m.z=799.8;m.vz=Math.abs(m.vz)*.55}
   if(m.z>812.6){m.z=812.6;m.vz=-Math.abs(m.vz)*.55}
-  /* chair obstacle on the counter */
-  const dx=m.x-67.98,dz=m.z-801.2,d=Math.hypot(dx,dz);
+  /* chair obstacle on the counter — sudden death only */
+  const dx=m.x-67.98,dz=m.z-801.2,d=PEEF.timer&&PEEF.timer.sd?Math.hypot(dx,dz):99;
   if(d<.95&&d>0){m.x=67.98+dx/d*.95;m.z=801.2+dz/d*.95;
    const dot=m.vx*dx/d+m.vz*dz/d;if(dot<0){m.vx-=1.7*dot*dx/d;m.vz-=1.7*dot*dz/d}}
   for(const n of O.markers){if(n===m)continue;
@@ -2738,6 +2782,7 @@ function peefOrigStep(dt){
  }
 }
 function peefGameStep(dt){
+ frCullUpdate(PEEF.cx,PEEF.cz); /* room interior always visible in-game */
  /* characters at their spots, facing the game */
  if(PEEF.game==='pool'){
   /* v53: both characters stand beside wherever their own marker is */
@@ -2755,6 +2800,17 @@ function peefGameStep(dt){
    if(cue&&cue.active&&!cue.thrown){const hp=peefHand(entry,null);
     if(hp)cue.mesh.position.set(hp.x,hp.y,hp.z)}
    else if(cue&&cue.active)cue.mesh.position.set(cue.x,PEEF.table.y,cue.z)}
+ }else if(PEEF.game==='pinball'){
+  peefPlaceChar(selChar,36,817.6,Math.PI);
+  const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
+  pinStep(dt);
+  const press=Math.max(PEEF.pin.pressL,PEEF.pin.pressR,PEEF.pin.heldL?.7:0,PEEF.pin.heldR?.7:0);
+  const bones=peefBones(currentPlayer());
+  for(const{b,rx}of bones)b.rotation.x=rx+press*1.2;
+ }else if(PEEF.game==='bowling'){
+  peefPlaceChar(selChar,58,817.8,Math.PI);
+  const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
+  bowlStep(dt);
  }else if(PEEF.game==='jumpcab'){
   const J=PEEF.jump;
   const lean=(J.held.right?1:0)-(J.held.left?1:0);
@@ -2771,8 +2827,8 @@ function peefGameStep(dt){
    const o=PEEF.jumpBtns[name],p=Math.max(J.pressT[name],J.held[name]?.8:0);
    o.mesh.position.y=o.baseY-.05*p;o.mat.emissiveIntensity=.15+p*1.1;}
  }else{
-  peefPlaceChar(selChar,68.26,814.0,0); /* v55 closer to counter end: roll, not throw */
   const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
+  peefTimerStep(dt); /* timer, sudden-death cutscene (places character) */
  }
  /* flying throw (hand -> game) */
  if(PEEF.flying&&PEEF.flying.roll)peefRollStep(dt);
@@ -2811,7 +2867,14 @@ function peefGameStep(dt){
  peefAmbient();
  for(const u of PEEF_HOLO_U)u.uTime.value=elapsed;
  const T=PEEF.table;let cp,cl;
- if(PEEF.game==='jumpcab'){
+ if(PEEF.game==='pinball'){
+  if(innerWidth<innerHeight){cp=[36,5.2,814.5];cl=[36,2.6,820.5]}
+  else{cp=[36,4.6,813.5];cl=[36,2.5,820.5]}}
+ else if(PEEF.game==='bowling'){
+  if(innerWidth<innerHeight){cp=[58,6.4,813.8];cl=[58,1.2,821]}
+  else{cp=[58,5.6,812.8];cl=[58,1.2,821]}}
+ else if(PEEF.timer&&PEEF.timer.cut>0){cp=[53.5,8.2,815.5];cl=[66.5,1.2,803.5]} /* cutscene side view */
+ else if(PEEF.game==='jumpcab'){
   /* over-the-shoulder: character + screen + control panel all in frame */
   if(innerWidth<innerHeight){cp=[38.5,4.6,819.5];cl=[30.2,2.5,816.8]}
   else{cp=[40,4.2,818.5];cl=[30.2,2.4,816.8]}}
@@ -2835,16 +2898,354 @@ function peefGameStep(dt){
  for(const fn of FR.anims)fn(elapsed);
  updateParticles(dt);
 }
+/* ===== v56: counter timer + sudden-death chair cutscene ===== */
+function peefTimerReset(){
+ PEEF.timer={t:30,sd:false,paused:false,cut:0,over:false};
+ if(PEEF.chairGroup){PEEF.chairGroup.visible=false;PEEF.chairGroup.position.set(0,0,0)}
+ peefTimerDraw();
+}
+function peefTimerDraw(){
+ const b=document.getElementById('peefTimerBtn');if(!b)return;
+ const on=PEEF.game==='original'||PEEF.game==='buckets';
+ b.classList.toggle('show',!!on);
+ if(!on||!PEEF.timer)return;
+ const T=PEEF.timer;
+ document.getElementById('peefTimerVal').textContent=
+  T.cut>0?'SD!':T.over?'TIME':Math.ceil(T.t)+(T.sd?' SD':'');
+ b.classList.toggle('sd',!!(T.sd||T.cut>0));
+ b.classList.toggle('paused',!!T.paused);
+}
+function peefTimerStep(dt){
+ const T=PEEF.timer||(PEEF.timer={t:30,sd:false,paused:false,cut:0,over:false});
+ const home=PEEF.chairHome||{x:67.98,z:801.2};
+ if(T.cut>0){ /* cutscene: timer PAUSED, character puts the chair on the counter */
+  T.cut+=dt;const t=T.cut;
+  let cx2,cz2,heading;
+  if(t<2){const k=t/2;cx2=65.9;cz2=814+(802.6-814)*k;heading=0}            /* walk up carrying it */
+  else if(t<3){cx2=65.9-(t-2)*1.1;cz2=802.6;heading=Math.PI/2}             /* step back, place it */
+  else{const k=Math.min(1,(t-3)/2);cx2=64.8+(68.26-64.8)*k;cz2=802.6+(814-802.6)*k;heading=Math.PI} /* walk back */
+  peefPlaceChar(selChar,cx2,cz2,heading);
+  const e=currentPlayer();
+  if(e&&e.walkAction){e.walkAction.setEffectiveWeight(t<3||t<5?1:0);
+   if(e.idleAction)e.idleAction.setEffectiveWeight(0)}
+  if(PEEF.chairGroup){
+   PEEF.chairGroup.visible=true;
+   if(t<2)PEEF.chairGroup.position.set(cx2+.4-home.x,1.15,cz2-1.1-home.z); /* carried */
+   else if(t<3){const k=t-2;PEEF.chairGroup.position.set(
+     (66.3-home.x)*(1-k),1.15*(1-k),(801.5-home.z)*(1-k))}                 /* set down on counter */
+   else PEEF.chairGroup.position.set(0,0,0);
+  }
+  if(t>=5){T.cut=0;T.sd=true;T.t=15;
+   showHint('SUDDEN DEATH — the red chair is on the counter! 15 seconds!');
+   peefHud(PEEF.game==='buckets'?'🪣 PEEF BUCKETS · SUDDEN DEATH':'🖊️ QU33PH · SUDDEN DEATH');}
+  peefTimerDraw();return;
+ }
+ peefPlaceChar(selChar,68.26,814.0,0);
+ if(!T.paused&&!T.over){
+  T.t-=dt;
+  if(T.t<=0){
+   if(!T.sd){T.cut=0.0001;T.t=0;popup('SUDDEN DEATH!','#ff3b45',50,34);
+    showHint('Time! SUDDEN DEATH — watch: the chair goes on the counter…');}
+   else{T.over=true;T.t=0;popup('TIME!','#ffd23e',50,34);
+    showHint('TIME! Exit and walk up to play again.');
+    peefHud(PEEF.game==='buckets'?'🪣 PEEF BUCKETS · '+PEEF.score+' pts · TIME'
+     :'🖊️ QU33PH · total '+PEEF.orig.score+' · TIME');}
+  }
+ }
+ peefTimerDraw();
+}
+
+/* ===== v56 QU33PH PINBALL machine (Peef Room, south wall) =====
+   Original S1 pinball: bumper layout, blue-marker flippers, mega dot,
+   chair target, bumper 100 / sling 50 / chair 250 / mega 500.
+   The 3 balls are the green, red and blue markers. */
+function pinCabBuild(g,solid){
+ const cab=new THREE.Group();cab.position.set(36,0,820.6);g.add(cab); /* screen faces north, to the player */
+ frBox(cab,0,2.1,.2,3.1,4.2,1.5,0x241a45);
+ frBox(cab,-1.6,2.1,.2,.1,4.24,1.5,0x6a3ec9,0,false);
+ frBox(cab,1.6,2.1,.2,.1,4.24,1.5,0xff2e88,0,false);
+ frBox(cab,0,4.02,-.62,2.9,.62,.22,0x11131c,0,false);
+ frSign(cab,'QU33PH PINBALL','#c9a8ff',0,4.02,-.76,2.75,Math.PI);
+ frBox(cab,0,2.82,-.55,2.6,2.55,.2,0x0a0c12,0,false);
+ const cv=document.createElement('canvas');cv.width=384;cv.height=512;
+ PEEF.pinCanvas=cv;PEEF.pinCtx=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ PEEF.pinTex=tex;
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.73),
+  new THREE.MeshBasicMaterial({map:tex}));
+ scr.position.set(0,2.82,-.67);scr.rotation.y=Math.PI;cab.add(scr);
+ frBox(cab,0,1.42,-1.0,2.9,.2,1.0,0x171226);
+ frBox(cab,0,.68,-.72,2.6,1.36,.55,0x1d1533);
+ frBox(cab,0,.55,-1.02,1.1,.85,.1,0x0d0a18,0,false);
+ PEEF.pinBtns={};
+ for(const[name,bx,bc]of[['left',-1.0,0x2456d6],['launch',0,0xd62f26],['right',1.0,0x2456d6]]){
+  const mat=new THREE.MeshStandardMaterial({color:bc,roughness:.35,emissive:bc,emissiveIntensity:.15});
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(.24,.27,.16,18),mat);
+  m.position.set(bx,1.56,-1.05);m.castShadow=true;cab.add(m);
+  PEEF.pinBtns[name]={mesh:m,mat,baseY:1.56};}
+ solid(36,820.6,1.7,1.1,4.2);
+ pinDraw(true);
+}
+const PIN_BUMP=[[49.3,48.8],[38.7,57],[59.9,57],[49.3,65],[41.7,72.4],[56.9,72.4]];
+const PIN_COLS=['#1fae4e','#d62f26','#2456d6'],PIN_NAMES=['GREEN','RED','BLUE'];
+function pinReset(){
+ PEEF.pin={score:0,ballIdx:0,state:'ready',x:92,y:120,vx:0,vy:0,rot:0,
+  heldL:false,heldR:false,pressL:0,pressR:0,flipL:0,flipR:0,flash:{},megaFlash:0,chairFlash:0};
+ pinDraw(false);
+}
+function pinPress(btn,down){
+ const P=PEEF.pin||(pinReset(),PEEF.pin);
+ const el=document.getElementById(btn==='left'?'pinLeftBtn':btn==='right'?'pinRightBtn':'pinLaunchBtn');
+ if(el)el.classList.toggle('on',down);
+ if(btn==='left'){P.heldL=down;if(down)P.pressL=1}
+ else if(btn==='right'){P.heldR=down;if(down)P.pressR=1}
+ else if(down){
+  if(P.state==='ready'){P.state='play';P.x=92;P.y=118;P.vx=-6-Math.random()*4;P.vy=-150;
+   showHint('PINBALL — '+PIN_NAMES[P.ballIdx]+' marker in play! ◀ ▶ flippers');}
+  else if(P.state==='over')pinReset();
+ }
+ if(PEEF.pinBtns&&PEEF.pinBtns[btn]){
+  const o=PEEF.pinBtns[btn];o.mesh.position.y=o.baseY-(down?.06:0);
+  o.mat.emissiveIntensity=down?1.3:.15;}
+}
+function pinStep(dt){
+ const P=PEEF.pin;if(!P)return;
+ P.pressL=Math.max(0,P.pressL-dt*4);P.pressR=Math.max(0,P.pressR-dt*4);
+ P.flipL+=(((P.heldL)?1:0)-P.flipL)*Math.min(1,dt*22);
+ P.flipR+=(((P.heldR)?1:0)-P.flipR)*Math.min(1,dt*22);
+ if(P.state==='play'){
+  const sub=4,h=dt/sub;
+  for(let i=0;i<sub;i++){
+   P.vy+=300*h;P.x+=P.vx*h;P.y+=P.vy*h;P.rot+=P.vx*h*.12;
+   if(P.x<8){P.x=8;P.vx=Math.abs(P.vx)*.75}
+   if(P.x>92){P.x=92;P.vx=-Math.abs(P.vx)*.75}
+   if(P.y<7){P.y=7;P.vy=Math.abs(P.vy)*.75}
+   /* bumpers +100 */
+   PIN_BUMP.forEach(([bx,by],bi)=>{
+    const dx=P.x-bx,dy=P.y-by,d=Math.hypot(dx,dy);
+    if(d<8.2&&d>0){P.x=bx+dx/d*8.2;P.y=by+dy/d*8.2;
+     const dot=P.vx*dx/d+P.vy*dy/d;
+     if(dot<0){P.vx-=1.9*dot*dx/d;P.vy-=1.9*dot*dy/d}
+     P.vx+=dx/d*38;P.vy+=dy/d*38;P.score+=100;P.flash[bi]=1;}});
+   /* mega dot +500, chair +250 (S1) */
+   if(Math.hypot(P.x-50,P.y-30)<6&&P.megaFlash<=0){P.score+=500;P.megaFlash=1.2;
+    popup('MEGA +500','#ffd23e',50,34);P.vy=-120;P.vx=(Math.random()-.5)*60}
+   if(Math.hypot(P.x-50,P.y-86)<7&&P.chairFlash<=0){P.score+=250;P.chairFlash=1.2;
+    popup('CHAIR +250','#ff8a7a',50,34);P.vy=-150}
+   /* slings +50 */
+   for(const sx of[18,82])if(Math.hypot(P.x-sx,P.y-96)<6&&!P['sl'+sx]){
+    P.score+=50;P['sl'+sx]=.6;P.vx+=(sx<50?1:-1)*55;P.vy=-70}
+   /* blue-marker flippers */
+   for(const side of[-1,1]){
+    const px=50+side*17,py=121,ang=side*(0.5-(side<0?P.flipL:P.flipR)*0.95);
+    const tx=px-Math.cos(ang)*side*15,ty=py+Math.sin(ang)*15;
+    const dx=tx-px,dy=ty-py,L2=dx*dx+dy*dy;
+    let tt=((P.x-px)*dx+(P.y-py)*dy)/L2;tt=Math.max(0,Math.min(1,tt));
+    const qx=px+dx*tt,qy=py+dy*tt,ddx=P.x-qx,ddy=P.y-qy,d=Math.hypot(ddx,ddy);
+    if(d<4.6&&d>0){P.x=qx+ddx/d*4.6;P.y=qy+ddy/d*4.6;
+     const held=side<0?P.heldL:P.heldR;
+     if(held&&tt>.25){P.vy=-165-tt*70;P.vx=-side*(30+tt*45)}
+     else if(P.vy>0)P.vy*=-.35;}}
+   /* funnel walls to drain */
+   if(P.y>108&&P.x<30){const wy=108+(30-P.x)*.55;
+    if(P.y>wy){P.y=wy;P.vx+=40*h*8;P.vy*=.6}}
+   if(P.y>108&&P.x>70){const wy=108+(P.x-70)*.55;
+    if(P.y>wy){P.y=wy;P.vx-=40*h*8;P.vy*=.6}}
+  }
+  P.megaFlash=Math.max(0,P.megaFlash-dt);P.chairFlash=Math.max(0,P.chairFlash-dt);
+  for(const k in P.flash)P.flash[k]=Math.max(0,P.flash[k]-dt*3);
+  P.sl18=Math.max(0,(P.sl18||0)-dt);P.sl82=Math.max(0,(P.sl82||0)-dt);
+  if(P.y>134){ /* drained */
+   P.ballIdx++;
+   if(P.ballIdx>=3){P.state='over';
+    showHint('PINBALL GAME OVER — '+P.score+'! LAUNCH to play again.');
+    frAward(Math.round(P.score/100),'PINBALL','#c9a8ff','pinball');}
+   else{P.state='ready';P.x=92;P.y=120;P.vx=P.vy=0;
+    showHint('Drained! '+PIN_NAMES[P.ballIdx]+' marker next — LAUNCH!');}
+  }
+  peefHud('🎰 PINBALL · '+P.score+' · '+PIN_NAMES[Math.min(2,P.ballIdx)]+' marker');
+ }
+ pinDraw(false);
+}
+function pinDraw(attract){
+ const cv=PEEF.pinCanvas;if(!cv)return;
+ const g=PEEF.pinCtx,W=cv.width,H=cv.height,X=v=>v/100*W,Y=v=>v/140*H;
+ const P=PEEF.pin||{score:0,ballIdx:0,state:'ready',x:92,y:120,rot:0,flipL:0,flipR:0,flash:{}};
+ g.fillStyle='#0a0f1c';g.fillRect(0,0,W,H);
+ g.strokeStyle='#6a3ec9';g.lineWidth=6;g.strokeRect(8,8,W-16,H-16);
+ g.fillStyle='#c9a8ff';g.font='900 30px Arial';g.textAlign='center';
+ g.fillText('QU33PH PINBALL',W/2,42);
+ /* mega dot + chair target */
+ g.fillStyle=P.megaFlash>0?'#fff':'#d62f26';
+ g.beginPath();g.arc(X(50),Y(30),X(3.4),0,7);g.fill();
+ g.fillStyle='#fff';g.font='900 13px Arial';g.fillText('MEGA',X(50),Y(30)-X(4.6));
+ g.fillStyle=P.chairFlash>0?'#fff':'#a63a26';
+ g.fillRect(X(44),Y(82),X(12),Y(7));g.fillStyle='#e8edf2';
+ g.fillRect(X(45),Y(79),3,Y(4));g.fillRect(X(53),Y(79),3,Y(4));
+ g.fillStyle='#fff';g.font='900 12px Arial';g.fillText('CHAIR',X(50),Y(93));
+ /* bumpers */
+ PIN_BUMP.forEach(([bx,by],i)=>{
+  const cols=['#ff4030','#2fd35f','#2f7bff','#ffd23e','#ff2e88','#3ec9b8'];
+  g.fillStyle='#f2f0e8';g.beginPath();g.arc(X(bx),Y(by),X(5.5),0,7);g.fill();
+  g.fillStyle=cols[i];g.beginPath();g.arc(X(bx),Y(by),X(4.1),0,7);g.fill();
+  if(P.flash&&P.flash[i]>0){g.strokeStyle='rgba(255,255,255,'+P.flash[i]+')';
+   g.lineWidth=4;g.beginPath();g.arc(X(bx),Y(by),X(6.6),0,7);g.stroke()}});
+ /* slings */
+ for(const sx of[18,82]){g.fillStyle='#ffd23e';
+  g.beginPath();g.moveTo(X(sx),Y(90));g.lineTo(X(sx+(sx<50?6:-6)),Y(102));
+  g.lineTo(X(sx),Y(102));g.closePath();g.fill()}
+ /* launch lane */
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;
+ g.beginPath();g.moveTo(X(86),Y(20));g.lineTo(X(86),Y(128));g.stroke();
+ /* blue marker flippers */
+ for(const side of[-1,1]){
+  const px=50+side*17,py=121,ang=side*(0.5-(side<0?P.flipL:P.flipR)*0.95);
+  const tx=px-Math.cos(ang)*side*15,ty=py+Math.sin(ang)*15;
+  g.save();g.translate(X((px+tx)/2),Y((py+ty)/2));
+  g.rotate(Math.atan2(Y(ty)-Y(py),X(tx)-X(px)));
+  const grad=g.createLinearGradient(0,-9,0,9);
+  grad.addColorStop(0,'#5a8bff');grad.addColorStop(.5,'#3358cc');grad.addColorStop(1,'#22409a');
+  g.fillStyle=grad;g.beginPath();g.roundRect(-X(7.5),-9,X(15),18,9);g.fill();
+  g.fillStyle='#9fc0ff';g.fillRect(X(4.5)*side-3,-9,7,18);
+  g.fillStyle='#fff';g.font='900 10px Arial';g.fillText('BLUE',0,3.5);
+  g.restore();}
+ /* the marker ball: green, then red, then blue */
+ if(P.state!=='over'||attract){
+  g.save();g.translate(X(P.x),Y(P.y));g.rotate(P.rot||0);
+  g.fillStyle=PIN_COLS[Math.min(2,P.ballIdx)];
+  g.beginPath();g.roundRect(-16,-6,32,12,6);g.fill();
+  g.fillStyle='rgba(255,255,255,.92)';g.fillRect(-6,-6,13,12);
+  g.fillStyle=PIN_COLS[Math.min(2,P.ballIdx)];g.font='900 8px Arial';
+  g.fillText(PIN_NAMES[Math.min(2,P.ballIdx)],0,3);
+  g.restore();}
+ g.fillStyle='#fff';g.font='900 24px Arial';g.textAlign='left';
+ g.fillText(P.score,18,H-16);
+ g.textAlign='right';g.font='900 15px Arial';
+ g.fillText(attract?'WALK UP TO PLAY':P.state==='over'?'GAME OVER':
+  P.state==='ready'?'LAUNCH!':'BALL '+(P.ballIdx+1)+'/3',W-16,H-16);
+ if(PEEF.pinTex)PEEF.pinTex.needsUpdate=true;
+}
+
+/* ===== v56 MINI BOWLING machine (Peef Room, south wall) =====
+   Skee-ball size. S1 bowling: ten markers standing on their caps
+   (head pin blue), you throw a marker down the lane. */
+const BOWL_PIN_COL=[0x2456d6,0xd62f26,0x1fae4e,0xd62f26,0x1fae4e,0xd62f26,0x1fae4e,0xd62f26,0x1fae4e,0xd62f26];
+function bowlCabBuild(g,solid){
+ const cx2=58,cz2=820.4;
+ frBox(g,cx2,.55,cz2,4.6,1.1,7.6,0x0e4a52);                    /* cabinet base */
+ const laneTex=canvasTex(256,512,(gg,w,h)=>{                    /* S1 lane art */
+  gg.fillStyle='#c8a878';gg.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++){gg.fillStyle=i%2?'#d8ba8a':'#c0a070';
+   gg.fillRect(i*w/8,0,w/8,h)}
+  gg.fillStyle='#3a3f46';gg.fillRect(0,0,14,h);gg.fillRect(w-14,0,14,h);
+  gg.fillStyle='#8a6a44';
+  for(const[ax,ay]of[[.5,.3],[.35,.45],[.65,.45],[.22,.6],[.78,.6]]){
+   gg.beginPath();gg.moveTo(w*ax,h*ay-16);gg.lineTo(w*ax-9,h*ay+12);
+   gg.lineTo(w*ax+9,h*ay+12);gg.closePath();gg.fill()}
+  gg.fillStyle='#22262c';gg.fillRect(14,0,w-28,h*.16);          /* dark pin deck */
+ });
+ const lane=new THREE.Mesh(new THREE.PlaneGeometry(3.4,7.2),
+  new THREE.MeshStandardMaterial({map:laneTex,roughness:.7}));
+ lane.rotation.x=-Math.PI/2+.13;lane.position.set(cx2,1.28,cz2);lane.receiveShadow=true;g.add(lane);
+ frBox(g,cx2-1.95,1.25,cz2,.28,.55,7.6,0x0e7d86,0,false);      /* rails */
+ frBox(g,cx2+1.95,1.25,cz2,.28,.55,7.6,0x0e7d86,0,false);
+ frBox(g,cx2,2.5,cz2+3.9,4.6,3.4,.5,0x0e4a52);                  /* back box */
+ frSign(g,'MINI BOWLING','#7ae8f2',cx2,3.6,cz2+3.62,4.3,Math.PI);
+ frSign(g,'TEN MARKER PINS','#ffd23e',cx2,2.75,cz2+3.62,3.4,Math.PI);
+ frBox(g,cx2,.95,cz2-4.15,4.6,.5,.7,0x171226,0,false);          /* throw ledge */
+ solid(cx2,cz2,2.4,4.1,1.6);
+ /* ten marker pins standing on their caps */
+ PEEF.bowlPins=[];
+ const layout=[[0,0],[-.42,1],[.42,1],[-.84,2],[0,2],[.84,2],[-1.26,3],[-.42,3],[.42,3],[1.26,3]];
+ layout.forEach(([ox,row],i)=>{
+  const m=peefMarkerMesh(BOWL_PIN_COL[i]);m.visible=false;
+  m.scale.setScalar(1.05);
+  const px=cx2+ox,pz=cz2+2.15+row*.42;
+  m.position.set(px,1.62,pz);m.rotation.set(Math.PI/2,0,0);     /* cap down, tip up */
+  g.add(m);
+  PEEF.bowlPins.push({mesh:m,hx:px,hz:pz,x:px,z:pz,vx:0,vz:0,down:false,fall:0,dir:1});
+ });
+ PEEF.bowlBall=peefMarkerMesh(0xffffff,'you');PEEF.bowlBall.visible=false;g.add(PEEF.bowlBall);
+}
+function bowlReset(){
+ PEEF.bowl={throws:0,pinsDown:0,state:'aim',x:58,z:816.6,vx:0,vz:0,spin:0,total:0};
+ for(const p of PEEF.bowlPins||[]){
+  p.x=p.hx;p.z=p.hz;p.vx=p.vz=0;p.down=false;p.fall=0;
+  p.mesh.visible=true;p.mesh.position.set(p.hx,1.62,p.hz);p.mesh.rotation.set(Math.PI/2,0,0);}
+ if(PEEF.bowlBall){PEEF.bowlBall.visible=true;
+  PEEF.bowlBall.position.set(58,1.35,816.6);PEEF.bowlBall.rotation.set(0,0,0)}
+}
+function bowlThrow(dx,dy){
+ const B=PEEF.bowl;if(!B||B.state!=='aim')return;
+ const power=Math.min(1,Math.max(.15,-dy/460));
+ B.vx=dx/90;B.vz=4.5+power*6.5;B.state='roll';B.throws++;
+ peefSwing(.6);
+ showHint('MINI BOWLING — marker away!');
+}
+function bowlStep(dt){
+ const B=PEEF.bowl;if(!B)return;
+ if(B.state==='roll'){
+  B.x+=B.vx*dt;B.z+=B.vz*dt;B.spin+=B.vz*dt*2.2;
+  B.vz*=Math.pow(.82,dt);
+  if(B.x<56.45){B.x=56.45;B.vx=Math.abs(B.vx)*.6}
+  if(B.x>59.55){B.x=59.55;B.vx=-Math.abs(B.vx)*.6}
+  for(const p of PEEF.bowlPins){
+   if(p.down)continue;
+   const d=Math.hypot(B.x-p.x,B.z-p.z);
+   if(d<.52){p.down=true;p.fall=.001;p.dir=B.x<p.x?1:-1;
+    p.vx=(p.x-B.x)*3.2;p.vz=2.6;B.vx*=.72;B.vz*=.8;B.pinsDown++}}
+  if(B.z>824.6||B.vz<.5){
+   /* chain: fallen pins knock neighbours */
+   for(const p of PEEF.bowlPins)if(p.down&&p.fall<.5)
+    for(const q of PEEF.bowlPins)if(!q.down&&Math.hypot(p.x-q.x,p.z-q.z)<.62){
+     q.down=true;q.fall=.001;q.dir=p.dir;q.vx=p.vx*.7;q.vz=2.2;B.pinsDown++}
+   B.state='settle';B.settleT=0;
+  }
+ }else if(B.state==='settle'){
+  B.settleT+=dt;
+  if(B.settleT>1.1){
+   const left=PEEF.bowlPins.filter(p=>!p.down).length;
+   if(B.pinsDown>=10){popup('STRIKE!','#5ec8ff',50,34);frAward(10,'STRIKE!','#5ec8ff','bowling')}
+   if(B.throws>=5||left===0){
+    showHint('MINI BOWLING — '+B.pinsDown+'/10 pins in '+B.throws+' throws! Exit and walk up to play again.');
+    peefHud('🎳 BOWLING · '+B.pinsDown+'/10 · done');B.state='over';
+    if(B.pinsDown>0&&B.pinsDown<10)frAward(B.pinsDown,'BOWLING','#7ae8f2','bowling');
+   }else{
+    B.state='aim';B.x=58;B.z=816.6;B.vx=B.vz=0;
+    showHint('MINI BOWLING — '+B.pinsDown+' down, '+left+' standing. Swipe again!');
+    peefHud('🎳 BOWLING · throw '+(B.throws+1)+'/5 · '+B.pinsDown+' pins');
+   }
+  }
+ }
+ for(const p of PEEF.bowlPins||[]){
+  if(p.down&&p.fall<1){p.fall=Math.min(1,p.fall+dt*2.6);
+   p.x+=p.vx*dt;p.z+=p.vz*dt;p.vx*=Math.pow(.2,dt);p.vz*=Math.pow(.2,dt);
+   p.mesh.position.set(p.x,1.62-p.fall*.45,p.z);
+   p.mesh.rotation.set(Math.PI/2+p.fall*1.45,p.dir*p.fall*.7,0);}}
+ if(PEEF.bowlBall){
+  const y=1.35+(B.z-816.6)*.13;
+  PEEF.bowlBall.position.set(B.x,Math.max(1.3,y),B.z);
+  PEEF.bowlBall.rotation.set(B.spin,0,0);}
+}
+
 function peefPromptUpdate(px,pz){
  const el=document.getElementById('peefPrompt');if(!el)return;
  if(PEEF.game){el.classList.remove('show');PEEF.shown=false;
   const pb0=document.getElementById('poolPlayBtn');
   if(pb0){pb0.classList.remove('show');PEEF.poolShown=false}
   const jb0=document.getElementById('jumpPlayBtn');
-  if(jb0){jb0.classList.remove('show');PEEF.jumpShown=false}return}
+  if(jb0){jb0.classList.remove('show');PEEF.jumpShown=false}
+  for(const id of['pinPlayBtn','bowlPlayBtn']){const e=document.getElementById(id);
+   if(e)e.classList.remove('show')}PEEF.pinShown=PEEF.bowlShown=false;return}
  const nearTable=FR.walk.on&&Math.hypot(px-(PEEF.cx-8),pz-(PEEF.cz-1))<8.2;
  const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx+19.4),pz-(PEEF.cz+1))<7.5;
  const nearJump=FR.walk.on&&Math.hypot(px-32.7,pz-816.8)<5.8;
+ const nearPin=FR.walk.on&&Math.hypot(px-36,pz-817.6)<5.8;
+ const nearBowl=FR.walk.on&&Math.hypot(px-58,pz-817.8)<5.8;
+ for(const[id,near,key]of[['pinPlayBtn',nearPin,'pinShown'],['bowlPlayBtn',nearBowl,'bowlShown']]){
+  const e=document.getElementById(id),show2=near&&FR.active;
+  if(e&&show2!==PEEF[key]){PEEF[key]=show2;e.classList.toggle('show',show2);
+   e.setAttribute('aria-hidden',show2?'false':'true')}}
  const jb=document.getElementById('jumpPlayBtn');
  const showJump=nearJump&&FR.active;
  if(jb&&showJump!==PEEF.jumpShown){PEEF.jumpShown=showJump;
@@ -2913,7 +3314,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=55';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=56';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -3315,6 +3716,7 @@ function peefJumpPress(btn,down){
 }
 
 function peefThrow(dx,dy){
+ if(PEEF.timer&&(PEEF.timer.over||PEEF.timer.cut>0))return;
  /* v55: all three markers wait on the black windowsill; the next one
     (green, red, blue, repeat) slides to the AC unit, then ROLLS up
     the counter, veers off its left edge into the floor buckets. */
@@ -3323,6 +3725,7 @@ function peefThrow(dx,dy){
  const mesh=PEEF.bucketMeshes[PEEF.throws%3];PEEF.mesh=mesh;
  PEEF.throws++;
  mesh.visible=true;mesh.rotation.set(0,0,0);
+ mesh.position.set(69.4,2.16,809.2+(PEEF.throws-1)%3*1.2); /* back on its sill slot */
  const start={x:mesh.position.x,y:mesh.position.y,z:mesh.position.z};
  PEEF.flying={roll:true,t0:elapsed,phase:'sill',t:0,
   x:start.x,y:start.y,z:start.z,
@@ -3342,6 +3745,7 @@ function peefRollStep(dt){
   f.x+=f.vx*dt;f.z+=f.vz*dt;
   const fr=Math.pow(.6,dt);f.vz*=fr;f.vx*=Math.pow(.85,dt);
   f.y=TOP;f.spin+=Math.abs(f.vz)*dt*2.6;
+  if(PEEF.timer&&PEEF.timer.sd&&Math.hypot(f.x-67.98,f.z-801.2)<.95){f.vx=-Math.abs(f.vx)*.8;f.vz=Math.abs(f.vz)*.5;f.x=67.1} /* chair bounce, sudden death */
   if(f.x<EDGE){f.phase='fall';f.vy=0}          /* off the edge! */
   else if(f.z<799.2){f.phase='fall';f.vy=0}    /* off the far end */
   else if(Math.abs(f.vz)<.35){f.phase='stop'}  /* died on the counter */
@@ -3386,6 +3790,23 @@ function peefRollStep(dt){
   $id('peefBucketsBtn').onclick=()=>peefStart('buckets');
   $id('peefExit').onclick=()=>peefExit();
   $id('jumpPlayBtn').onclick=()=>peefStart('jumpcab');
+  $id('pinPlayBtn').onclick=()=>peefStart('pinball');
+  $id('bowlPlayBtn').onclick=()=>peefStart('bowling');
+  $id('peefTimerBtn').onclick=()=>{if(PEEF.timer&&!PEEF.timer.cut&&!PEEF.timer.over){
+   PEEF.timer.paused=!PEEF.timer.paused;peefTimerDraw()}};
+  for(const[btn,id]of[['left','pinLeftBtn'],['right','pinRightBtn'],['launch','pinLaunchBtn']]){
+   const e=$id(id);if(!e)continue;
+   e.addEventListener('pointerdown',ev=>{ev.preventDefault();pinPress(btn,true)});
+   for(const t of['pointerup','pointerleave','pointercancel'])
+    e.addEventListener(t,()=>pinPress(btn,false));}
+  addEventListener('keydown',e=>{if(PEEF.game!=='pinball'||e.repeat)return;
+   if(e.key==='ArrowLeft'||e.key==='a')pinPress('left',true);
+   else if(e.key==='ArrowRight'||e.key==='d')pinPress('right',true);
+   else if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();pinPress('launch',true)}});
+  addEventListener('keyup',e=>{if(PEEF.game!=='pinball')return;
+   if(e.key==='ArrowLeft'||e.key==='a')pinPress('left',false);
+   else if(e.key==='ArrowRight'||e.key==='d')pinPress('right',false);
+   else if(e.key===' '||e.key==='ArrowUp')pinPress('launch',false)});
   for(const[btn,id]of[['left','jumpLeftBtn'],['right','jumpRightBtn'],['jump','jumpJumpBtn']]){
    const e=$id(id);if(!e)continue;
    e.addEventListener('pointerdown',ev=>{ev.preventDefault();peefJumpPress(btn,true)});
@@ -3408,7 +3829,8 @@ function peefRollStep(dt){
    if(Math.hypot(dx,dy)<24)return;
    if(PEEF.game==='pool'&&PEEF.turn==='you')peefPoolShoot('you',dx,dy);
    else if(PEEF.game==='buckets'&&PEEF.throws<5)peefThrow(dx,dy);
-   else if(PEEF.game==='original')peefOrigThrow(dx,dy);});
+   else if(PEEF.game==='original')peefOrigThrow(dx,dy);
+   else if(PEEF.game==='bowling')bowlThrow(dx,dy);});
  };
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',wire);
  else wire();
@@ -3769,21 +4191,23 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
     two long chrome tubes rising diagonally to black caps, thin
     crossbar between them. Upside down, like the original. */
  const chx=kx-.28,chz=cz-6.8; /* v49: slightly right of v48, clear of windowsill */
+ const chairG=new THREE.Group();g.add(chairG);
+ PEEF.chairGroup=chairG;PEEF.chairHome={x:chx,z:chz};chairG.visible=false; /* v56: only in sudden death */
  {const rust=new THREE.MeshStandardMaterial({color:0xa63a26,roughness:.5});
   const rustDk=new THREE.MeshStandardMaterial({color:0x84301f,roughness:.55});
   const chrome=new THREE.MeshStandardMaterial({color:0xe8edf2,metalness:.92,roughness:.16});
   const seat=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),rust);
   seat.scale.set(.74,.08,.6);seat.position.set(chx,1.95,chz+.28);
-  seat.castShadow=true;seat.receiveShadow=true;g.add(seat);
+  seat.castShadow=true;seat.receiveShadow=true;chairG.add(seat);
   const seatTop=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),rustDk);
   seatTop.scale.set(.6,.07,.54);seatTop.position.set(chx,2.01,chz+.28);
-  seatTop.castShadow=true;g.add(seatTop);
+  seatTop.castShadow=true;chairG.add(seatTop);
   const back=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),rust);
   back.scale.set(.8,.64,.1);back.position.set(chx,2.45,chz-.64);
-  back.rotation.x=-.45;back.castShadow=true;back.receiveShadow=true;g.add(back);
+  back.rotation.x=-.45;back.castShadow=true;back.receiveShadow=true;chairG.add(back);
   const tube=(pts,r,mat)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(
    new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(chx+q[0],q[1],chz+q[2]))),
-   40,r,10),mat);m.castShadow=true;g.add(m);return m};
+   40,r,10),mat);m.castShadow=true;chairG.add(m);return m};
   /* sled U-tube around the seat front */
   tube([[-.52,2.45,-.38],[-.56,2.09,.02],[-.54,1.99,.58],[-.32,1.97,.84],
         [0,1.97,.9],[.32,1.97,.84],[.54,1.99,.58],[.56,2.09,.02],[.52,2.45,-.38]],
@@ -3794,14 +4218,14 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.15,12),
     new THREE.MeshStandardMaterial({color:0x14161a,roughness:.6}));
    cap.position.set(chx+sx*.635,3.76,chz-1.0);cap.rotation.x=.42;
-   cap.castShadow=true;g.add(cap);
+   cap.castShadow=true;chairG.add(cap);
    /* screws where the sled frame meets the seat */
    for(const[px,pz]of[[sx*.54,.58],[sx*.3,.85]]){
     const sc=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,12),chrome);
-    sc.position.set(chx+px,2.03,chz+pz);g.add(sc);}}
+    sc.position.set(chx+px,2.03,chz+pz);chairG.add(sc);}}
   /* thin crossbar between the rising tubes */
   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.18,8),chrome);
-  bar.position.set(chx,3.15,chz-.73);bar.rotation.z=Math.PI/2;g.add(bar);}
+  bar.position.set(chx,3.15,chz-.73);bar.rotation.z=Math.PI/2;chairG.add(bar);}
  /* mega dot: ONE red dot flat facing UP on a white index card, up on
     the black windowsill ledge at the far end of the blinds */
  frBox(g,wx-.45,2.02,cz-8.75,.62,.035,.98,0xffffff,0,false); /* index card */
@@ -3844,38 +4268,7 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
    [0x2fd35f,0xff2e88,0x2f7bff,0xffd23e,0xff6a2e][i%5],8);
  frSign(g,'PEEF ROOM BAR','#3ec9b8',cx-3,5.6,cz-Dp/2+1.05,12,0);
  for(let i=0;i<5;i++)frCyl(g,cx-12+i*4.5,.55,bz2+2.6,.45,1.1,0xc22e5e,10);
- /* v55 arcade machines wrap the walls — one for every game */
- const cabWall=(name,colHex,colCss,x,z,yaw)=>{
-  const cab=new THREE.Group();cab.position.set(x,0,z);cab.rotation.y=yaw;g.add(cab);
-  frBox(cab,0,2.1,0,2.6,4.2,1.1,colHex);
-  frBox(cab,0,2.8,.58,2.1,1.8,.08,0x10131f,0,false);
-  frSign(cab,name,colCss,0,2.9,.66,2.35,0);
-  frSign(cab,name,colCss,0,4.5,.58,2.5,0);
-  frBox(cab,0,1.35,.72,2.3,.18,.55,0x171226,0,false);
-  for(const[bx,bc]of[[-.6,0x1fae4e],[0,0xffd23e],[.6,0xd62f26]])
-   frCyl(cab,bx,1.5,.78,.13,.1,bc,12);
-  const west=Math.abs(Math.abs(yaw)-Math.PI/2)<.1;
-  solid(x,z,west?.7:1.4,west?1.4:.7,4.2);};
- const cabGames=[
-  ['QU33PH','#ffd23e',0x241a3a],['SLOTS','#ffd23e',0x4a2a63],
-  ['PLINQU33PH','#5ec8ff',0x1c3a63],['PINBALL','#c9a8ff',0x33255e],
-  ['BOWLING','#7ae8f2',0x0e4a52],['STACK','#ffb27a',0x5e3418],
-  ['FLIP','#8ad4ff',0x1a3a52],['DOZER','#ffd23e',0x4a3a14],
-  ['MINI','#7ae89a',0x1a3a2a],['FIDGET','#ff9ac2',0x4a1a32],
-  ['SKATE','#ffb27a',0x4a2a14],['PEEF BUCKETS','#7ae89a',0x14532d],
-  ['STORY TIME','#e8a8d8',0x3a2438],['DARTS','#ff9a8a',0x3a1c14],
-  ['FLIGHT','#8ac2ff',0x1a2c4a],['POOL','#3ec9b8',0x0c332a],
-  ['MUSIC','#3ec9b8',0x142a3a],['TOP 10','#ffd23e',0x2a2a14],
-  ['ADVENTURES','#5ec8ff',0x14283a]];
- let cabI=0;
- const nextCab=(x,z,yaw)=>{const[n,c,h]=cabGames[cabI++%cabGames.length];
-  cabWall(n,h,c,x,z,yaw)};
- for(const z of[795.5,799.5,803.5,807.5,811.5,820.5])
-  nextCab(cx-Wd/2+1.3,z,Math.PI/2);              /* west wall */
- for(const x of[cx-18,cx-14,cx+10,cx+14,cx+18])
-  nextCab(x,cz-Dp/2+1.3,0);                      /* north wall */
- for(const x of[cx-18,cx-14,cx-10,cx-6,cx+6,cx+10,cx+14,cx+18])
-  nextCab(x,cz+Dp/2-1.3,Math.PI);                /* south wall, door gap center */
+ pinCabBuild(g,solid);bowlCabBuild(g,solid); /* v56 playable machines, south wall */
  jumpCabBuild(g,cx,cz,Wd,Dp,solid); /* playable QU33PH Jump, west wall */
  /* v55: all three markers previewed on the black windowsill */
  PEEF.bucketMeshes=[0x1fae4e,0xd62f26,0x2456d6].map((col,i)=>{
@@ -5026,7 +5419,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=56',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -5136,7 +5529,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=56',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -5233,14 +5626,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=56',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=56',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -5262,7 +5655,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=56',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -5281,13 +5674,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=56',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=56',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -5359,7 +5752,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=56',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -5536,7 +5929,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=55',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=56',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -5772,7 +6165,7 @@ function frFinaleBuild(){
  }
  frSlotsDraw();
  /* plinko: triggerable ball */
- fx.plinko={ball:new THREE.Mesh(new THREE.SphereGeometry(.95,14,10),frMat(0x2f7bff)),
+ fx.plinko={ball:frMarkerProp(new THREE.Group(),0,0,0,3.6,0x2f7bff,0,Math.PI/2.3),
   active:false,x:0,y:19,vx:0,vy:0};
  fx.plinko.ball.castShadow=true;fx.plinko.ball.position.set(0,19,-12.2);
  D('plinko').group.add(fx.plinko.ball);
@@ -5883,7 +6276,7 @@ function frFinaleStep(dt){
   pl.vy-=16*dt;pl.y+=pl.vy*dt;pl.x+=pl.vx*dt;
   if(Math.random()<dt*7)pl.vx+=(Math.random()-.5)*7;
   pl.vx=clamp(pl.vx*.94,-6,6);pl.x=clamp(pl.x,-12.4,12.4);
-  pl.ball.position.set(pl.x,pl.y,-12.2);
+  pl.ball.position.set(pl.x,pl.y,-12.2);pl.ball.rotation.y+=dt*5;pl.ball.rotation.z=Math.PI/2.3+pl.vx*.06;
   if(pl.y<=1.6){pl.active=false;
    const slot=clamp(Math.floor((pl.x+15)/5),0,5);
    frAward([1,2,3,3,2,1][slot],'PLINQU33PH','#5ec8ff','plinko');
@@ -6239,7 +6632,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  frSaveNow:()=>frSave(true),frToggleCar,frCineEnter,frCineExit,frCineSetT:v=>{FR.cine.t=v},peef:()=>({game:PEEF.game,phase:PEEF.phase,turn:PEEF.turn,scoreYou:PEEF.scoreYou,scoreCpu:PEEF.scoreCpu,throws:PEEF.throws,score:PEEF.score,orig:{idx:PEEF.orig.idx,score:PEEF.orig.score,round:PEEF.orig.round},jump:{mode:PEEF.jump.mode,phase:PEEF.jump.phase,sel:PEEF.jump.sel,score:PEEF.jump.score,over:PEEF.jump.over,x:PEEF.jump.x,y:PEEF.jump.y,coins:PEEF.jump.coins,plats:PEEF.jump.plats.length,held:{...PEEF.jump.held}},balls:PEEF.balls.filter(b=>b.active).length,
   cueYou:PEEF.cueYou&&{x:PEEF.cueYou.x,z:PEEF.cueYou.z,thrown:PEEF.cueYou.thrown,active:PEEF.cueYou.active},
   cueCpu:PEEF.cueCpu&&{x:PEEF.cueCpu.x,z:PEEF.cueCpu.z,thrown:PEEF.cueCpu.thrown,active:PEEF.cueCpu.active},
-  poolPos:PEEF.poolPos}),peefStart,peefExit,peefJumpPress,peefPoolShoot,jumpCab:()=>PEEF.jump,playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
+  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,state:PEEF.bowl.state}:null}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
