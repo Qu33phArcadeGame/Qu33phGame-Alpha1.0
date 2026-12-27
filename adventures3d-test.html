@@ -387,13 +387,21 @@ body.peefgame #frHint{top:calc(env(safe-area-inset-top,0px) + 54px);
 #peefTimerBtn{min-width:78px;justify-content:center;font-size:15px}#peefTimerBtn .tic{font-size:16px;line-height:1}
 #peefTimerBtn.sd{border-color:#ff3b45;color:#ff8a7a}
 #peefTimerBtn.paused{opacity:.55}
-#pinPlayBtn,#bowlPlayBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);
+#pinPlayBtn,#bowlPlayBtn,#shopPlayBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);
  transform:translateX(-50%) translateY(16px);z-index:60;padding:16px 30px;cursor:pointer;
  background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);color:#fff;
  border:3px solid #fff;border-radius:12px;font-size:19px;font-weight:900;letter-spacing:.1em;
  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 34px rgba(0,0,0,.55)}
-#pinPlayBtn.show,#bowlPlayBtn.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-body.cine #pinPlayBtn,body.cine #bowlPlayBtn{display:none!important}
+#pinPlayBtn.show,#bowlPlayBtn.show,#shopPlayBtn.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+body.cine #pinPlayBtn,body.cine #bowlPlayBtn,body.cine #shopPlayBtn{display:none!important}
+#mallShop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);z-index:64;display:none;width:min(430px,calc(100vw - 16px));max-height:46vh;overflow:auto;background:linear-gradient(180deg,rgba(38,24,58,.97),rgba(8,6,16,.97));border:3px solid #fff;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#mallShop.show{display:block}
+#mallShop h3{margin:2px 0 8px;font-size:15px;letter-spacing:.08em;text-align:center}
+#mallShop .shopSec{font-size:10.5px;font-weight:900;letter-spacing:.12em;color:#ffd23e;margin:8px 0 4px}
+#mallShop .shopRow{display:flex;flex-wrap:wrap;gap:6px}
+#mallShop button{flex:1 1 30%;padding:9px 4px;border-radius:10px;border:2px solid rgba(255,255,255,.75);background:linear-gradient(180deg,#4a4a4a,#111);color:#fff;font-weight:900;font-size:11.5px;cursor:pointer}
+#mallShop button.sel{border-color:#ffd23e;color:#ffd23e;box-shadow:0 0 0 2px rgba(255,210,62,.35)}
+
 #pinControls{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
  transform:translateX(-50%);z-index:63;display:none;gap:14px;align-items:center;
  padding:10px 14px;background:rgba(8,10,16,.72);border:3px solid #fff;border-radius:18px;
@@ -426,7 +434,9 @@ body.pincab #pinControls{display:flex}
 <button id="poolPlayBtn" aria-hidden="true">🎱 PLAY POOL</button>
 <button id="jumpPlayBtn" aria-hidden="true">🕹️ PLAY QU33PH JUMP</button>
 <button id="pinPlayBtn" aria-hidden="true">🎰 PLAY QU33PH PINBALL</button>
-<button id="bowlPlayBtn" aria-hidden="true">🎳 PLAY MINI BOWLING</button>
+<button id="bowlPlayBtn" aria-hidden="true">🎳 PLAY QU33PH BOWLING</button>
+<button id="shopPlayBtn" aria-hidden="true">🛍️ CUSTOMIZE</button>
+<div id="mallShop" aria-hidden="true"></div>
 <div id="pinControls"><button class="pinBtn" id="pinLeftBtn">◀ FLIP</button><button class="pinBtn launch" id="pinLaunchBtn">LAUNCH</button><button class="pinBtn" id="pinRightBtn">FLIP ▶</button></div>
 <div id="jumpControls"><button class="jumpBtn" id="jumpLeftBtn" aria-label="Move left">◀</button><button class="jumpBtn" id="jumpRightBtn" aria-label="Move right">▶</button><button class="jumpBtn big" id="jumpJumpBtn" aria-label="Jump">JUMP</button></div>
 <div id="peefGameHud"><button id="peefTimerBtn" aria-label="Timer — tap to pause"><span class="tic">⏱</span><span id="peefTimerVal">30</span></button><span id="peefGameScore">PEEF ROOM</span><button id="peefExit">✕ EXIT GAME</button></div>
@@ -1053,10 +1063,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=58',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=59',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=58',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=59',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1107,7 +1117,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=58');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=59');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1119,7 +1129,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=58');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=59');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1210,13 +1220,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=58',walk:'adventures3d/char-qu33ph.glb?v=58',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=58',walk:'adventures3d/char-coby.glb?v=58',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=58',walk:'adventures3d/char-ephe.glb?v=58',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=58',walk:'adventures3d/smokey-standing.glb?v=58',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=58',walk:'adventures3d/char-b3ll.glb?v=58',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=58',walk:'adventures3d/char-bo.glb?v=58',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=58',walk:'adventures3d/char-hem.glb?v=58',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=59',walk:'adventures3d/char-qu33ph.glb?v=59',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=59',walk:'adventures3d/char-coby.glb?v=59',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=59',walk:'adventures3d/char-ephe.glb?v=59',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=59',walk:'adventures3d/smokey-standing.glb?v=59',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=59',walk:'adventures3d/char-b3ll.glb?v=59',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=59',walk:'adventures3d/char-bo.glb?v=59',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=59',walk:'adventures3d/char-hem.glb?v=59',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1245,7 +1255,7 @@ function ensurePlayer(id){
    setup(gltf,entry.driverGroup,['idle']);
    const acts=setup(gltf,entry.walkerGroup,['walk','idle']);
    entry.walkAction=acts.walk||null;entry.idleAction=acts.idle||null;
-   entry.driverReady=true;entry.walkerReady=true;
+   entry.driverReady=true;entry.walkerReady=true;applyMallStyle();
   },undefined,e=>console.warn('player model load failed',id,e));
  }else{
   pl.load(def.driver,gltf=>{
@@ -1255,7 +1265,7 @@ function ensurePlayer(id){
   pl.load(def.walk,gltf=>{
    const acts=setup(gltf,entry.walkerGroup,['walk','idle_stand']);
    entry.walkAction=acts.walk||null;entry.idleAction=acts.idle_stand||null;
-   entry.walkerReady=true;
+   entry.walkerReady=true;applyMallStyle();
   },undefined,e=>console.warn('player walker load failed',id,e));
  }
 }
@@ -1301,7 +1311,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=58" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=59" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -1545,19 +1555,21 @@ for(const d of FR_DISTRICTS){
 /* distance from a point to the road/pad network (for terrain flattening) */
 const frSouthX=z=>z<300?0:34*Math.sin((z-300)/150)+14*Math.sin((z-300)/63);
 function frSouthDist(x,z){
- if(z<235||z>815)return 1e9;
+ if(z<235||z>1130)return 1e9;
  const cx=z<300?0:frSouthX(z);
  let d=Math.abs(x-cx)-6.5; /* exact 13-wide highway */
  if(z>700)d=Math.min(d,Math.max(Math.abs(x)-318,z-950)-6); /* Sintow strip + hill ring pad */
+ if(z>830)d=Math.min(d,Math.abs(x)-6.5);              /* v59 mall road through Sintow center */
+ if(z>950)d=Math.min(d,Math.max(Math.abs(x)-118,z-1125)-6); /* mall plateau */
  return d;
 }
-function frInSouth(x,z){return z>250&&z<980&&Math.abs(x-frSouthX(z))<345}
+function frInSouth(x,z){return z>250&&z<1180&&Math.abs(x-frSouthX(z))<345}
 function frBoundClamp(o){
  /* south corridor (field + Sintow) has its own rectangular outer edge */
  if(o.z>250){
   let hit=false;
   if(o.x>330){o.x=330;hit=true} if(o.x<-330){o.x=-330;hit=true}
-  if(o.z>965){o.z=965;hit=true}
+  if(o.z>1145){o.z=1145;hit=true}
   if(hit)return true;
   if(frInSouth(o.x,o.z))return false;
  }
@@ -1623,10 +1635,20 @@ function frTerrain(x,z){
       *clamp((Math.abs(x-frSouthX(z))-120)/70,0,1);
   }
   /* flat lookout pads on the crest */
-  for(const[lx,lz]of[[-322,840],[322,840],[-228,948],[228,948],[0,958]]){
+  for(const[lx,lz]of[[-322,840],[322,840],[-228,948],[228,948],[-170,930]]){
    const ld=Math.hypot(x-lx,z-lz);
    if(ld<34){const k=smooth(clamp((34-ld)/22,0,1));h=h*(1-k)+14.5*k}
   }
+ }
+ /* v59: road through the center of Sintow up the big hill behind it
+    to the QU33PH MALL plateau (y=18). Corridor flattens the hill
+    ring; the plateau pad blends into the hills at its edges. */
+ if(z>825){
+  const climb=18*smooth(clamp((z-855)/130,0,1));
+  const roadK=smooth(clamp((58-Math.abs(x))/48,0,1));
+  if(z<1020)h=h*(1-roadK)+climb*roadK;
+  const padK=smooth(clamp((128-Math.abs(x))/38,0,1))*smooth(clamp((z-952)/38,0,1));
+  h=h*(1-padK)+18*padK;
  }
  return h;
 }
@@ -2428,10 +2450,10 @@ function peefHand(entry,fallback){
 function peefSwing(t){if(PEEF.bones)for(const{b,rx}of PEEF.bones)
  b.rotation.x=rx+(t<.45?Math.sin(t/.45*Math.PI/2)*.9
   :Math.cos((t-.45)/.55*Math.PI)*1.15-.25)}
-function peefPlaceChar(id,x,z,heading){
+function peefPlaceChar(id,x,z,heading,floorY=0){
  ensurePlayer(id);const e=playerCache[id],def=PLAYER_MODELS[id];if(!e)return;
  e.driverGroup.visible=false;e.walkerGroup.visible=true;
- e.walkerGroup.position.set(x,(def.foot===undefined?.95:def.foot)*def.walkScale,z);
+ e.walkerGroup.position.set(x,floorY+(def.foot===undefined?.95:def.foot)*def.walkScale,z);
  e.walkerGroup.rotation.set(0,Math.PI-heading,0);
  e.walkerGroup.scale.setScalar(def.walkScale);
  if(e.walkAction)e.walkAction.setEffectiveWeight(0);
@@ -2469,8 +2491,8 @@ function peefStart(game){
  document.getElementById('peefPrompt').classList.remove('show');PEEF.shown=false;
  const pb=document.getElementById('poolPlayBtn');pb.classList.remove('show');PEEF.poolShown=false;
  const jb=document.getElementById('jumpPlayBtn');if(jb){jb.classList.remove('show');PEEF.jumpShown=false}
- for(const id of['pinPlayBtn','bowlPlayBtn']){const e=document.getElementById(id);
-  if(e)e.classList.remove('show')}PEEF.pinShown=PEEF.bowlShown=false;
+ for(const id of['pinPlayBtn','bowlPlayBtn','shopPlayBtn']){const e=document.getElementById(id);
+  if(e)e.classList.remove('show')}PEEF.pinShown=PEEF.bowlShown=PEEF.shopShown=false;
  if(game==='jumpcab'){document.body.classList.add('jumpcab');PEEF.jump.mode='menu';PEEF.jump.sel=0;PEEF.jump.over=false;PEEF.jump.started=false;jumpCabDraw(false);
   showHint('QU33PH JUMP — ◀ ▶ pick a mode, JUMP to play: COMBO · JUMP · RUN · FLAP');
   peefHud('🕹️ QU33PH JUMP · pick a mode')}
@@ -2478,8 +2500,14 @@ function peefStart(game){
   showHint('QU33PH PINBALL — LAUNCH the marker, ◀ ▶ blue-marker flippers! Green, red, blue markers are your 3 balls.');
   peefHud('🎰 PINBALL · 0')}
  else if(game==='bowling'){cabModelsLoad();bowlReset();
-  showHint('MINI BOWLING — swipe up the lane to throw your marker at the ten marker pins!');
+  showHint('QU33PH BOWLING — your marker is right in front of you. Swipe up the lane at the ten marker pins!');
   peefHud('🎳 BOWLING · throw 1/5 · 0 pins')}
+ else if(game==='shop'){
+  const el=document.getElementById('mallShop');
+  if(el){el.classList.add('show');el.setAttribute('aria-hidden','false')}
+  mallShopRender();
+  showHint('Tap an item to equip it — clothes, hats, chains, glasses, bowtie. It saves automatically!');
+  peefHud('🛍️ '+(PEEF.shopName||'MALL SHOPS'))}
  else if(game==='pool')peefPoolRack();
  else if(game==='buckets'){PEEF.throws=0;PEEF.score=0;PEEF.throwOn=true;peefTimerReset();
   if(PEEF.bucketMeshes)PEEF.bucketMeshes.forEach((m,i)=>{
@@ -2504,13 +2532,15 @@ function peefExit(){
  document.body.classList.remove('peefgame');document.body.classList.remove('jumpcab');
  document.body.classList.remove('pincab');
  if(PEEF.chairGroup){PEEF.chairGroup.visible=false;PEEF.chairGroup.position.set(0,0,0)}
- if(PEEF.bowlPins&&PEEF.bowlBall)bowlReset(); /* v58 attract rack stays up */
+ if(PEEF.bowlPins&&PEEF.bowlBall)bowlReset(); /* attract rack stays up */
+ {const el=document.getElementById('mallShop');
+  if(el){el.classList.remove('show');el.setAttribute('aria-hidden','true')}}
  const tb=document.getElementById('peefTimerBtn');if(tb)tb.classList.remove('show');
  for(const id of['jumpLeftBtn','jumpRightBtn','jumpJumpBtn']){
   const e=document.getElementById(id);if(e)e.classList.remove('on')}
  jumpCabDraw(true);peefHud('');
  if(FR.peefFade)for(const m of FR.peefFade){m.material.opacity=1;m.visible=true;m.castShadow=true}
- showHint('Back in the PEEF ROOM — walk up to the table or counter to play again.');
+ showHint(FR.walk.z>950?'Back in the QU33PH MALL — bowling west, shops east!':'Back in the PEEF ROOM — walk up to the table or counter to play again.');
 }
 function peefPoolRack(){
  for(const m of PEEF.decor||[])m.visible=false;
@@ -2781,7 +2811,8 @@ function peefOrigStep(dt){
  }
 }
 function peefGameStep(dt){
- frCullUpdate(PEEF.cx,PEEF.cz); /* room interior always visible in-game */
+ frCullUpdate(PEEF.game==='bowling'||PEEF.game==='shop'?0:PEEF.cx,
+  PEEF.game==='bowling'||PEEF.game==='shop'?1065:PEEF.cz);
  /* characters at their spots, facing the game */
  if(PEEF.game==='pool'){
   /* v53: both characters stand beside wherever their own marker is */
@@ -2807,9 +2838,13 @@ function peefGameStep(dt){
   const bones=peefBones(currentPlayer());
   for(const{b,rx}of bones)b.rotation.x=rx+press*1.2;
  }else if(PEEF.game==='bowling'){
-  peefPlaceChar(selChar,58,817.8,Math.PI);
+  /* character on the approach, marker in FRONT of them toward the pins */
+  peefPlaceChar(selChar,BOWL_LANE_X,1043.5,Math.PI,MALL_Y+.2);
   const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
   bowlStep(dt);
+ }else if(PEEF.game==='shop'){
+  peefPlaceChar(selChar,44,1069,0,MALL_Y+.2); /* atrium, facing the camera */
+  const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
  }else if(PEEF.game==='jumpcab'){
   const J=PEEF.jump;
   const lean=(J.held.right?1:0)-(J.held.left?1:0);
@@ -2867,11 +2902,14 @@ function peefGameStep(dt){
  for(const u of PEEF_HOLO_U)u.uTime.value=elapsed;
  const T=PEEF.table;let cp,cl;
  if(PEEF.game==='pinball'){
-  if(innerWidth<innerHeight){cp=[36,7.0,809.6];cl=[36,3.4,820.8]}
+  if(innerWidth<innerHeight){cp=[36,6.4,811.4];cl=[36,3.1,821.2]}
   else{cp=[36,5.8,811.8];cl=[36,3.0,820.8]}}
  else if(PEEF.game==='bowling'){
-  if(innerWidth<innerHeight){cp=[58,7.4,810.6];cl=[58,2.3,821.6]}
-  else{cp=[58,6.4,811.6];cl=[58,2.2,821.6]}}
+  if(innerWidth<innerHeight){cp=[BOWL_LANE_X,MALL_Y+7.0,1039];cl=[BOWL_LANE_X,MALL_Y+0.9,1084]}
+  else{cp=[BOWL_LANE_X+8,MALL_Y+6.2,1040];cl=[BOWL_LANE_X,MALL_Y+1.0,1088]}}
+ else if(PEEF.game==='shop'){
+  if(innerWidth<innerHeight){cp=[44,MALL_Y+3.4,1061.8];cl=[44,MALL_Y+1.3,1069]}
+  else{cp=[37,MALL_Y+3.6,1061];cl=[44,MALL_Y+1.4,1069]}}
  else if(PEEF.timer&&PEEF.timer.cut>0){const cz3=(PEEF.cutChar?PEEF.cutChar.z:808);
   cp=[55.5,6.8,cz3+9.5];cl=[66.8,1.5,cz3-2.5]} /* cutscene: counter+chair+character framed */
  else if(PEEF.game==='jumpcab'){
@@ -2975,11 +3013,12 @@ function cabModelsLoad(){
   scene.add(m);PEEF[key]=m;
  },undefined,e=>console.warn('cabinet model load failed',url,e));
  /* pinball: local 0.982w x 1.901h x 1.561d -> 3.61 x 7.0 x 5.75 */
- place('adventures3d/pinball-machine.glb?v=58',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
+ place('adventures3d/pinball-machine.glb?v=59',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
  /* bowling: local 0.852w x 1.111h x 1.904d -> 4.43 x 6.22 x 8.76,
     lane surface flat at local y=-0.421 (world y=0.75), lane inner
     width local x=+-0.30 (world +-1.57), marquee face local z~0.1 */
- place('adventures3d/bowling-machine.glb?v=58',58,3.11,820.4,5.2,5.6,4.6,'bowlCabModel');
+ /* v59: Meshy bowling machine now stands in the mall bowling alley */
+ place('adventures3d/bowling-machine.glb?v=59',-14,21.11,1096,5.2,5.6,4.6,'bowlCabModel');
 }
 function cabTex(url){const t=new THREE.TextureLoader().load(url);
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -3002,34 +3041,114 @@ const RED_GLOSS=new THREE.MeshStandardMaterial({color:0xb81f24,metalness:.3,roug
    chair target, bumper 100 / sling 50 / chair 250 / mega 500.
    The 3 balls are the green, red and blue markers. */
 function pinCabBuild(g,solid){
- /* v58: Meshy gold pinball cabinet (cabModelsLoad) + playable screen
-    laid over its sloped playfield. Playfield measured from the GLB:
-    center y falls 0.23 per unit z toward the front (+Z local),
-    i.e. world slope ~11deg, front edge ~(36,2.45,819.2), back edge
-    ~(36,3.28,823.3), rails at x=36+-1.6. The screen panel is tilted
-    a touch steeper (17deg) and offset 0.26 along its normal so the
-    modeled bumpers (top ~0.28 above the playfield at the back) do
-    not poke through the canvas, while its front edge still sits
-    just above the lockdown bar. */
+ /* v59: TRUE 3D playfield in the ORIGINAL S1 pinball layout
+    (qu33ph-pinball.html: field 100x178, bumpers/slings/mega/chair/
+    pivots/chute copied exactly), modeled on the Meshy cabinet's
+    sloped playfield. Local playfield coords: x=(fx-50)/100*W,
+    y=(89-fy)/178*D, z=height above the playfield. The group basis
+    maps local +x to world -x (player at the north end facing south,
+    field-left = east), local +y up-slope to the backglass. */
  const cab=new THREE.Group();cab.position.set(36,0,821.45);g.add(cab);
- const cv=document.createElement('canvas');cv.width=384;cv.height=512;
- PEEF.pinCanvas=cv;PEEF.pinCtx=cv.getContext('2d');
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
- PEEF.pinTex=tex;
  const slope=17*Math.PI/180;
  const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(
-  new THREE.Vector3(-1,0,0),                              /* canvas right = -X (player faces south) */
-  new THREE.Vector3(0,Math.sin(slope),Math.cos(slope)),   /* canvas up = up-slope to the backglass */
-  new THREE.Vector3(0,Math.cos(slope),-Math.sin(slope))));/* normal = up + north, toward the player */
- const frame=new THREE.Mesh(new THREE.BoxGeometry(3.16,4.16,.07),GOLD_DARK);
- frame.position.set(0,3.08,-.32);frame.quaternion.copy(q);
- frame.castShadow=true;frame.receiveShadow=true;cab.add(frame);
- const scr=new THREE.Mesh(new THREE.PlaneGeometry(3.0,4.0),
-  new THREE.MeshBasicMaterial({map:tex}));
- scr.position.set(0,3.15,-.34); /* 0.07 along normal, in front of frame face */scr.quaternion.copy(q);cab.add(scr);
- /* glowing flipper/launch buttons over the cabinet's own red front
-    buttons (world x=36-+1.29,y=1.45,
-    front face z=818.6); they depress + glow in sync (pinPress) */
+  new THREE.Vector3(-1,0,0),
+  new THREE.Vector3(0,Math.sin(slope),Math.cos(slope)),
+  new THREE.Vector3(0,Math.cos(slope),-Math.sin(slope))));
+ const pf=new THREE.Group();pf.position.set(0,3.10,-.30);pf.quaternion.copy(q);cab.add(pf);
+ const W=2.35,D=4.18,PX=fx=>(fx-50)/100*W,PY=fy=>(89-fy)/178*D;
+ PEEF.pinPF={pf,PX,PY,W,D};
+ /* playfield board with original-art style lanes drawn under the 3D parts */
+ const boardTex=canvasTex(384,683,(gg,w,h)=>{
+  const grad=gg.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'#1b1040');grad.addColorStop(.55,'#120a30');grad.addColorStop(1,'#0a0f1c');
+  gg.fillStyle=grad;gg.fillRect(0,0,w,h);
+  gg.strokeStyle='rgba(255,210,62,.5)';gg.lineWidth=5;gg.strokeRect(10,10,w-20,h-20);
+  gg.fillStyle='rgba(201,168,255,.9)';gg.font='900 34px Arial';gg.textAlign='center';
+  gg.fillText('QU33PH',w/2,58);gg.font='900 22px Arial';gg.fillStyle='rgba(255,210,74,.9)';
+  gg.fillText('PINBALL',w/2,88);
+  gg.strokeStyle='rgba(62,201,184,.55)';gg.lineWidth=4;
+  gg.beginPath();gg.arc(w/2,h*.36,w*.34,0,7);gg.stroke();
+  gg.strokeStyle='rgba(255,46,136,.5)';
+  gg.beginPath();gg.arc(w/2,h*.36,w*.24,0,7);gg.stroke();
+  for(let i=0;i<160;i++){gg.fillStyle=`rgba(255,255,255,${Math.random()*.5})`;
+   gg.fillRect(Math.random()*w,Math.random()*h,2,2);}
+ });
+ const board=new THREE.Mesh(new THREE.BoxGeometry(W+.34,D+.3,.09),
+  new THREE.MeshStandardMaterial({map:boardTex,roughness:.55}));
+ board.position.z=-.05;board.receiveShadow=true;pf.add(board);
+ const railMat=new THREE.MeshStandardMaterial({color:0xc9971c,metalness:.8,roughness:.35});
+ const wallMat=new THREE.MeshStandardMaterial({color:0x3a2a63,roughness:.5,emissive:0x1a0f38,emissiveIntensity:.6});
+ /* original wall segments (field units) as 3D rails */
+ PEEF.pinWalls=[[14,44,14,156],[14,44,40,28],[40,28,80,32],[80,32,93,44],
+  [93,30,93,170],[80,52,80,170],[80,170,93,170],[13,156,28,135],[80,156,68,135]];
+ for(const[x1,y1,x2,y2]of PEEF.pinWalls){
+  const len=Math.hypot(PX(x2)-PX(x1),PY(y2)-PY(y1));
+  const m=new THREE.Mesh(new THREE.BoxGeometry(len,.055,.17),wallMat);
+  m.position.set((PX(x1)+PX(x2))/2,(PY(y1)+PY(y2))/2,.085);
+  m.rotation.z=Math.atan2(PY(y2)-PY(y1),PX(x2)-PX(x1));m.castShadow=true;pf.add(m);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(len,.07,.035),railMat);
+  cap.position.copy(m.position);cap.position.z=.185;cap.rotation.z=m.rotation.z;pf.add(cap);
+ }
+ /* bumpers: 3D pop bumpers at the exact original spots */
+ PEEF.pinBumpMeshes=PIN_BUMP.map(([bx,by],i)=>{
+  const cols=[0xff4030,0x2fd35f,0x2f7bff,0xffd23e,0xff2e88,0x3ec9b8];
+  const grp=new THREE.Group();grp.position.set(PX(bx),PY(by),0);pf.add(grp);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.145,.16,.10,20),
+   new THREE.MeshStandardMaterial({color:0xf2f0e8,roughness:.4}));
+  base.rotation.x=Math.PI/2;base.position.z=.05;grp.add(base);
+  const capMat=new THREE.MeshStandardMaterial({color:cols[i],roughness:.3,
+   emissive:cols[i],emissiveIntensity:.25});
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.115,.135,.12,20),capMat);
+  cap.rotation.x=Math.PI/2;cap.position.z=.15;cap.castShadow=true;grp.add(cap);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.085,16,10),capMat);
+  dome.position.z=.22;dome.scale.z=.6;grp.add(dome);
+  return{grp,capMat};
+ });
+ /* slingshots: triangular 3D wedges at original [22,113] [73,113] */
+ for(const[sx,sy]of[[22,113],[73,113]]){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.16,3),
+   new THREE.MeshStandardMaterial({color:0xffd23e,roughness:.4,emissive:0x8a6410,emissiveIntensity:.5}));
+  m.rotation.x=Math.PI/2;m.rotation.y=sx<50?.5:Math.PI-.5;
+  m.position.set(PX(sx),PY(sy),.08);m.castShadow=true;pf.add(m);
+ }
+ /* mega dot (original [75.7,47.3]) flat red disc + gold ring */
+ {const mega=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.035,20),
+   new THREE.MeshStandardMaterial({color:0xd62f26,emissive:0xd62f26,emissiveIntensity:.8,roughness:.3}));
+  mega.rotation.x=Math.PI/2;mega.position.set(PX(75.7),PY(47.3),.03);pf.add(mega);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,24),railMat);
+  ring.position.set(PX(75.7),PY(47.3),.035);pf.add(ring);
+  PEEF.pinMegaMat=mega.material;
+  const lab=frSign(pf,'MEGA','#ffd23e',PX(75.7),PY(47.3)+.24,.06,.42,0);
+  lab.rotation.set(0,0,0);}
+ /* chair target (original [27,110]): mini red sled chair, upside down */
+ {const ch=new THREE.Group();ch.position.set(PX(27),PY(110),0);pf.add(ch);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.24,.26,.05),RED_GLOSS);
+  seat.position.z=.10;seat.castShadow=true;ch.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.24,.07,.16),RED_GLOSS);
+  back.position.set(0,-.15,.10);ch.add(back);
+  for(const[lx,ly]of[[-.09,-.09],[.09,-.09],[-.09,.09],[.09,.09]]){
+   const leg=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.20,8),
+    new THREE.MeshStandardMaterial({color:0xd8dee6,metalness:.85,roughness:.3}));
+   leg.rotation.x=Math.PI/2;leg.position.set(lx,ly,.16);ch.add(leg);}
+  PEEF.pinChairMat=seat.material;}
+ /* blue-marker flippers on the original pivots [30,132] [66,132] */
+ PEEF.pinFlipMeshes=[-1,1].map(side=>{
+  const pivot=new THREE.Group();
+  pivot.position.set(PX(side<0?30:66),PY(132),.10);pf.add(pivot);
+  const mk=peefMarkerMesh(0x2456d6);mk.visible=true;mk.scale.setScalar(.62);
+  /* marker local +z is its length; lay it along local +x (toward center) */
+  mk.rotation.y=side<0?-Math.PI/2:Math.PI/2;
+  mk.position.x=side<0?.17:-.17;
+  pivot.add(mk);
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.16,12),railMat);
+  post.rotation.x=Math.PI/2;pivot.add(post);
+  return pivot;
+ });
+ /* the 3 marker balls: green, red, blue */
+ PEEF.pinBallMeshes=PIN_COLS.map((c,i)=>{
+  const m=peefMarkerMesh([0x1fae4e,0xd62f26,0x2456d6][i]);
+  m.visible=false;m.scale.setScalar(.55);pf.add(m);return m;});
+ /* glowing flipper/launch buttons over the cabinet's own red front buttons */
  PEEF.pinBtns={};
  for(const[name,bx,bc,br]of[['left',-1.29,0xd62f26,.3],['launch',0,0xffd23e,.24],['right',1.29,0xd62f26,.3]]){
   const mat=new THREE.MeshStandardMaterial({color:bc,roughness:.3,emissive:bc,emissiveIntensity:.2});
@@ -3039,14 +3158,14 @@ function pinCabBuild(g,solid){
   ring.position.set(bx,1.45,-2.89);cab.add(ring);
   PEEF.pinBtns[name]={mesh:m,mat,baseY:1.45,baseZ:-2.93};}
  solid(36,821.45,1.85,2.95,7.0);
- pinDraw(true);
+ pinSync3D(true);
 }
 const PIN_BUMP=[[49.3,48.8],[38.7,57],[59.9,57],[49.3,65],[41.7,72.4],[56.9,72.4]];
 const PIN_COLS=['#1fae4e','#d62f26','#2456d6'],PIN_NAMES=['GREEN','RED','BLUE'];
 function pinReset(){
- PEEF.pin={score:0,ballIdx:0,state:'ready',x:92,y:120,vx:0,vy:0,rot:0,
-  heldL:false,heldR:false,pressL:0,pressR:0,flipL:0,flipR:0,flash:{},megaFlash:0,chairFlash:0};
- pinDraw(false);
+ PEEF.pin={score:0,ballIdx:0,state:'ready',x:86.5,y:162,vx:0,vy:0,rot:0,
+  heldL:false,heldR:false,pressL:0,pressR:0,flipL:0,flipR:0,flash:{},megaFlash:0,chairFlash:0,sl:{},stuckT:0};
+ pinSync3D(false);
 }
 function pinPress(btn,down){
  const P=PEEF.pin||(pinReset(),PEEF.pin);
@@ -3055,13 +3174,22 @@ function pinPress(btn,down){
  if(btn==='left'){P.heldL=down;if(down)P.pressL=1}
  else if(btn==='right'){P.heldR=down;if(down)P.pressR=1}
  else if(down){
-  if(P.state==='ready'){P.state='play';P.x=92;P.y=118;P.vx=-6-Math.random()*4;P.vy=-150;
-   showHint('PINBALL — '+PIN_NAMES[P.ballIdx]+' marker in play! ◀ ▶ flippers');}
+  if(P.state==='ready'){P.state='play';P.x=86.5;P.y=162;P.vx=-25;P.vy=-300;P.stuckT=0;
+   showHint('PINBALL — '+PIN_NAMES[P.ballIdx]+' marker launched up the chute! ◀ ▶ blue-marker flippers');}
   else if(P.state==='over')pinReset();
  }
  if(PEEF.pinBtns&&PEEF.pinBtns[btn]){
   const o=PEEF.pinBtns[btn];o.mesh.position.z=(o.baseZ??-2.93)+(down?.07:0);
   o.mat.emissiveIntensity=down?1.3:.2;}
+}
+function pinSegHit(P,x1,y1,x2,y2,r,rest){
+ const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
+ let t=((P.x-x1)*dx+(P.y-y1)*dy)/L2;t=Math.max(0,Math.min(1,t));
+ const qx=x1+dx*t,qy=y1+dy*t;let nx=P.x-qx,ny=P.y-qy;const d=Math.hypot(nx,ny);
+ if(d<r&&d>0){nx/=d;ny/=d;P.x=qx+nx*r;P.y=qy+ny*r;
+  const dot=P.vx*nx+P.vy*ny;
+  if(dot<0){P.vx-=(1+rest)*dot*nx;P.vy-=(1+rest)*dot*ny}return true}
+ return false;
 }
 function pinStep(dt){
  const P=PEEF.pin;if(!P)return;
@@ -3069,176 +3197,135 @@ function pinStep(dt){
  P.flipL+=(((P.heldL)?1:0)-P.flipL)*Math.min(1,dt*22);
  P.flipR+=(((P.heldR)?1:0)-P.flipR)*Math.min(1,dt*22);
  if(P.state==='play'){
-  const sub=4,h=dt/sub;
+  const sub=8,h=dt/sub,R=3; /* original BALL_R=3 field units */
   for(let i=0;i<sub;i++){
-   P.vy+=300*h;P.x+=P.vx*h;P.y+=P.vy*h;P.rot+=P.vx*h*.12;
-   if(P.x<8){P.x=8;P.vx=Math.abs(P.vx)*.75}
-   if(P.x>92){P.x=92;P.vx=-Math.abs(P.vx)*.75}
-   if(P.y<7){P.y=7;P.vy=Math.abs(P.vy)*.75}
-   /* bumpers +100 */
+   P.vy+=265*h;P.x+=P.vx*h;P.y+=P.vy*h;P.rot+=P.vx*h*.05;
+   const sp=Math.hypot(P.vx,P.vy),MAXV=560; /* original hard speed cap */
+   if(sp>MAXV){P.vx*=MAXV/sp;P.vy*=MAXV/sp}
+   for(const w of PEEF.pinWalls||[])pinSegHit(P,w[0],w[1],w[2],w[3],R,.38);
    PIN_BUMP.forEach(([bx,by],bi)=>{
     const dx=P.x-bx,dy=P.y-by,d=Math.hypot(dx,dy);
-    if(d<8.2&&d>0){P.x=bx+dx/d*8.2;P.y=by+dy/d*8.2;
+    if(d<8.5&&d>0){P.x=bx+dx/d*8.5;P.y=by+dy/d*8.5;
      const dot=P.vx*dx/d+P.vy*dy/d;
      if(dot<0){P.vx-=1.9*dot*dx/d;P.vy-=1.9*dot*dy/d}
-     P.vx+=dx/d*38;P.vy+=dy/d*38;P.score+=100;P.flash[bi]=1;}});
-   /* mega dot +500, chair +250 (S1) */
-   if(Math.hypot(P.x-50,P.y-30)<6&&P.megaFlash<=0){P.score+=500;P.megaFlash=1.2;
-    popup('MEGA +500','#ffd23e',50,34);P.vy=-120;P.vx=(Math.random()-.5)*60}
-   if(Math.hypot(P.x-50,P.y-86)<7&&P.chairFlash<=0){P.score+=250;P.chairFlash=1.2;
-    popup('CHAIR +250','#ff8a7a',50,34);P.vy=-150}
-   /* slings +50 */
-   for(const sx of[18,82])if(Math.hypot(P.x-sx,P.y-96)<6&&!P['sl'+sx]){
-    P.score+=50;P['sl'+sx]=.6;P.vx+=(sx<50?1:-1)*55;P.vy=-70}
-   /* blue-marker flippers */
+     P.vx+=dx/d*95;P.vy+=dy/d*95;P.score+=100;P.flash[bi]=1;}});
+   /* mega dot +500: original teleports ball to chute at y=60 */
+   if(Math.hypot(P.x-75.7,P.y-47.3)<6&&P.megaFlash<=0){P.score+=500;P.megaFlash=1.2;
+    popup('MEGA +500','#ffd23e',50,34);P.x=86.5;P.y=60;P.vx=0;P.vy=36;}
+   /* chair target +250: original fires the ball at the mega dot */
+   if(Math.abs(P.x-27)<7.5&&Math.abs(P.y-110)<7.5&&P.chairFlash<=0){
+    P.score+=250;P.chairFlash=1.2;popup('CHAIR +250','#ff8a7a',50,34);
+    const dx=75.7-P.x,dy=47.3-P.y,d=Math.hypot(dx,dy)||1;
+    P.vx=dx/d*390;P.vy=dy/d*390;}
+   for(const sx of[22,73])if(Math.hypot(P.x-sx,P.y-113)<9&&!P.sl[sx]){
+    P.score+=50;P.sl[sx]=.6;P.vx+=(sx<50?1:-1)*150;P.vy=-190;}
+   /* blue-marker flippers, original pivots/angles/length */
    for(const side of[-1,1]){
-    const px=50+side*17,py=121,ang=side*(0.5-(side<0?P.flipL:P.flipR)*0.95);
-    const tx=px-Math.cos(ang)*side*15,ty=py+Math.sin(ang)*15;
+    const px=side<0?30:66,py=132;
+    const f=side<0?P.flipL:P.flipR;
+    const ang=side<0?(.30-f*.85):(Math.PI-.30+f*.85);
+    const tx=px+Math.cos(ang)*15,ty=py+Math.sin(ang)*15;
     const dx=tx-px,dy=ty-py,L2=dx*dx+dy*dy;
     let tt=((P.x-px)*dx+(P.y-py)*dy)/L2;tt=Math.max(0,Math.min(1,tt));
     const qx=px+dx*tt,qy=py+dy*tt,ddx=P.x-qx,ddy=P.y-qy,d=Math.hypot(ddx,ddy);
-    if(d<4.6&&d>0){P.x=qx+ddx/d*4.6;P.y=qy+ddy/d*4.6;
+    if(d<5&&d>0){P.x=qx+ddx/d*5;P.y=qy+ddy/d*5;
      const held=side<0?P.heldL:P.heldR;
-     if(held&&tt>.25){P.vy=-165-tt*70;P.vx=-side*(30+tt*45)}
+     if(held&&tt>.2){P.vy=-300-tt*150;P.vx=side*(40+tt*90)}
      else if(P.vy>0)P.vy*=-.35;}}
-   /* funnel walls to drain */
-   if(P.y>108&&P.x<30){const wy=108+(30-P.x)*.55;
-    if(P.y>wy){P.y=wy;P.vx+=40*h*8;P.vy*=.6}}
-   if(P.y>108&&P.x>70){const wy=108+(P.x-70)*.55;
-    if(P.y>wy){P.y=wy;P.vx-=40*h*8;P.vy*=.6}}
   }
   P.megaFlash=Math.max(0,P.megaFlash-dt);P.chairFlash=Math.max(0,P.chairFlash-dt);
   for(const k in P.flash)P.flash[k]=Math.max(0,P.flash[k]-dt*3);
-  P.sl18=Math.max(0,(P.sl18||0)-dt);P.sl82=Math.max(0,(P.sl82||0)-dt);
-  if(P.y>134){ /* drained */
+  for(const k in P.sl)P.sl[k]=Math.max(0,P.sl[k]-dt);
+  if(P.y>182){ /* drained past the flippers */
    P.ballIdx++;
    if(P.ballIdx>=3){P.state='over';
     showHint('PINBALL GAME OVER — '+P.score+'! LAUNCH to play again.');
     frAward(Math.round(P.score/100),'PINBALL','#c9a8ff','pinball');}
-   else{P.state='ready';P.x=92;P.y=120;P.vx=P.vy=0;
-    showHint('Drained! '+PIN_NAMES[P.ballIdx]+' marker next — LAUNCH!');}
+   else{P.state='ready';P.x=86.5;P.y=162;P.vx=P.vy=0;
+    showHint('Drained! '+PIN_NAMES[P.ballIdx]+' marker in the chute — LAUNCH!');}
   }
+  if(Math.hypot(P.vx,P.vy)<14){P.stuckT+=dt;
+   if(P.stuckT>1.6){P.stuckT=0;P.vx+=(P.x<50?55:-55);P.vy=-120;}}
+  else P.stuckT=0;
   peefHud('🎰 PINBALL · '+P.score+' · '+PIN_NAMES[Math.min(2,P.ballIdx)]+' marker');
  }
- pinDraw(false);
+ pinSync3D(false);
 }
-function pinDraw(attract){
- const cv=PEEF.pinCanvas;if(!cv)return;
- const g=PEEF.pinCtx,W=cv.width,H=cv.height,X=v=>v/100*W,Y=v=>v/140*H;
- const P=PEEF.pin||{score:0,ballIdx:0,state:'ready',x:92,y:120,rot:0,flipL:0,flipR:0,flash:{}};
- g.fillStyle='#0a0f1c';g.fillRect(0,0,W,H);
- g.strokeStyle='#6a3ec9';g.lineWidth=6;g.strokeRect(8,8,W-16,H-16);
- g.fillStyle='#c9a8ff';g.font='900 30px Arial';g.textAlign='center';
- g.fillText('QU33PH PINBALL',W/2,42);
- /* mega dot + chair target */
- g.fillStyle=P.megaFlash>0?'#fff':'#d62f26';
- g.beginPath();g.arc(X(50),Y(30),X(3.4),0,7);g.fill();
- g.fillStyle='#fff';g.font='900 13px Arial';g.fillText('MEGA',X(50),Y(30)-X(4.6));
- g.fillStyle=P.chairFlash>0?'#fff':'#a63a26';
- g.fillRect(X(44),Y(82),X(12),Y(7));g.fillStyle='#e8edf2';
- g.fillRect(X(45),Y(79),3,Y(4));g.fillRect(X(53),Y(79),3,Y(4));
- g.fillStyle='#fff';g.font='900 12px Arial';g.fillText('CHAIR',X(50),Y(93));
- /* bumpers */
- PIN_BUMP.forEach(([bx,by],i)=>{
-  const cols=['#ff4030','#2fd35f','#2f7bff','#ffd23e','#ff2e88','#3ec9b8'];
-  g.fillStyle='#f2f0e8';g.beginPath();g.arc(X(bx),Y(by),X(5.5),0,7);g.fill();
-  g.fillStyle=cols[i];g.beginPath();g.arc(X(bx),Y(by),X(4.1),0,7);g.fill();
-  if(P.flash&&P.flash[i]>0){g.strokeStyle='rgba(255,255,255,'+P.flash[i]+')';
-   g.lineWidth=4;g.beginPath();g.arc(X(bx),Y(by),X(6.6),0,7);g.stroke()}});
- /* slings */
- for(const sx of[18,82]){g.fillStyle='#ffd23e';
-  g.beginPath();g.moveTo(X(sx),Y(90));g.lineTo(X(sx+(sx<50?6:-6)),Y(102));
-  g.lineTo(X(sx),Y(102));g.closePath();g.fill()}
- /* launch lane */
- g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;
- g.beginPath();g.moveTo(X(86),Y(20));g.lineTo(X(86),Y(128));g.stroke();
- /* blue marker flippers */
- for(const side of[-1,1]){
-  const px=50+side*17,py=121,ang=side*(0.5-(side<0?P.flipL:P.flipR)*0.95);
-  const tx=px-Math.cos(ang)*side*15,ty=py+Math.sin(ang)*15;
-  g.save();g.translate(X((px+tx)/2),Y((py+ty)/2));
-  g.rotate(Math.atan2(Y(ty)-Y(py),X(tx)-X(px)));
-  const grad=g.createLinearGradient(0,-9,0,9);
-  grad.addColorStop(0,'#5a8bff');grad.addColorStop(.5,'#3358cc');grad.addColorStop(1,'#22409a');
-  g.fillStyle=grad;g.beginPath();g.roundRect(-X(7.5),-9,X(15),18,9);g.fill();
-  g.fillStyle='#9fc0ff';g.fillRect(X(4.5)*side-3,-9,7,18);
-  g.fillStyle='#fff';g.font='900 10px Arial';g.fillText('BLUE',0,3.5);
-  g.restore();}
- /* the marker ball: green, then red, then blue */
- if(P.state!=='over'||attract){
-  g.save();g.translate(X(P.x),Y(P.y));g.rotate(P.rot||0);
-  g.fillStyle=PIN_COLS[Math.min(2,P.ballIdx)];
-  g.beginPath();g.roundRect(-16,-6,32,12,6);g.fill();
-  g.fillStyle='rgba(255,255,255,.92)';g.fillRect(-6,-6,13,12);
-  g.fillStyle=PIN_COLS[Math.min(2,P.ballIdx)];g.font='900 8px Arial';
-  g.fillText(PIN_NAMES[Math.min(2,P.ballIdx)],0,3);
-  g.restore();}
- g.fillStyle='#fff';g.font='900 24px Arial';g.textAlign='left';
- g.fillText(P.score,18,H-16);
- g.textAlign='right';g.font='900 15px Arial';
- g.fillText(attract?'WALK UP TO PLAY':P.state==='over'?'GAME OVER':
-  P.state==='ready'?'LAUNCH!':'BALL '+(P.ballIdx+1)+'/3',W-16,H-16);
- if(PEEF.pinTex)PEEF.pinTex.needsUpdate=true;
+function pinSync3D(attract){
+ const PF=PEEF.pinPF;if(!PF)return;
+ const P=PEEF.pin||{score:0,ballIdx:0,state:'ready',x:86.5,y:162,rot:0,flipL:0,flipR:0,flash:{}};
+ if(PEEF.pinBallMeshes)PEEF.pinBallMeshes.forEach((m,i)=>{
+  m.visible=(i===Math.min(2,P.ballIdx))&&(P.state!=='over'||attract);
+  if(m.visible){m.position.set(PF.PX(P.x),PF.PY(P.y),.11);
+   m.rotation.set(0,0,(P.rot||0)+Math.PI/2);}});
+ if(PEEF.pinFlipMeshes){
+  /* local rotation.z: field angle mirrored (local y is up-slope) */
+  PEEF.pinFlipMeshes[0].rotation.z=-(0.30-P.flipL*0.85);
+  PEEF.pinFlipMeshes[1].rotation.z=-(Math.PI-0.30+P.flipR*0.85)+Math.PI;
+ }
+ if(PEEF.pinBumpMeshes)PEEF.pinBumpMeshes.forEach((b,i)=>{
+  const f=(P.flash&&P.flash[i])||0;
+  b.capMat.emissiveIntensity=.25+f*1.6;
+  const s=1+f*.18;b.grp.scale.set(s,s,1);});
+ if(PEEF.pinMegaMat)PEEF.pinMegaMat.emissiveIntensity=P.megaFlash>0?2.2:.8;
 }
+function pinDraw(attract){pinSync3D(attract)}
 
-/* ===== v56 MINI BOWLING machine (Peef Room, south wall) =====
-   Skee-ball size. S1 bowling: ten markers standing on their caps
-   (head pin blue), you throw a marker down the lane. */
+
+/* ===== v59 QU33PH BOWLING alley (mall bottom level, 6 lanes) =====
+   Ten markers standing on their caps (head pin blue, original S1
+   colours), you throw a marker down the lane. The marker starts in
+   FRONT of your character on the approach — never behind them. */
 const BOWL_PIN_COL=[0x2456d6,0xd62f26,0x1fae4e,0xd62f26,0x1fae4e,0xd62f26,0x1fae4e,0xd62f26,0x1fae4e,0xd62f26];
-function bowlCabBuild(g,solid){
- /* v58: Meshy black/red bowling machine (cabModelsLoad); only the
-    playable marker pins + thrown marker live here, aligned to its
-    flat lane (world y=0.75, inner width x=58+-1.57, front tray at
-    z~816.6, marquee face z~819.9, pin deck under the hood). */
- const cx2=58,cz2=820.4;
- solid(cx2,cz2,2.3,4.45,6.25);
- /* ten marker pins standing on their caps, just inside the hood
-    opening so they stay visible from the game camera */
+const MALL_Y=18,BOWL_LANE_X=-52,BOWL_START_Z=1047,BOWL_PIN_Z=1089;
+function mallBowlBuild(g,solid){
  PEEF.bowlPins=[];
- const layout=[[0,0],[-.42,1],[.42,1],[-.84,2],[0,2],[.84,2],[-1.26,3],[-.42,3],[.42,3],[1.26,3]];
+ const layout=[[0,0],[-.9,1],[.9,1],[-1.8,2],[0,2],[1.8,2],[-2.7,3],[-.9,3],[.9,3],[2.7,3]];
  layout.forEach(([ox,row],i)=>{
-  const m=peefMarkerMesh(BOWL_PIN_COL[i]);m.visible=false;
-  m.scale.setScalar(1.05);
-  const px=cx2+ox*.92,pz=821.55+row*.46;
-  m.position.set(px,1.50,pz);m.rotation.set(Math.PI/2,0,0);     /* cap down, tip up */
+  const m=peefMarkerMesh(BOWL_PIN_COL[i]);m.visible=true;m.scale.setScalar(1.5);
+  const px=BOWL_LANE_X+ox,pz=BOWL_PIN_Z+row*1.15;
+  m.position.set(px,MALL_Y+1.55,pz);m.rotation.set(Math.PI/2,0,0); /* cap down, tip up */
   g.add(m);
   PEEF.bowlPins.push({mesh:m,hx:px,hz:pz,x:px,z:pz,vx:0,vz:0,down:false,fall:0,dir:1});
  });
- PEEF.bowlBall=peefMarkerMesh(0xffffff,'you');PEEF.bowlBall.visible=false;g.add(PEEF.bowlBall);
- bowlReset(); /* attract: pins racked + marker on the tray */
+ PEEF.bowlBall=peefMarkerMesh(0xffffff,'you');PEEF.bowlBall.visible=true;
+ PEEF.bowlBall.scale.setScalar(1.35);g.add(PEEF.bowlBall);
+ bowlReset(); /* attract: pins racked + marker on the approach */
 }
 function bowlReset(){
- PEEF.bowl={throws:0,pinsDown:0,state:'aim',x:58,z:816.6,vx:0,vz:0,spin:0,total:0};
+ PEEF.bowl={throws:0,pinsDown:0,state:'aim',x:BOWL_LANE_X,z:BOWL_START_Z,vx:0,vz:0,spin:0,total:0};
  for(const p of PEEF.bowlPins||[]){
   p.x=p.hx;p.z=p.hz;p.vx=p.vz=0;p.down=false;p.fall=0;
-  p.mesh.visible=true;p.mesh.position.set(p.hx,1.50,p.hz);p.mesh.rotation.set(Math.PI/2,0,0);}
+  p.mesh.visible=true;p.mesh.position.set(p.hx,MALL_Y+1.55,p.hz);
+  p.mesh.rotation.set(Math.PI/2,0,0);}
  if(PEEF.bowlBall){PEEF.bowlBall.visible=true;
-  PEEF.bowlBall.position.set(58,1.02,816.6);PEEF.bowlBall.rotation.set(0,0,0)}
+  /* in front of the character (character at z=1043.5 facing the pins) */
+  PEEF.bowlBall.position.set(BOWL_LANE_X,MALL_Y+1.0,BOWL_START_Z);
+  PEEF.bowlBall.rotation.set(0,0,0)}
 }
 function bowlThrow(dx,dy){
  const B=PEEF.bowl;if(!B||B.state!=='aim')return;
  const power=Math.min(1,Math.max(.15,-dy/460));
- B.vx=dx/90;B.vz=4.5+power*6.5;B.state='roll';B.throws++;
+ B.vx=dx/55;B.vz=13+power*17;B.state='roll';B.throws++;
  peefSwing(.6);
- showHint('MINI BOWLING — marker away!');
+ showHint('QU33PH BOWLING — marker away down lane 4!');
 }
 function bowlStep(dt){
  const B=PEEF.bowl;if(!B)return;
  if(B.state==='roll'){
-  B.x+=B.vx*dt;B.z+=B.vz*dt;B.spin+=B.vz*dt*2.2;
-  B.vz*=Math.pow(.82,dt);
-  if(B.x<56.65){B.x=56.65;B.vx=Math.abs(B.vx)*.6}
-  if(B.x>59.35){B.x=59.35;B.vx=-Math.abs(B.vx)*.6}
+  B.x+=B.vx*dt;B.z+=B.vz*dt;B.spin+=B.vz*dt*1.6;
+  B.vz*=Math.pow(.90,dt);B.vx*=Math.pow(.6,dt);
+  if(B.x<BOWL_LANE_X-3.1){B.x=BOWL_LANE_X-3.1;B.vx=Math.abs(B.vx)*.55}
+  if(B.x>BOWL_LANE_X+3.1){B.x=BOWL_LANE_X+3.1;B.vx=-Math.abs(B.vx)*.55}
   for(const p of PEEF.bowlPins){
    if(p.down)continue;
    const d=Math.hypot(B.x-p.x,B.z-p.z);
-   if(d<.52){p.down=true;p.fall=.001;p.dir=B.x<p.x?1:-1;
-    p.vx=(p.x-B.x)*3.2;p.vz=2.6;B.vx*=.72;B.vz*=.8;B.pinsDown++}}
-  if(B.z>823.8||B.vz<.5){
-   /* chain: fallen pins knock neighbours */
+   if(d<1.05){p.down=true;p.fall=.001;p.dir=B.x<p.x?1:-1;
+    p.vx=(p.x-B.x)*4.2;p.vz=5.2;B.vx*=.78;B.vz*=.86;B.pinsDown++}}
+  if(B.z>BOWL_PIN_Z+6.5||B.vz<1.2){
    for(const p of PEEF.bowlPins)if(p.down&&p.fall<.5)
-    for(const q of PEEF.bowlPins)if(!q.down&&Math.hypot(p.x-q.x,p.z-q.z)<.62){
-     q.down=true;q.fall=.001;q.dir=p.dir;q.vx=p.vx*.7;q.vz=2.2;B.pinsDown++}
+    for(const q of PEEF.bowlPins)if(!q.down&&Math.hypot(p.x-q.x,p.z-q.z)<1.35){
+     q.down=true;q.fall=.001;q.dir=p.dir;q.vx=p.vx*.7;q.vz=4.4;B.pinsDown++}
    B.state='settle';B.settleT=0;
   }
  }else if(B.state==='settle'){
@@ -3247,12 +3334,12 @@ function bowlStep(dt){
    const left=PEEF.bowlPins.filter(p=>!p.down).length;
    if(B.pinsDown>=10){popup('STRIKE!','#5ec8ff',50,34);frAward(10,'STRIKE!','#5ec8ff','bowling')}
    if(B.throws>=5||left===0){
-    showHint('MINI BOWLING — '+B.pinsDown+'/10 pins in '+B.throws+' throws! Exit and walk up to play again.');
+    showHint('QU33PH BOWLING — '+B.pinsDown+'/10 pins in '+B.throws+' throws! Exit and walk up to play again.');
     peefHud('🎳 BOWLING · '+B.pinsDown+'/10 · done');B.state='over';
     if(B.pinsDown>0&&B.pinsDown<10)frAward(B.pinsDown,'BOWLING','#7ae8f2','bowling');
    }else{
-    B.state='aim';B.x=58;B.z=816.6;B.vx=B.vz=0;
-    showHint('MINI BOWLING — '+B.pinsDown+' down, '+left+' standing. Swipe again!');
+    B.state='aim';B.x=BOWL_LANE_X;B.z=BOWL_START_Z;B.vx=B.vz=0;
+    showHint('QU33PH BOWLING — '+B.pinsDown+' down, '+left+' standing. Swipe again!');
     peefHud('🎳 BOWLING · throw '+(B.throws+1)+'/5 · '+B.pinsDown+' pins');
    }
   }
@@ -3260,29 +3347,155 @@ function bowlStep(dt){
  for(const p of PEEF.bowlPins||[]){
   if(p.down&&p.fall<1){p.fall=Math.min(1,p.fall+dt*2.6);
    p.x+=p.vx*dt;p.z+=p.vz*dt;p.vx*=Math.pow(.2,dt);p.vz*=Math.pow(.2,dt);
-   p.mesh.position.set(p.x,1.50-p.fall*.45,p.z);
+   p.mesh.position.set(p.x,MALL_Y+1.55-p.fall*.75,p.z);
    p.mesh.rotation.set(Math.PI/2+p.fall*1.45,p.dir*p.fall*.7,0);}}
  if(PEEF.bowlBall){
-  PEEF.bowlBall.position.set(B.x,1.02,B.z); /* flat Meshy lane y=0.75 */
+  PEEF.bowlBall.position.set(B.x,MALL_Y+1.0,B.z);
   PEEF.bowlBall.rotation.set(B.spin,0,0);}
 }
 
+/* ===== v59 mall shops: customize characters (clothes + jewelry) ===== */
+const MALL_STYLE_KEY='qu33phMallStyle';
+let mallStyle={hat:'none',glasses:false,chain:'none',bow:false,outfit:'none'};
+try{Object.assign(mallStyle,JSON.parse(store.get(MALL_STYLE_KEY,'{}')))}catch(e){}
+const STYLE_ANCHOR={ /* model-local, origin near body center */
+ jump:{head:[0,.86,.02],neck:[0,.48,.16],torso:[0,.08,0],face:.30,hatR:.34,torsoR:.35,torsoH:.72},
+ coby:{head:[0,.90,.02],neck:[0,.52,.16],torso:[0,.10,0],face:.30,hatR:.35,torsoR:.36,torsoH:.74},
+ eph3:{head:[0,.28,.72],neck:[0,.08,.48],torso:[0,-.02,.05],face:.30,hatR:.30,torsoR:.42,torsoH:.62},
+ smok3y:{head:[0,.35,.78],neck:[0,.15,.52],torso:[0,.02,.05],face:.32,hatR:.32,torsoR:.45,torsoH:.66},
+ b3ll:{head:[0,.50,.28],neck:[0,.18,.22],torso:[0,-.10,0],face:.26,hatR:.28,torsoR:.44,torsoH:.8},
+ bo:{head:[0,.50,.28],neck:[0,.18,.22],torso:[0,-.10,0],face:.26,hatR:.28,torsoR:.44,torsoH:.8},
+ hem:{head:[0,.42,.24],neck:[0,.12,.2],torso:[0,-.14,0],face:.24,hatR:.30,torsoR:.46,torsoH:.76}};
+const OUTFIT_COLS={red:0xd62f26,blue:0x2456d6,green:0x1fae4e,gold:0xd9a406,pink:0xff2e88,purple:0x6a3ec9};
+function styleGroup(id){
+ const a=STYLE_ANCHOR[id]||STYLE_ANCHOR.jump,g=new THREE.Group();g.name='mallStyle';
+ const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.45});
+ const gold=new THREE.MeshStandardMaterial({color:0xffc92e,metalness:.9,roughness:.25});
+ const silver=new THREE.MeshStandardMaterial({color:0xd8dee6,metalness:.9,roughness:.25});
+ if(mallStyle.outfit!=='none'&&OUTFIT_COLS[mallStyle.outfit]){
+  const shell=new THREE.Mesh(new THREE.CylinderGeometry(a.torsoR,a.torsoR*1.08,a.torsoH,18,1,true),
+   new THREE.MeshStandardMaterial({color:OUTFIT_COLS[mallStyle.outfit],roughness:.7,side:THREE.DoubleSide}));
+  shell.position.set(...a.torso);g.add(shell);
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(a.torsoR*.72,.07,8,20),
+   mat(0xf2f0e8));
+  collar.position.set(a.torso[0],a.torso[1]+a.torsoH/2,a.torso[2]);
+  collar.rotation.x=Math.PI/2;g.add(collar);
+ }
+ if(mallStyle.hat==='cap'||mallStyle.hat==='beanie'){
+  const col=mallStyle.hat==='cap'?0x2456d6:0xe0641e;
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(a.hatR,18,10,0,Math.PI*2,0,Math.PI/2),mat(col));
+  dome.position.set(a.head[0],a.head[1]+.02,a.head[2]);g.add(dome);
+  if(mallStyle.hat==='cap'){
+   const brim=new THREE.Mesh(new THREE.CylinderGeometry(a.hatR*1.05,a.hatR*1.05,.05,18,1,false,0,Math.PI),mat(col));
+   brim.position.set(a.head[0],a.head[1]+.03,a.head[2]+a.hatR*.55);
+   brim.rotation.y=Math.PI/2;g.add(brim);
+  }else{
+   const band=new THREE.Mesh(new THREE.TorusGeometry(a.hatR*.96,.09,8,20),mat(0x6a3ec9));
+   band.position.set(a.head[0],a.head[1]+.04,a.head[2]);band.rotation.x=Math.PI/2;g.add(band);
+   const pom=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),mat(0xf2f0e8));
+   pom.position.set(a.head[0],a.head[1]+a.hatR+.08,a.head[2]);g.add(pom);
+  }
+ }
+ if(mallStyle.hat==='crown'){
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(a.hatR*.92,a.hatR*.98,.24,18,1,true),
+   new THREE.MeshStandardMaterial({color:0xffc92e,metalness:.9,roughness:.25,side:THREE.DoubleSide}));
+  band.position.set(a.head[0],a.head[1]+.16,a.head[2]);g.add(band);
+  for(let i=0;i<6;i++){const ang=i/6*Math.PI*2;
+   const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,6),gold);
+   spike.position.set(a.head[0]+Math.cos(ang)*a.hatR*.9,a.head[1]+.42,
+    a.head[2]+Math.sin(ang)*a.hatR*.9);g.add(spike);
+   const gem=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),
+    mat([0xff2e88,0x3ec9b8,0xd62f26][i%3]));
+   gem.position.set(a.head[0]+Math.cos(ang)*a.hatR*.97,a.head[1]+.16,
+    a.head[2]+Math.sin(ang)*a.hatR*.97);g.add(gem);}
+ }
+ if(mallStyle.glasses){
+  for(const sx of[-1,1]){
+   const lens=new THREE.Mesh(new THREE.TorusGeometry(.13,.028,8,20),mat(0x11131c));
+   lens.position.set(a.head[0]+sx*.16,a.head[1]-.02,a.head[2]+a.face);g.add(lens);
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,a.face),mat(0x11131c));
+   arm.position.set(a.head[0]+sx*.29,a.head[1]+.02,a.head[2]+a.face/2);g.add(arm);}
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(.1,.035,.035),mat(0x11131c));
+  bridge.position.set(a.head[0],a.head[1]+.02,a.head[2]+a.face);g.add(bridge);
+ }
+ if(mallStyle.chain!=='none'){
+  const cm=mallStyle.chain==='gold'?gold:silver;
+  const chain=new THREE.Mesh(new THREE.TorusGeometry(.30,.045,8,24),cm);
+  chain.position.set(a.neck[0],a.neck[1]-.08,a.neck[2]);
+  chain.rotation.x=Math.PI/2.6;g.add(chain);
+  const pendant=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.05,6),
+   mallStyle.chain==='gold'?mat(0xd62f26):mat(0x2456d6));
+  pendant.rotation.x=Math.PI/2.6;
+  pendant.position.set(a.neck[0],a.neck[1]-.34,a.neck[2]+.20);g.add(pendant);
+ }
+ if(mallStyle.bow){
+  for(const sx of[-1,1]){
+   const wing=new THREE.Mesh(new THREE.ConeGeometry(.15,.34,4),mat(0xd62f26));
+   wing.rotation.z=sx*Math.PI/2;
+   wing.position.set(a.neck[0]+sx*.19,a.neck[1]+.02,a.neck[2]+.14);g.add(wing);}
+  const knot=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(0xa81f1f));
+  knot.position.set(a.neck[0],a.neck[1]+.02,a.neck[2]+.16);g.add(knot);
+ }
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+ return g;
+}
+function applyMallStyle(){
+ for(const id in playerCache){
+  const e=playerCache[id];
+  for(const grp of[e.walkerGroup,e.driverGroup]){
+   const old=grp.getObjectByName('mallStyle');
+   if(old)grp.remove(old);
+   grp.add(styleGroup(id));
+  }
+ }
+}
+function setMallStyle(key,val){
+ mallStyle[key]=val;
+ store.set(MALL_STYLE_KEY,JSON.stringify(mallStyle));
+ applyMallStyle();mallShopRender();
+ popup('EQUIPPED!','#ffd23e',50,30);
+}
+const SHOP_ITEMS=[
+ ['QU33PH THREADS — CLOTHES','outfit',[['none','Original'],['red','Red fit'],['blue','Blue fit'],['green','Green fit'],['gold','Gold fit'],['pink','Pink fit'],['purple','Purple fit']]],
+ ['HATS','hat',[['none','No hat'],['cap','Marker cap'],['beanie','Beanie'],['crown','Gold crown']]],
+ ['MARKER JEWELERS','chain',[['none','No chain'],['gold','Gold chain'],['silver','Silver chain']]],
+ ['PEEF ACCESSORIES','glasses',[[false,'No glasses'],[true,'Glasses']]],
+ ['PEEF ACCESSORIES','bow',[[false,'No bowtie'],[true,'Red bowtie']]]];
+function mallShopRender(){
+ const el=document.getElementById('mallShop');if(!el)return;
+ let html='<h3>🛍️ '+(PEEF.shopName||'QU33PH MALL SHOPS')+'</h3>';
+ let lastSec='';
+ for(const[sec,key,opts]of SHOP_ITEMS){
+  if(sec!==lastSec){html+='<div class="shopSec">'+sec+'</div>';lastSec=sec}
+  html+='<div class="shopRow">'+opts.map(([v,label])=>
+   '<button data-k="'+key+'" data-v="'+v+'" class="'+
+   (String(mallStyle[key])===String(v)?'sel':'')+'">'+label+'</button>').join('')+'</div>';
+ }
+ el.innerHTML=html;
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  let v=b.dataset.v;
+  if(v==='true')v=true;else if(v==='false')v=false;
+  setMallStyle(b.dataset.k,v);});
+}
+
 function peefPromptUpdate(px,pz){
- if(Math.hypot(px-PEEF.cx,pz-PEEF.cz)<85)cabModelsLoad(); /* v58 lazy GLB cabinets */
+ if(Math.hypot(px-PEEF.cx,pz-PEEF.cz)<85||pz>900)cabModelsLoad(); /* lazy GLB cabinets */
  const el=document.getElementById('peefPrompt');if(!el)return;
  if(PEEF.game){el.classList.remove('show');PEEF.shown=false;
   const pb0=document.getElementById('poolPlayBtn');
   if(pb0){pb0.classList.remove('show');PEEF.poolShown=false}
   const jb0=document.getElementById('jumpPlayBtn');
   if(jb0){jb0.classList.remove('show');PEEF.jumpShown=false}
-  for(const id of['pinPlayBtn','bowlPlayBtn']){const e=document.getElementById(id);
-   if(e)e.classList.remove('show')}PEEF.pinShown=PEEF.bowlShown=false;return}
+  for(const id of['pinPlayBtn','bowlPlayBtn','shopPlayBtn']){const e=document.getElementById(id);
+   if(e)e.classList.remove('show')}PEEF.pinShown=PEEF.bowlShown=PEEF.shopShown=false;return}
  const nearTable=FR.walk.on&&Math.hypot(px-(PEEF.cx-8),pz-(PEEF.cz-1))<8.2;
  const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx+19.4),pz-(PEEF.cz+1))<7.5;
  const nearJump=FR.walk.on&&Math.hypot(px-32.7,pz-816.8)<5.8;
  const nearPin=FR.walk.on&&Math.hypot(px-36,pz-817.6)<5.8;
- const nearBowl=FR.walk.on&&Math.hypot(px-58,pz-817.8)<5.8;
- for(const[id,near,key]of[['pinPlayBtn',nearPin,'pinShown'],['bowlPlayBtn',nearBowl,'bowlShown']]){
+ const nearBowl=FR.walk.on&&Math.hypot(px-BOWL_LANE_X,pz-1044)<10;
+ const nearShopObj=FR.walk.on?(PEEF.mallShops||[]).find(sh=>Math.hypot(px-sh.x,pz-(sh.x>80?sh.z:sh.z-6))<13):null;
+ const nearShop=!!nearShopObj;if(nearShopObj)PEEF.shopName=nearShopObj.name;
+ for(const[id,near,key]of[['pinPlayBtn',nearPin,'pinShown'],['bowlPlayBtn',nearBowl,'bowlShown'],['shopPlayBtn',nearShop,'shopShown']]){
   const e=document.getElementById(id),show2=near&&FR.active;
   if(e&&show2!==PEEF[key]){PEEF[key]=show2;e.classList.toggle('show',show2);
    e.setAttribute('aria-hidden',show2?'false':'true')}}
@@ -3354,7 +3567,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=58';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=59';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -3832,6 +4045,7 @@ function peefRollStep(dt){
   $id('jumpPlayBtn').onclick=()=>peefStart('jumpcab');
   $id('pinPlayBtn').onclick=()=>peefStart('pinball');
   $id('bowlPlayBtn').onclick=()=>peefStart('bowling');
+  $id('shopPlayBtn').onclick=()=>peefStart('shop');
   $id('peefTimerBtn').onclick=()=>{if(PEEF.timer&&!PEEF.timer.cut&&!PEEF.timer.over){
    PEEF.timer.paused=!PEEF.timer.paused;peefTimerDraw()}};
   for(const[btn,id]of[['left','pinLeftBtn'],['right','pinRightBtn'],['launch','pinLaunchBtn']]){
@@ -3878,12 +4092,12 @@ function peefRollStep(dt){
 
 function frBuildSouth(W){
  /* south ground sheet (overlaps main terrain under the hill) */
- const tg=new THREE.PlaneGeometry(900,760,180,152);tg.rotateX(-Math.PI/2);
+ const tg=new THREE.PlaneGeometry(900,1020,180,204);tg.rotateX(-Math.PI/2);
  const pos=tg.attributes.position,cols=new Float32Array(pos.count*3);
  const cA=new THREE.Color(0x6f9a4c),cB=new THREE.Color(0x87b356),
        cC=new THREE.Color(0xb3a06a),tc=new THREE.Color();
  for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),z=pos.getZ(i)+650,h=frTerrain(x,z);
+  const x=pos.getX(i),z=pos.getZ(i)+770,h=frTerrain(x,z);
   pos.setZ(i,z);pos.setY(i,h-.22);
   const n=.5+.5*Math.sin(x*.23+z*.13)*Math.sin(x*.05-z*.19);
   tc.copy(cA).lerp(cB,n);if(h>2.4)tc.lerp(cC,clamp((h-2.4)/7,0,.75));
@@ -3957,7 +4171,7 @@ function frBuildSouth(W){
  frBox(W,frSouthX(392)+10,frTerrain(frSouthX(392)+10,392)+1.4,392,.4,2.8,.4,0x5a4230);
  /* v55 lookout spots on the Sintow hill ring crest */
  for(const[lx,lz,lab]of[[-322,840,'WEST LOOKOUT'],[322,840,'EAST LOOKOUT'],
-     [-228,948,'SW LOOKOUT'],[228,948,'SE LOOKOUT'],[0,958,'SOUTH LOOKOUT']]){
+     [-228,948,'SW LOOKOUT'],[228,948,'SE LOOKOUT'],[-170,930,'MALL LOOKOUT']]){
   const ly=frTerrain(lx,lz);
   frBox(W,lx,ly+.12,lz,15,.24,11,0x9a8a72,0,false);
   frSign(W,lab,'#3ec9b8',lx,ly+3.6,lz-4.5,13,0);
@@ -4018,11 +4232,11 @@ function frBuildSouth(W){
  /* distant skyline towers behind the edge (vista only) */
  const skyG=new THREE.Group();W.add(skyG);
  for(let i=0;i<26;i++){
-  const x=-260+i*21+((i*29)%9),h=42+((i*47)%70),z=922+((i*31)%46);
+  const x=-260+i*21+((i*29)%9),h=42+((i*47)%70),z=1152+((i*31)%46);
   const m=new THREE.Mesh(boxGeo,new THREE.MeshLambertMaterial({map:texes[i%texes.length]}));
   m.position.set(x,h/2,z);m.scale.set(13+((i*17)%10),h,13);skyG.add(m);
  }
- FR.cull.push({g:city,x:0,z:820,r:680},{g:skyG,x:0,z:930,r:860});
+ FR.cull.push({g:city,x:0,z:900,r:760},{g:skyG,x:0,z:1160,r:900});
  const archX=frSouthX(728);
  frSign(city,'WELCOME TO SINTOW','#c22e1f',archX,10.5,728,34,Math.PI);
  frBox(city,archX-15,4.5,728,.7,9,.7,0x2b2f36);frBox(city,archX+15,4.5,728,.7,9,.7,0x2b2f36);
@@ -4308,7 +4522,7 @@ function peefRoomInterior(g,cx,cz,Wd,Dp,solid){
    [0x2fd35f,0xff2e88,0x2f7bff,0xffd23e,0xff6a2e][i%5],8);
  frSign(g,'PEEF ROOM BAR','#3ec9b8',cx-3,5.6,cz-Dp/2+1.05,12,0);
  for(let i=0;i<5;i++)frCyl(g,cx-12+i*4.5,.55,bz2+2.6,.45,1.1,0xc22e5e,10);
- pinCabBuild(g,solid);bowlCabBuild(g,solid); /* v56 playable machines, south wall */
+ pinCabBuild(g,solid); /* v59 pinball stays; bowling moved to the mall alley */
  jumpCabBuild(g,cx,cz,Wd,Dp,solid); /* playable QU33PH Jump, west wall */
  /* v55: all three markers previewed on the black windowsill */
  PEEF.bucketMeshes=[0x1fae4e,0xd62f26,0x2456d6].map((col,i)=>{
@@ -4516,6 +4730,210 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
    if(!s.visible)return;
    s.position.set(x,npc.y+Math.abs(Math.sin(t*6+npc.phase))*.1,z);
   });
+ }
+ /* ===== v59 QU33PH MALL: road through Sintow center, up the hill =====
+    Mall plateau y=18, building x -95..95, z 1027..1103, entrance on
+    the north face. Bottom level: QU33PH BOWLING alley (west, 6 lanes)
+    + customization shops (east). Parking lot z 985..1027. */
+ {const mall=new THREE.Group();city.add(mall);
+  const msolid=(x,z,hw,hd,top,minY)=>FR.solids.push({x,z,hw,hd,top,
+   minY:minY??-1e9,yaw:0,r2:(Math.hypot(hw,hd)+3)**2});
+  /* hill road: same 13-wide ribbon/shade as the highway, climbing */
+  const roadTex2=roadTexture(2,true);roadTex2.wrapS=roadTex2.wrapT=THREE.RepeatWrapping;
+  const rz2=[];for(let z=838;z<=1006;z+=4)rz2.push(z);
+  const cross2=[[-9.2,0],[-6.5,1],[-3.25,1],[0,1],[3.25,1],[6.5,1],[9.2,0]];
+  const verts2=[],uvs2=[],idx2=[],cols3=[];
+  const gravel2=new THREE.Color(0x8a7a5e),white2=new THREE.Color(0xffffff);
+  rz2.forEach((z,i2)=>{
+   const prof=frTerrain(0,z);
+   cross2.forEach(([side,onRoad])=>{
+    const x=side,zz=z;
+    const y=onRoad?prof+.20+(side===0?.05:0)
+      :Math.min(prof+.02,frTerrain(x,zz)+.06);
+    verts2.push(x,y,zz);
+    uvs2.push(onRoad?(side+6.5)/13:(side<0?-.02:1.02),z/15);
+    const c=onRoad?white2:gravel2;cols3.push(c.r,c.g,c.b);});
+   if(i2>0){const a=(i2-1)*cross2.length,b=i2*cross2.length;
+    for(let ci=0;ci<cross2.length-1;ci++)
+     idx2.push(a+ci,a+ci+1,b+ci,b+ci,a+ci+1,b+ci+1)}
+  });
+  const rg2=new THREE.BufferGeometry();
+  rg2.setAttribute('position',new THREE.Float32BufferAttribute(verts2,3));
+  rg2.setAttribute('uv',new THREE.Float32BufferAttribute(uvs2,2));
+  rg2.setAttribute('color',new THREE.Float32BufferAttribute(cols3,3));
+  rg2.setIndex(idx2);rg2.computeVertexNormals();
+  const mroad=new THREE.Mesh(rg2,new THREE.MeshLambertMaterial({map:roadTex2,
+   vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,
+   polygonOffsetUnits:-2,side:THREE.DoubleSide}));
+  mroad.receiveShadow=true;mall.add(mroad);
+  /* guardrails + lamps up the hill road */
+  for(let z=862;z<=986;z+=12)for(const sx of[-7.4,7.4]){
+   const y=frTerrain(sx,z);
+   frBox(mall,sx,y+.55,z,.16,.5,11.4,0xb9c0c8,0,false);}
+  for(let z=866;z<=982;z+=29)for(const sx of[-8.6,8.6]){
+   const y=frTerrain(sx,z);
+   frCyl(mall,sx,y+2.8,z,.08,5.6,0x3c454f,6);
+   const b=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),
+    new THREE.MeshBasicMaterial({color:0xfff3c4}));
+   b.position.set(sx,y+5.7,z);mall.add(b);}
+  frSign(mall,'QU33PH MALL ↑','#ff2e88',11,frTerrain(11,856)+3.6,856,15,Math.PI);
+  frBox(mall,11,frTerrain(11,856)+1.5,856,.4,3,.4,0x5a4230);
+  /* parking lot on the plateau */
+  frBox(mall,0,18.06,1006,168,.12,44,0x49505a,0,false);
+  for(let x=-78;x<=78;x+=9)for(const pz of[992,1018]){
+   if(Math.abs(x)<10)continue;
+   frBox(mall,x,18.14,pz,.28,.03,9,0xf4f6f2,0,false);}
+  for(const[lx,lz]of[[-70,1006],[70,1006],[-70,1022],[70,1022]]){
+   frCyl(mall,lx,20.8,lz,.09,5.6,0x3c454f,6);
+   const b=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),
+    new THREE.MeshBasicMaterial({color:0xfff3c4}));
+   b.position.set(lx,23.75,lz);mall.add(b);}
+  frMarkerProp(mall,-84,18,1020,7,0xff4030,.4,0);
+  frMarkerProp(mall,84,18,1020,7,0x2f7bff,-.4,0);
+  /* ---- mall building shell ---- */
+  const MY=18,MH=15,wallM=0x8a7a9a,accentM=0x4a2a63;
+  frBox(mall,0,MY+.1,1065,190,.2,76,0xd8cfc0,0,false);          /* interior floor */
+  msolid(0,1065,95,38,MY+.2);
+  /* front (north) wall with wide glass entrance in the middle */
+  for(const sgn of[-1,1]){
+   frBox(mall,sgn*52,MY+MH/2,1027.4,86,MH,.8,wallM);
+   msolid(sgn*52,1027.4,43,.4,MY+MH);
+   /* glass storefront windows */
+   for(let i=0;i<5;i++)frBox(mall,sgn*(22+i*16),MY+3.4,1026.9,11,5.6,.25,
+    new THREE.MeshStandardMaterial({color:0x9fd4e8,roughness:.15,metalness:.4,transparent:true,opacity:.75}),0,false);
+  }
+  frBox(mall,0,MY+9.5,1027.4,18,MH-9.5+5.5,.8,wallM);           /* lintel over doors */
+  msolid(0,1027.4,9,.4,MY+MH,MY+5.5);
+  for(const dx of[-6,0,6])frBox(mall,dx,MY+2.75,1027.4,.35,5.5,.3,0x3c454f,0,false);
+  frBox(mall,0,MY+MH/2,1102.6,190,MH,.8,wallM);                  /* back wall */
+  msolid(0,1102.6,95,.4,MY+MH);
+  for(const sgn of[-1,1]){
+   frBox(mall,sgn*94.6,MY+MH/2,1065,.8,MH,76,wallM);
+   msolid(sgn*94.6,1065,.4,38,MY+MH);}
+  frBox(mall,0,MY+MH+.3,1065,192,.6,78,accentM);                 /* roof */
+  msolid(0,1065,96,39,MY+MH+.6,MY+MH-1.6);
+  /* upper band windows + big sign */
+  for(let x=-84;x<=84;x+=12)frBox(mall,x,MY+11.6,1026.9,8,3.4,.25,
+   new THREE.MeshStandardMaterial({color:0x2c3e50,roughness:.2,metalness:.5}),0,false);
+  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+13.4,1026.2,34,Math.PI);
+  frSign(mall,'BOWLING · SHOPS · CUSTOMIZE','#3ec9b8',0,MY+7.4,1026.2,34,Math.PI);
+  const glowM=new THREE.PointLight(0xffe8c4,900,150,1.6);
+  glowM.position.set(0,MY+12,1065);mall.add(glowM);
+  const glowB=new THREE.PointLight(0x9fd4ff,500,90,1.6);
+  glowB.position.set(-55,MY+9,1070);mall.add(glowB);
+  /* atrium: fountain + giant marker + benches */
+  frCyl(mall,0,MY+.55,1052,6.5,1.1,0x9aa0a6,24);
+  frCyl(mall,0,MY+1.05,1052,5.9,.25,new THREE.MeshStandardMaterial(
+   {color:0x2f9fd8,roughness:.15,transparent:true,opacity:.85}),24);
+  msolid(0,1052,6.5,6.5,MY+1.1);
+  frMarkerProp(mall,0,MY+1.1,1052,7.5,0xff4030,.3,0);
+  for(const[bx,bz]of[[-12,1044],[12,1044],[-12,1062],[12,1062]])
+   frBox(mall,bx,MY+.55,bz,5,.5,1.4,0x6a4a2e,0,false);
+  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+10.5,1098,30,Math.PI);
+  /* mezzanine balcony (east + north) with railing, ramp up */
+  frBox(mall,72,MY+7,1065,44,.5,72,0xb8a888,0,false);
+  msolid(72,1065,22,36,MY+7.25,MY+5.6);
+  frBox(mall,0,MY+7,1034,190,.5,12,0xb8a888,0,false);
+  msolid(0,1034,95,6,MY+7.25,MY+5.6);
+  for(let z=1032;z<=1098;z+=4)frBox(mall,50.4,MY+7.9,z,.18,1.3,.18,0x3c454f,0,false);
+  frBox(mall,50.4,MY+8.6,1065,.22,.22,72,0xc9971c,0,false);
+  frRampWorld(mall,38,1092,7,26,MY,MY+7.25,0x8a929c,-Math.PI/2);
+  /* ---- BOTTOM LEVEL WEST: QU33PH BOWLING, 6 lanes ---- */
+  frSign(mall,'QU33PH BOWLING','#5ec8ff',-55,MY+6.4,1099,44,Math.PI);
+  frBox(mall,-55,MY+.28,1070,78,.16,58,0x2a1a3a,0,false);       /* alley carpet */
+  const laneTex=canvasTex(128,512,(gg,w,h)=>{
+   gg.fillStyle='#c99a5e';gg.fillRect(0,0,w,h);
+   for(let i=0;i<9;i++){gg.fillStyle=i%2?'#bd8f52':'#d4a668';
+    gg.fillRect(i*w/9,0,w/9,h);}
+   gg.fillStyle='rgba(90,50,20,.65)';
+   for(const ax of[.2,.35,.5,.65,.8]){gg.beginPath();
+    gg.moveTo(w*ax,h*.62);gg.lineTo(w*ax-7,h*.72);gg.lineTo(w*ax+7,h*.72);gg.fill();}
+   gg.fillStyle='#3a2a1a';gg.fillRect(0,0,w,h*.14);});
+  laneTex.wrapS=laneTex.wrapT=THREE.RepeatWrapping;
+  const laneMat=new THREE.MeshStandardMaterial({map:laneTex,roughness:.35});
+  PEEF.mallLanes=[-82,-72,-62,-52,-42,-32];
+  for(const lx of PEEF.mallLanes){
+   const lane=new THREE.Mesh(new THREE.BoxGeometry(6.4,.18,46),laneMat);
+   lane.position.set(lx,MY+.42,1071);lane.receiveShadow=true;mall.add(lane);
+   for(const gx of[-3.55,3.55])frBox(mall,lx+gx,MY+.4,1071,.7,.3,46,0x2b2f36,0,false);
+   frBox(mall,lx,MY+.3,1045.5,7.8,.24,5,0xd8b48a,0,false);      /* approach */
+   /* pin deck + masking unit */
+   frBox(mall,lx,MY+2.6,1096.5,7.8,4.6,1.2,0x1c1440,0,false);
+   frSign(mall,'QU33PH','#ffd23e',lx,MY+3.6,1095.8,6.4,Math.PI);
+  }
+  msolid(-55,1096.5,39,1,MY+5);
+  /* decor pins on the other lanes + animated marker on lane 2 */
+  PEEF.mallDecorPins=[];
+  for(const lx of PEEF.mallLanes){
+   if(lx===-52)continue;
+   const layout=[[0,0],[-.9,1],[.9,1],[-1.8,2],[0,2],[1.8,2],[-2.7,3],[-.9,3],[.9,3],[2.7,3]];
+   layout.forEach(([ox,row],i)=>{
+    const m=peefMarkerMesh(BOWL_PIN_COL[i]);m.visible=true;m.scale.setScalar(1.5);
+    m.position.set(lx+ox,MY+1.55,1089+row*1.15);m.rotation.set(Math.PI/2,0,0);
+    mall.add(m);PEEF.mallDecorPins.push(m);});
+  }
+  const animBall=peefMarkerMesh(0x2456d6);animBall.visible=true;
+  animBall.scale.setScalar(1.35);mall.add(animBall);
+  FR.anims.push(t=>{
+   const ph=(t*.14)%1;
+   animBall.position.set(-72+Math.sin(ph*9)*1.2,MY+.85,1048+ph*40);
+   animBall.rotation.set(ph*40,0,0);
+   animBall.visible=ph<.92;});
+  /* playable lane pins (lane x=-52) — marker in FRONT of character */
+  mallBowlBuild(mall,msolid);
+  /* ball return + seating */
+  frBox(mall,-20,MY+.8,1046,4,1.6,9,0x241a3a,0,false);
+  for(let i=0;i<4;i++){const m=peefMarkerMesh([0xd62f26,0x1fae4e,0x2456d6,0xffd23e][i]);
+   m.visible=true;m.scale.setScalar(1.2);
+   m.position.set(-20,MY+1.85,1043+i*2);m.rotation.set(0,.4,0);mall.add(m);}
+  for(let i=0;i<5;i++)frBox(mall,-84+i*15,MY+.6,1040,7,1.2,2.2,0x6a3ec9,0,false);
+  /* ---- BOTTOM LEVEL EAST: customization shops ---- */
+  const shops=[
+   {name:'QU33PH THREADS',col:'#ff2e88',x:34,z:1096,items:'clothes'},
+   {name:'MARKER JEWELERS',col:'#ffd23e',x:62,z:1096,items:'jewelry'},
+   {name:'PEEF ACCESSORIES',col:'#3ec9b8',x:86,z:1065,items:'extras'}];
+  PEEF.mallShops=shops;
+  for(const sh of shops){
+   const east=sh.x>80;
+   frSign(mall,sh.name,sh.col,sh.x,MY+5.6,sh.z+(east?0:-3.4),east?20:24,east?-Math.PI/2:Math.PI);
+   if(east){
+    frBox(mall,sh.x+4,MY+1.1,sh.z,3.4,2.2,20,0x3a2a4e,0,false);
+    msolid(sh.x+4,sh.z,1.7,10,MY+2.2);
+    for(let i=0;i<5;i++)frBox(mall,sh.x+4,MY+2.9,sh.z-8+i*4,2.6,1.4,3,
+     [0xff2e88,0x3ec9b8,0xffd23e,0x6a3ec9,0xff6a2e][i],0,false);
+   }else{
+    frBox(mall,sh.x,MY+1.1,sh.z,22,2.2,3.4,0x3a2a4e,0,false);
+    msolid(sh.x,sh.z,11,1.7,MY+2.2);
+    for(let i=0;i<5;i++)frBox(mall,sh.x-8+i*4,MY+2.9,sh.z,3,1.4,2.6,
+     [0xff2e88,0x3ec9b8,0xffd23e,0x6a3ec9,0xff6a2e][i],0,false);
+    /* clothing racks / display cases behind counter */
+    for(let i=0;i<4;i++){
+     frCyl(mall,sh.x-7.5+i*5,MY+2.2,sh.z+4.2,.09,4.4,0xb9c0c8,8);
+     frBox(mall,sh.x-7.5+i*5,MY+3.1,sh.z+4.2,2.6,2.4,.5,
+      [0xd62f26,0x2456d6,0x1fae4e,0xffd23e][i],0,false);}
+   }
+  }
+  /* food court tables north-east */
+  for(const[tx,tz]of[[30,1048],[44,1044],[58,1048],[36,1058],[52,1058]]){
+   frCyl(mall,tx,MY+.75,tz,1.7,1.5,0xf2f0e8,14);
+   frBucket(mall,tx+2.2,MY,tz+.8,.6,1.1,[0xd62f26,0x1fae4e,0x2456d6][(tx+tz)%3]);}
+  frSign(mall,'PEEF FOOD COURT','#ff6a2e',44,MY+5.4,1040,26,Math.PI);
+  /* shoppers wandering the atrium */
+  const shopIds=['jump','coby','eph3','smok3y','b3ll','bo','hem'];
+  for(let i=0;i<6;i++){
+   const id=shopIds[(i*2+1)%shopIds.length],cat=id==='eph3'||id==='smok3y';
+   const s=frSprite(mall,id,0,MY+1,1052,cat?1.7:1.35,cat?1.15:1.9);
+   FR.anims.push(t=>{
+    const a=t*.07*(i%2?1:-1)+i*2.2;
+    s.position.set(Math.cos(a)*(16+i*3),MY+(cat?.62:1)+Math.abs(Math.sin(t*5+i))*.08,
+     1058+Math.sin(a)*(10+i*2));
+    const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z;
+    s.visible=Math.hypot(px-s.position.x,pz-s.position.z)<260;});
+  }
+  /* mall markers */
+  FR.markers.push({id:'mall_0',col:'blue',x:0,z:1052,y:MY+10.2,phase:1.1});
+  FR.markers.push({id:'mall_1',col:'green',x:-52,z:1046,y:MY+2.2,phase:2.2});
+  FR.markers.push({id:'mall_2',col:'red',x:62,z:1090,y:MY+2.2,phase:3.3});
  }
  /* Sintow markers: interiors, roofs, alleys */
  const km=[['sintow_0','green',-120,810,1.35],['sintow_1','blue',-120,808,9.3],
@@ -4959,7 +5377,9 @@ function frWalkStep(dt,jumpHeld){
   frCullUpdate(w.x,w.z);peefPromptUpdate(w.x,w.z);
   if(w.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
    showEnvToast('SINTOW');
-   showHint('Sintow strip — one long avenue! CLUB PEEF west, PEEF ROOM + PEEFER east, all on the north side.')}
+   showHint('Sintow strip — one long avenue! CLUB PEEF west, PEEF ROOM + PEEFER east. Road through the center climbs to the QU33PH MALL!')}
+  if(w.z>950&&!FR._mallSeen){FR._mallSeen=true;showEnvToast('QU33PH MALL');
+   showHint('QU33PH MALL — bowling alley bottom-west, customization shops east!')}
  }
  peefAmbient();
  frUpdateMarkers();
@@ -5172,7 +5592,9 @@ function frStep(dt,gas,brake,jumpHeld){
   FR.nearest=nearest;FR.nearestDist=nd;
   frCullUpdate(FR.x,FR.z);peefPromptUpdate(FR.x,FR.z);
   if(FR.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
-   showEnvToast('SINTOW');showHint('Sintow strip — one long avenue! CLUB PEEF west, PEEF ROOM + PEEFER east, all on the north side.')}
+   showEnvToast('SINTOW');showHint('Sintow strip — one long avenue! CLUB PEEF west, PEEF ROOM + PEEFER east. Road through the center climbs to the QU33PH MALL!')}
+  if(FR.z>950&&!FR._mallSeen){FR._mallSeen=true;showEnvToast('QU33PH MALL');
+   showHint('QU33PH MALL — park and walk in! Bowling bottom-west, shops east.')}
   if(FR.z>390&&FR.z<700&&!FR._fieldSeen){FR._fieldSeen=true;
    showHint('Over the hill! Follow the twisty road south to Sintow.')}
  }
@@ -5221,8 +5643,9 @@ function frDrawMap(){
  const cv=$('frMap'),g=cv.getContext('2d'),S=cv.width,C=S/2;
  const _pz0=FR.walk.on?FR.walk.z:FR.z;
  const southView=_pz0>330;
- const K=southView?.52:(C-6)/(FR_BOUND+14);
- const mapCZ=southView?622:0; /* south viewport: road + Sintow streets */
+ const mallView=_pz0>900;
+ const K=mallView?.62:southView?.52:(C-6)/(FR_BOUND+14);
+ const mapCZ=mallView?985:southView?622:0; /* south viewport: road + Sintow + mall */
  const MX=x=>C+x*K,MY=z=>C+(z-mapCZ)*K;
  g.clearRect(0,0,S,S);
  g.fillStyle='rgba(18,34,24,.82)';
@@ -5255,6 +5678,14 @@ function frDrawMap(){
  g.fillStyle='#3ec9b8';g.beginPath();g.arc(MX(96),MY(808),4.5,0,7);g.fill();
  if(southView){g.fillStyle='#fff';g.font='900 8px system-ui';
   g.fillText('CLUB',MX(-120),MY(808)-7);g.fillText('PEEF ROOM',MX(49),MY(808)-7);g.fillText('PEEFER',MX(96),MY(808)-7)}
+ /* v59 mall road + building */
+ g.strokeStyle='rgba(255,210,62,.95)';g.lineWidth=3.4;g.beginPath();
+ g.moveTo(MX(0),MY(840));g.lineTo(MX(0),MY(1027));g.stroke();
+ g.fillStyle='rgba(255,46,136,.85)';
+ g.fillRect(MX(-95),MY(1027),190*K,76*K);
+ g.strokeStyle='#fff';g.lineWidth=1.4;g.strokeRect(MX(-95),MY(1027),190*K,76*K);
+ g.fillStyle='#fff';g.font='900 9px system-ui';g.textAlign='center';
+ g.fillText('QU33PH MALL',MX(0),MY(1065)+3);
  for(const d of FR_DISTRICTS){
   g.fillStyle=d.col;g.beginPath();
   g.arc(MX(d.cx),MY(d.cz),5.2,0,7);g.fill();
@@ -5273,7 +5704,12 @@ function frDrawMap(){
  g.closePath();g.fill();g.stroke();g.restore();
  g.fillStyle='#fff';g.font='900 11px system-ui';g.textAlign='center';
  g.fillText('N',C,13);
- if(_wz>400){
+ if(_wz>900){
+  const dx=0-_wx,dz=1065-_wz;
+  const rel=Math.atan2(dx,-dz)-(FR.walk.on?FR.walk.heading:FR.heading);
+  $('frNear').innerHTML='<span style="display:inline-block;transform:rotate('+
+   (rel*180/Math.PI)+'deg)">▲</span> QU33PH MALL '+Math.round(Math.hypot(dx,dz))+'m';
+ }else if(_wz>400){
   const dx=0-_wx,dz=840-_wz;
   const rel=Math.atan2(dx,-dz)-(FR.walk.on?FR.walk.heading:FR.heading);
   $('frNear').innerHTML='<span style="display:inline-block;transform:rotate('+
@@ -5459,7 +5895,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=59',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -5569,7 +6005,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=59',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -5666,14 +6102,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=59',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=59',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -5695,7 +6131,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=59',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -5714,13 +6150,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=59',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=59',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -5792,7 +6228,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=59',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -5969,7 +6405,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=58',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=59',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -6672,7 +7108,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  frSaveNow:()=>frSave(true),frToggleCar,frCineEnter,frCineExit,frCineSetT:v=>{FR.cine.t=v},peef:()=>({game:PEEF.game,phase:PEEF.phase,turn:PEEF.turn,scoreYou:PEEF.scoreYou,scoreCpu:PEEF.scoreCpu,throws:PEEF.throws,score:PEEF.score,orig:{idx:PEEF.orig.idx,score:PEEF.orig.score,round:PEEF.orig.round},jump:{mode:PEEF.jump.mode,phase:PEEF.jump.phase,sel:PEEF.jump.sel,score:PEEF.jump.score,over:PEEF.jump.over,x:PEEF.jump.x,y:PEEF.jump.y,coins:PEEF.jump.coins,plats:PEEF.jump.plats.length,held:{...PEEF.jump.held}},balls:PEEF.balls.filter(b=>b.active).length,
   cueYou:PEEF.cueYou&&{x:PEEF.cueYou.x,z:PEEF.cueYou.z,thrown:PEEF.cueYou.thrown,active:PEEF.cueYou.active},
   cueCpu:PEEF.cueCpu&&{x:PEEF.cueCpu.x,z:PEEF.cueCpu.z,thrown:PEEF.cueCpu.thrown,active:PEEF.cueCpu.active},
-  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,state:PEEF.bowl.state}:null,cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
+  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,state:PEEF.bowl.state,x:PEEF.bowl.x,z:PEEF.bowl.z,ballPos:PEEF.bowlBall?PEEF.bowlBall.position.toArray():null}:null,style:{...mallStyle},mall:{lanes:PEEF.mallLanes||[],shops:(PEEF.mallShops||[]).map(s2=>s2.name)},cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,setMallStyle,frTerrain,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
