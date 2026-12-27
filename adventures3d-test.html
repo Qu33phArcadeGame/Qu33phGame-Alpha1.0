@@ -182,6 +182,10 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
  font-size:15px;padding:11px 18px 11px 12px;cursor:pointer;
  box-shadow:0 4px 0 rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
 #cinePrompt img{height:34px}
+#ssBuyBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:7px;background:linear-gradient(180deg,#ffe98a,#d9a406);border:3px solid #fff;border-radius:10px;color:#241a00;font:inherit;font-weight:900;font-size:13px;padding:7px 14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.55)}
+#ssTimer{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);width:150px;height:10px;border:2px solid #fff;border-radius:6px;background:rgba(0,0,0,.55);z-index:45;display:none;overflow:hidden}
+#ssTimerFill{height:100%;width:100%;background:linear-gradient(90deg,#ffd23e,#fff2a8)}
+body.cine #ssBuyBtn{display:none!important}
 #cineBack{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;
  display:none;align-items:center;gap:7px;background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);
  border:3px solid #fff;border-radius:9px;color:#fff;font:inherit;font-weight:900;
@@ -478,6 +482,7 @@ body.pincab #pinControls{display:flex}
 
 <button id="carToggle">🚪 EXIT CAR</button>
 <div id="joy"><div id="joyKnob">WALK</div></div>
+<button id="ssBuyBtn">⚡ SS · 5 🪙</button><div id="ssTimer"><div id="ssTimerFill"></div></div>
 <button id="cinePrompt"><img src="adventures3d/marker-black.png" alt="">🎬 CINEMATIC</button>
 <button id="cineBack"><img src="adventures3d/marker-black.png" alt="">BACK</button>
 <div class="overlay" id="startOverlay"><div class="card">
@@ -1076,10 +1081,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=60',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=61',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=60',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=61',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1130,7 +1135,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=60');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=61');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1142,7 +1147,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=60');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=61');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1233,13 +1238,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=60',walk:'adventures3d/char-qu33ph.glb?v=60',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=60',walk:'adventures3d/char-coby.glb?v=60',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=60',walk:'adventures3d/char-ephe.glb?v=60',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=60',walk:'adventures3d/smokey-standing.glb?v=60',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=60',walk:'adventures3d/char-b3ll.glb?v=60',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=60',walk:'adventures3d/char-bo.glb?v=60',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=60',walk:'adventures3d/char-hem.glb?v=60',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=61',walk:'adventures3d/char-qu33ph.glb?v=61',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=61',walk:'adventures3d/char-coby.glb?v=61',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=61',walk:'adventures3d/char-ephe.glb?v=61',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=61',walk:'adventures3d/smokey-standing.glb?v=61',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=61',walk:'adventures3d/char-b3ll.glb?v=61',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=61',walk:'adventures3d/char-bo.glb?v=61',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=61',walk:'adventures3d/char-hem.glb?v=61',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1324,7 +1329,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=60" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=61" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -3100,14 +3105,16 @@ function cabModelsLoad(){
   scene.add(m);PEEF[key]=m;
  },undefined,e=>console.warn('cabinet model load failed',url,e));
  /* pinball: local 0.982w x 1.901h x 1.561d -> 3.61 x 7.0 x 5.75 */
- place('adventures3d/pinball-machine.glb?v=60',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
+ place('adventures3d/pinball-machine.glb?v=61',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
  /* bowling: local 0.852w x 1.111h x 1.904d -> 4.43 x 6.22 x 8.76,
     lane surface flat at local y=-0.421 (world y=0.75), lane inner
     width local x=+-0.30 (world +-1.57), marquee face local z~0.1 */
  /* v59: Meshy bowling machine now stands in the mall bowling alley */
- place('adventures3d/bowling-machine.glb?v=60',-14,21.11,1096,5.2,5.6,4.6,'bowlCabModel');
+ place('adventures3d/bowling-machine.glb?v=61',-14,21.11,1096,5.2,5.6,4.6,'bowlCabModel');
  /* v60: three MINI bowling machines, west wall, half size */
- for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=60',-91.5,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
+ for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=61',-91.5,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
+ /* v61 Meshy dozer: local .897d x 1.433h x 1.901w -> 3.05 x 4.87 x 6.46 */
+ [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=61',mx,20.44,1043.7,3.4,3.4,3.4,'dozerCab'+i,Math.PI/2));
 }
 function cabTex(url){const t=new THREE.TextureLoader().load(url);
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -3434,8 +3441,8 @@ function mallBowlBuild(g,solid){
  /* ---- MINI machines: signs on top (GLBs lazy-load half size) ---- */
  for(const mz of[1050,1062,1074]){
   frBox(g,-91.5,MALL_Y+.25,mz,4.6,.5,5.4,0x241a3a,0,false);
-  frSign(g,'Mini','#5ec8ff',-89.2,MALL_Y+4.35,mz,4.6,Math.PI/2);
-  frSign(g,'QU33PH BOWLING','#ffd23e',-89.2,MALL_Y+3.55,mz,4.2,Math.PI/2);}
+  frSign(g,'Mini','#5ec8ff',-88.6,MALL_Y+5.15,mz,4.6,Math.PI/2);
+  }
  /* mini playable lane rolling east from the middle machine */
  const miniLane=new THREE.Mesh(new THREE.BoxGeometry(13,.18,4.6),
   new THREE.MeshStandardMaterial({map:laneTex2,roughness:.35}));
@@ -3741,30 +3748,40 @@ function bowlStep(dt){
 }
 
 /* ---- QU33PH DOZER machines by the check-in desk (S1 arcade) ---- */
+function qu33phCoinMesh(){
+ if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=61');
+  PEEF._coinTex.colorSpace=THREE.SRGBColorSpace;PEEF._coinTex.anisotropy=8}
+ const side=new THREE.MeshStandardMaterial({color:0xc9971c,metalness:.9,roughness:.25});
+ const face=new THREE.MeshStandardMaterial({map:PEEF._coinTex,metalness:.55,roughness:.3});
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.11,20),[side,face,face]);
+ m.castShadow=true;return m}
 function dozerBuild(g,solid){
  PEEF.dozerMachines=[];
- const cols=[0xd62f26,0x2456d6,0x1fae4e];
  [-12,-4,4].forEach((mx,mi)=>{
   const cab=new THREE.Group();cab.position.set(mx,MALL_Y,1041.5);g.add(cab);
-  frBox(cab,0,1.5,1.6,6.4,3.0,3.6,0x241a3a);                 /* cabinet */
-  frBox(cab,0,3.6,1.2,6.4,1.1,2.6,cols[mi]);                /* marquee */
-  frSign(cab,'QU33PH DOZER','#ffd23e',0,3.65,-.15,5.6,Math.PI);
-  frBox(cab,0,1.35,-.4,5.8,.25,2.2,0xc99a5e,0,false);       /* coin bed */
-  const glass=new THREE.Mesh(new THREE.BoxGeometry(5.9,2.2,.12),
-   new THREE.MeshStandardMaterial({color:0x9fd4e8,roughness:.1,metalness:.3,transparent:true,opacity:.32}));
-  glass.position.set(0,2.2,-1.25);cab.add(glass);
-  for(const sx of[-3.05,3.05])frBox(cab,sx,2.0,.2,.3,3.6,3.4,cols[mi],0,false);
-  frBox(cab,0,.45,-1.5,5.4,.9,.5,0x171226,0,false);         /* prize tray */
-  frSign(cab,'🪙','#ffd23e',0,.5,-1.78,1.6,Math.PI);
-  const pusher=frBox(cab,0,1.75,1.15,5.6,.85,.35,0xb9c0c8,0,false);
+  /* clean play bed in front of Meshy cabinet, nothing clipping */
+  frBox(cab,0,1.32,-.55,5.9,.22,2.5,0x3a2a18,0,false);
+  frBox(cab,0,.42,-2.05,5.4,.84,.55,0x171226,0,false);
+  const pusher=frBox(cab,0,1.72,.72,5.6,.8,.32,0xb9c0c8,0,false);
   const coins=[];
-  for(let i=0;i<26;i++){
-   const c=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.11,14),
-    new THREE.MeshStandardMaterial({color:0xffd23e,metalness:.85,roughness:.25}));
-   const cx2=-2.4+(i%7)*.8+((i*37)%10)*.03,cz2=-.95+Math.floor(i/7)*.62;
-   c.position.set(cx2,1.56+(i%3)*.05,cz2);c.castShadow=true;cab.add(c);
-   coins.push({mesh:c,x:cx2,z:cz2,y:1.56,gone:false,fall:0});}
-  solid(mx,1042.5,3.2,2.2,MALL_Y+4.2);
+  /* original S1 layout: dense 9/8 alternating coin rows + 9 markers
+     already on the machine */
+  let ci=0;
+  for(let r=0;r<4;r++){const n=r%2?8:9;
+   for(let i=0;i<n;i++){
+    const c=qu33phCoinMesh();
+    const cx2=-2.45+i*(4.9/(n-1))+(r%2?.14:0)+(((ci*37)%10)-5)*.012;
+    const cz2=-1.55+r*.58;
+    c.position.set(cx2,1.50+(ci%3)*.045,cz2);cab.add(c);
+    coins.push({mesh:c,x:cx2,z:cz2,y:c.position.y,gone:false,fall:0,kind:'coin'});ci++;}}
+  for(let i=0;i<9;i++){
+   const mk=peefMarkerMesh([0xd62f26,0x1fae4e,0x2456d6][i%3]);
+   mk.visible=true;mk.scale.setScalar(.72);
+   const mx2=-2.1+(i%3)*2.1+((i*29)%7)*.05,mz2=-1.35+Math.floor(i/3)*.62;
+   mk.position.set(mx2,1.62,mz2);mk.rotation.y=(i*1.37)%Math.PI;
+   cab.add(mk);
+   coins.push({mesh:mk,x:mx2,z:mz2,y:1.62,gone:false,fall:0,kind:'marker'});}
+  solid(mx,1042.5,3.3,2.3,MALL_Y+5.0);
   PEEF.dozerMachines.push({cab,pusher,coins,mx,phase:mi*2.1});
  });
  PEEF.dozer={score:0,drops:0,aimX:0,drop:null};
@@ -3772,10 +3789,11 @@ function dozerBuild(g,solid){
 function dozerReset(){
  const D=PEEF.dozer||(PEEF.dozer={score:0,drops:0,aimX:0,drop:null});
  D.score=0;D.drops=0;D.aimX=0;D.drop=null;
- for(const m of PEEF.dozerMachines||[])m.coins.forEach((c,i)=>{
-  c.gone=false;c.fall=0;c.x=-2.4+(i%7)*.8+((i*37)%10)*.03;
-  c.z=-.95+Math.floor(i/7)*.62;c.y=1.56+(i%3)*.05;
-  c.mesh.visible=true;c.mesh.position.set(c.x,c.y,c.z);c.mesh.rotation.set(0,0,0);});
+ for(const m of PEEF.dozerMachines||[])m.coins.forEach(c=>{
+  if(c.hx===undefined){c.hx=c.x;c.hz=c.z;c.hy=c.y;c.hr=c.mesh.rotation.y}
+  c.gone=false;c.fall=0;c.counted=false;c.x=c.hx;c.z=c.hz;c.y=c.hy;
+  c.mesh.visible=true;c.mesh.position.set(c.x,c.y,c.z);
+  c.mesh.rotation.set(0,c.hr||0,0);});
 }
 function dozerAim(dx){if(PEEF.dozer)PEEF.dozer.aimX=Math.max(-2.4,Math.min(2.4,dx/60))}
 function dozerDrop(dx){
@@ -3792,7 +3810,7 @@ function dozerDrop(dx){
 function dozerStep(dt){
  const D=PEEF.dozer;if(!D)return;
  for(const m of PEEF.dozerMachines||[]){
-  const pz=.1+Math.sin(elapsed*1.5+m.phase)*.8;const pfwd=Math.cos(elapsed*1.5+m.phase)>0; /* pusher in/out */
+  const pz=-.15+Math.sin(elapsed*1.5+m.phase)*.75;const pfwd=Math.cos(elapsed*1.5+m.phase)>0; /* pusher in/out */
   m.pusher.position.z=pz;
   for(const c of m.coins){
    if(c.gone)continue;
@@ -3804,7 +3822,7 @@ function dozerStep(dt){
       peefHud('🪙 QU33PH DOZER · '+D.score+' coins · '+D.drops+' drops');
       if(D.score>=10)frAward(10,'DOZER','#ffd23e','dozer');}}
     if(c.fall>1.2){c.gone=true;c.mesh.visible=false}}
-   else if(c.z<-1.32)c.fall=.001;              /* off the front edge */
+   else if(c.z<-1.95)c.fall=.001;              /* off the front edge */
    c.mesh.position.set(c.x,c.y,c.z);
   }
  }
@@ -3818,10 +3836,9 @@ function dozerStep(dt){
   d.mesh.rotation.x+=dt*4;
   if(d.y<=1.62){ /* lands on the pile, becomes a coin */
    const m=PEEF.dozerMachines[1];
-   const c=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.11,14),
-    new THREE.MeshStandardMaterial({color:0xffd23e,metalness:.85,roughness:.25}));
+   const c=qu33phCoinMesh();
    c.position.set(d.x,1.62,d.z);m.cab.add(c);
-   m.coins.push({mesh:c,x:d.x,z:d.z,y:1.62,gone:false,fall:0});
+   m.coins.push({mesh:c,x:d.x,z:d.z,y:1.62,gone:false,fall:0,kind:'coin'});
    d.mesh.visible=false;D.drop=null;
    showHint('QU33PH DOZER — marker dropped! The pusher shoves the pile…');}}
 }
@@ -4136,7 +4153,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=60';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=61';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -5391,7 +5408,7 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
   /* upper band windows + big sign */
   for(let x=-84;x<=84;x+=12)frBox(mall,x,MY+11.6,1026.9,8,3.4,.25,
    new THREE.MeshStandardMaterial({color:0x2c3e50,roughness:.2,metalness:.5}),0,false);
-  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+13.4,1026.2,34,Math.PI);
+  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+16.6,1025.6,36,Math.PI);
   frSign(mall,'BOWLING · SHOPS · CUSTOMIZE','#3ec9b8',0,MY+7.4,1026.2,34,Math.PI);
   const glowM=new THREE.PointLight(0xffe8c4,900,150,1.6);
   glowM.position.set(0,MY+12,1065);mall.add(glowM);
@@ -5405,7 +5422,7 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
   frMarkerProp(mall,0,MY+1.1,1052,7.5,0xff4030,.3,0);
   for(const[bx,bz]of[[-12,1044],[12,1044],[-12,1062],[12,1062]])
    frBox(mall,bx,MY+.55,bz,5,.5,1.4,0x6a4a2e,0,false);
-  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+10.5,1098,30,Math.PI);
+  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+13.2,1097.4,30,Math.PI);
   /* mezzanine balcony (east + north) with railing, ramp up */
   frBox(mall,72,MY+7,1065,44,.5,72,0xb8a888,0,false);
   msolid(72,1065,22,36,MY+7.25,MY+5.6);
@@ -5830,7 +5847,7 @@ function frCarBtn(){
 $('carToggle').onclick=frToggleCar;
 addEventListener('keydown',e=>{
  if(e.code==='KeyF'&&G.mode==='free')frToggleCar();});
-function frCineEnter(mode){if(!FR.active||FR.cine.on)return;
+function frCineEnter(mode){if(!FR.active||FR.cine.on)return;FR._ssGranted=false;
  FR.cine.on=true;FR.cine.t=0;FR.cine.mode=mode||FR.cine.promptMode||'memorial';G.speed=0;
  document.body.classList.add('cine');
  $('cinePrompt').style.display='none';}
@@ -5857,7 +5874,7 @@ function frWalkStep(dt,jumpHeld){
   let dh=moveHeading-w.heading;
   while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
   w.heading+=dh*Math.min(1,dt*10);
-  const run=(keys.ShiftLeft||keys.ShiftRight)?10.5:6.2;
+  const run=(SS.on&&SS.flying)?[0,10.5,13,19,36][SS.level]:(SS.on?[0,7.5,8.5,10.5,15][SS.level]:(keys.ShiftLeft||keys.ShiftRight)?10.5:6.2);
   const fx=Math.sin(w.heading),fz=-Math.cos(w.heading);
   w.x+=fx*run*mag*dt;w.z+=fz*run*mag*dt;
   frBoundClamp(w);
@@ -5876,10 +5893,21 @@ function frWalkStep(dt,jumpHeld){
   }
  }
  /* jump + gravity */
- if(jumpHeld&&w.grounded){w.vy=7.6;w.grounded=false;
+ if(jumpHeld&&w.grounded&&!SS.flying){w.vy=7.6;w.grounded=false;
   popup('JUMP!','#5ec8ff',50,60)}
- if(!w.grounded){
-  const prevY=w.y;w.vy-=22*dt;w.y+=w.vy*dt;
+ if(SS.on&&SS.flying&&SS.level>=3){
+  w.grounded=false;
+  w.vy+=((jumpHeld?9:0)-w.vy)*Math.min(1,dt*4);
+  if(keys.KeyS||keys.ArrowDown)w.vy-=dt*10;
+  w.y+=w.vy*dt;
+  const gh2=frGroundAt(w.x,w.z,Math.max(w.y,0));
+  if(w.y<gh2+.4)w.y=gh2+.4;
+ }else if(!w.grounded){
+  const prevY=w.y;
+  const grav=(SS.on&&SS.level===1)?12.5:(SS.on&&SS.level===2)?7.5:22;
+  w.vy-=grav*dt;
+  if(SS.on&&SS.level<=2)w.vy=Math.max(w.vy,SS.level===2?-3.2:-5.5);
+  w.y+=w.vy*dt;
   const gh=frGroundAt(w.x,w.z,Math.max(prevY,w.y));
   if(w.vy<=0&&w.y<=gh){w.y=gh;w.grounded=true;w.vy=0}
  }else{
@@ -5966,9 +5994,9 @@ function frWalkStep(dt,jumpHeld){
 }
 function frStep(dt,gas,brake,jumpHeld){
  if(FR.cine.on&&FR.cine.mode==='ss'){
-  FR.cine.t+=dt;const t=FR.cine.t%30,ct=FR.cine.t;
+  FR.cine.t+=dt;const t=Math.min(FR.cine.t,32),ct=FR.cine.t;
   const sw=FR.ssWorld||{x:-7,y:14.5,z:164.8};
-  const flying=t>=8&&t<26;
+  const flying=t>=8&&t<24;
   let cx,cy,cz;
   if(flying){ /* v51 creative cuts; side views brief (1.2s each):
      chase -> low front -> SIDE -> POV -> top-down -> front flyby ->
@@ -5993,8 +6021,8 @@ function frStep(dt,gas,brake,jumpHeld){
     camera.position.set(cx,cy,cz)} /* hard cut; POV locked to head */
   }else{ /* slow orbit of the roof circle */
    const a=ct*.22;
-   cx=-7+Math.cos(a)*21;cz=164.8+Math.sin(a)*21;
-   cy=19+2.4*Math.sin(ct*.3);}
+   cx=sw.x+Math.cos(a)*19;cz=sw.z+Math.sin(a)*19;
+   cy=sw.y+4.5+2.4*Math.sin(ct*.3);}
   const k=Math.min(1,dt*3.6);
   camera.position.x+=(cx-camera.position.x)*k;
   camera.position.y+=(cy-camera.position.y)*k;
@@ -6045,6 +6073,7 @@ function frStep(dt,gas,brake,jumpHeld){
   const nearMem=FR.memorial&&Math.hypot(px-FR.memorial.x,pz-FR.memorial.z)<58;
   FR.cine.promptMode=nearSS?'ss':'memorial';
   $('cinePrompt').style.display=(nearSS||nearMem)?'flex':'none';}
+ ssStep(dt,jumpHeld);
  if(PEEF.game){peefGameStep(dt);return}
  if(FR.walk.on){frWalkStep(dt,jumpHeld);return}
  frCarBtn();
@@ -6076,7 +6105,12 @@ function frStep(dt,gas,brake,jumpHeld){
   FR.vy=11+Math.abs(G.speed)*.045;G.grounded=false;G.squash=-.6;
   popup('JUMP!','#5ec8ff',50,60);
  }
- if(!G.grounded){
+ if(SS.on&&SS.flying&&SS.level>=3&&!FR.walk.on){
+  G.grounded=false;FR.vy+=((jumpHeld?10:0)-FR.vy)*Math.min(1,dt*4);
+  FR.y+=FR.vy*dt;
+  const gh3=frGroundAt(FR.x,FR.z,Math.max(FR.y,0));
+  if(FR.y<gh3+.6)FR.y=gh3+.6;
+ }else if(!G.grounded){
   const prevY=FR.y;
   FR.vy-=22*dt;FR.y+=FR.vy*dt;
   const gh=frGroundAt(FR.x,FR.z,Math.max(prevY,FR.y));
@@ -6471,7 +6505,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=61',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -6581,7 +6615,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=61',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -6678,14 +6712,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=61',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=61',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -6707,7 +6741,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=61',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -6726,13 +6760,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=61',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=61',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -6749,7 +6783,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
      o.material.metalnessMap=null;o.material.roughnessMap=null;
      o.material.normalMap=null; /* seam-crack highlights gone */
      o.material.envMapIntensity=.25;
-     if(o.material.emissive){o.material.emissive=new THREE.Color(0xcc8800);
+     if(o.material.emissive){o.material.emissive=new THREE.Color(SS_COL[SS.level].em);
       o.material.emissiveIntensity=.30; /* strong gold SS glow */
       if(o.material.color)o.material.color=new THREE.Color(0xffe9b0)}}
     /* v52: solid inner core scaled toward the body centroid plugs any
@@ -6804,7 +6838,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=61',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -6862,10 +6896,10 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    const[lx,lz]=frLocal(jumpD);
    const near=Math.hypot(lx-7.0,lz+19.8)<42;
    const cineSS=FR.cine&&FR.cine.on&&FR.cine.mode==='ss';
-   const ct=cineSS?FR.cine.t%30:-1;
+   const ct=cineSS?FR.cine.t:-1;
    if(cineSS){
     ssFx.active=true;
-    ssFx.phase=ct<8?ct:ct<26?8.5:ct<28?11+(ct-26)/2:ct-28;
+    ssFx.phase=ct<8?ct:ct<24?8.5:ct<30?9.5:ct<31.4?10.6:11.2;
    }else if(ssFx.freeze==null){
     if(near&&!ssFx.active){ssFx.active=true;ssFx.start=t}
     if(!near&&ssFx.active){ssFx.active=false}
@@ -6923,8 +6957,8 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     wrap.position.y=home.y+k*9;
     fxG.position.set(home.x,home.y+k*9,home.z);
     [wx,wy,wz]=toWorld(home.x,home.y+k*9+2,home.z);
-   }else if(cineSS&&ct>=8&&ct<26){ /* flight around QU33PH WORLD */
-    const k=(ct-8)/18,a=k*Math.PI*2;
+   }else if(cineSS&&ct>=8&&ct<24){ /* flight around QU33PH WORLD */
+    const k=(ct-8)/16,a=k*Math.PI*2;
     const R=185-45*Math.sin(k*Math.PI);
     /* start/end above the roof (-7,164.8): angle offset so a=0 there */
     const a0=Math.atan2(164.8,-7);
@@ -6961,13 +6995,24 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     pts.material.opacity=1;pts.material.size=.22;
     bolts.material.opacity=.35;
     glow.intensity=150;
-   }else if(cineSS&&ct>=26&&ct<28){ /* descend + land */
-    const k=smooth(clamp((ct-26)/2,0,1));
+   }else if(cineSS&&ct>=24){ /* float down to player, paw on head */
+    const k=smooth(clamp((ct-24)/5.5,0,1));
     if(ssFx.flyer)ssFx.flyer.visible=false;
     wrap.visible=true;
-    wrap.position.y=home.y+(1-k)*9;
-    fxG.position.set(home.x,home.y+(1-k)*9,home.z);
-    [wx,wy,wz]=toWorld(home.x,home.y+(1-k)*9+2,home.z);
+    const px2=FR.walk.on?FR.walk.x:FR.x,pz2=FR.walk.on?FR.walk.z:FR.z;
+    const py2=(FR.walk.on?FR.walk.y:FR.y);
+    const tx2=px2+1.8,tz2=pz2+1.2,ty2=py2+2.6;
+    const sx2=-7,sy2=23.5,sz2=164.8;
+    wx=lerp(sx2,tx2,k);wy=lerp(sy2,ty2,k)+Math.sin(k*Math.PI)*7;
+    wz=lerp(sz2,tz2,k);
+    const[plx,plz]=toLocal(wx,wz);
+    wrap.position.set(plx,wy-2,plz);
+    wrap.rotation.y=Math.atan2(px2-wx,pz2-wz)-jumpD.yaw;
+    wrap.rotation.x=ct>29.5?.55:0; /* lean paw down onto head */
+    fxG.position.set(plx,wy-2,plz);
+    if(ct>=31.4&&!FR._ssGranted){FR._ssGranted=true;
+     setTimeout(()=>{frCineExit();ssTransform()},60);}
+   }else if(false){
    }else{
     if(ssFx.flyer)ssFx.flyer.visible=false;
     fxG.rotation.y=.25;shell.position.set(0,2.1,0);
@@ -6981,7 +7026,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=60',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=61',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -7649,6 +7694,164 @@ applyCar();
 resetRun('round');
 G.state='menu';
 /* screenshot / QA hook (?auto=1) fires in updateLoadOverlay once the cars load */
+
+/* ===== v61 SUPER SAIYAN player mode ===== */
+const SS={on:false,t:0,total:45,flying:false,lastJump:-9,jumpWas:false,
+ hair:null,aura:null,light:null,treats:[],treatBtn:null,
+ level:1,progress:0};
+try{SS.progress=parseFloat(localStorage.getItem('qu33phSSProgress')||'0')||0}catch(e){}
+SS.level=SS.progress>=100?4:SS.progress>=50?3:SS.progress>=20?2:1;
+const SS_COL=[null,{hair:[0xffd23e,0xffc21f,0xffe98a],em:0xcc8800,aura:0xffd23e,light:0xffc21f},
+ {hair:[0x39ff6a,0x18d84e,0xb6ffc8],em:0x0a8a34,aura:0x2bff62,light:0x2bff62},
+ {hair:[0xff2a2a,0xff5a3c,0xffb03a],em:0xb81414,aura:0xff2a3c,light:0xff3c2a},
+ {hair:[0x2ab8ff,0x2456ff,0x9a3cff],em:0x1440cc,aura:0x2a9aff,light:0x2ab8ff}];
+function ssGain(n){
+ SS.progress+=n;
+ try{localStorage.setItem('qu33phSSProgress',String(SS.progress))}catch(e){}
+ const nl=SS.progress>=100?4:SS.progress>=50?3:SS.progress>=20?2:1;
+ if(nl>SS.level){SS.level=nl;popup('⚡'.repeat(nl),'#ffd23e',50,30);
+  if(SS.on)ssAttach();}}
+
+function ssWallet(){try{return parseInt(localStorage.getItem('qu33phCoins')||'0',10)||0}catch(e){return 0}}
+function ssHairGroup(scale){
+ const g=new THREE.Group();
+ const mats=SS_COL[SS.level].hair.map(c=>new THREE.MeshStandardMaterial(
+  {color:c,emissive:SS_COL[SS.level].em,emissiveIntensity:1.05,roughness:.22,metalness:.25}));
+ const spikes=[[0,.42,0,.85,-.25,0],[-.16,.36,.02,.68,-.2,-.45],[.16,.36,.02,.68,-.2,.45],
+  [-.07,.46,-.1,.78,-.5,-.2],[.07,.46,-.1,.78,-.5,.2],[0,.4,-.22,.66,-.8,0],
+  [-.26,.26,0,.55,-.15,-.8],[.26,.26,0,.55,-.15,.8],[-.1,.34,.16,.5,.15,-.3],
+  [.1,.34,.16,.5,.15,.3],[0,.36,.2,.46,.25,0],[-.2,.3,-.16,.58,-.65,-.55],
+  [.2,.3,-.16,.58,-.65,.55],[0,.52,-.04,.72,-.35,0]];
+ spikes.forEach(([x,y,z,l,rx,rz],i)=>{
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(.16,l,6),mats[i%3]);
+  cone.position.set(x,y+l*.28,z-l*.12);cone.rotation.set(rx,0,rz);g.add(cone)});
+ g.scale.setScalar(scale||1);return g}
+function ssAttach(){
+ ssDetach();
+ const e=currentPlayer();if(!e)return;
+ const quad=PLAYER_MODELS[selChar].quadruped;
+ const headY=quad?1.85:2.58;
+ for(const grp of[e.walkerGroup,e.driverGroup]){
+  const hair=ssHairGroup(quad?1:1.38);hair.position.set(0,headY,quad?.55:0);
+  hair.name='ssHair';hair.scale.y*=[0,1,1.4,1.75,2.45][SS.level];grp.add(hair);
+  const aura=new THREE.Mesh(new THREE.SphereGeometry(1.15,18,14),
+   new THREE.MeshBasicMaterial({color:SS_COL[SS.level].aura,transparent:true,opacity:.16,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  aura.scale.set(1,1.5,1);aura.position.y=1.05;aura.name='ssAura';grp.add(aura);
+  grp.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&
+    o.name!=='ssAura'&&!o.parent?.name?.includes('ssHair')){
+   if(!o.userData._ssMat)o.userData._ssMat=o.material;
+   o.material=o.userData._ssMat.clone();
+   o.material.emissive=new THREE.Color(0xcc8800);
+   o.material.emissiveIntensity=.34;
+   if(o.material.color)o.material.color=new THREE.Color(0xffe9b0)}});
+ }
+ SS.light=new THREE.PointLight(SS_COL[SS.level].light,SS.level>=4?150:60,SS.level>=4?42:26,1.8);scene.add(SS.light);
+ if(SS.level>=3){const e2=currentPlayer();
+  for(const grp of[e2.walkerGroup,e2.driverGroup]){
+   const N=SS.level>=4?220:90,pos=new Float32Array(N*3);
+   for(let i=0;i<N;i++){const a=Math.random()*6.283,r=.7+Math.random()*(SS.level>=4?1.7:.9);
+    pos.set([Math.cos(a)*r,Math.random()*3.2,Math.sin(a)*r],i*3)}
+   const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+   const pts=new THREE.Points(geo,new THREE.PointsMaterial({
+    color:SS_COL[SS.level].aura,size:SS.level>=4?.07:.05,transparent:true,opacity:.95,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+   pts.name='ssPts';pts.frustumCulled=false;grp.add(pts);}}
+}
+function ssDetach(){
+ const e=currentPlayer();
+ if(e)for(const grp of[e.walkerGroup,e.driverGroup]){
+  for(const n of['ssHair','ssAura','ssPts']){const o=grp.getObjectByName(n);
+   if(o)grp.remove(o)}
+  grp.traverse(o=>{if(o.isMesh&&o.userData._ssMat)o.material=o.userData._ssMat});
+ }
+ if(SS.light){scene.remove(SS.light);SS.light=null}
+}
+function ssTransform(){
+ SS.on=true;SS.t=45;SS.total=45;SS.flying=false;
+ ensurePlayer(selChar);ssAttach();
+ document.getElementById('ssTimer').style.display='block';
+ popup('⚡','#ffd23e',50,34);
+}
+function ssEnd(){
+ SS.on=false;SS.flying=false;ssDetach();
+ document.getElementById('ssTimer').style.display='none';
+}
+function ssBuy(){
+ if(SS.on)return;
+ const w=ssWallet();if(w<5){popup('🪙 '+w+' / 5','#ffd23e',50,40);return}
+ try{localStorage.setItem('qu33phCoins',String(w-5));
+  const sp=parseInt(localStorage.getItem('qu33phCoinsSpent')||'0',10)||0;
+  localStorage.setItem('qu33phCoinsSpent',String(sp+5))}catch(e){}
+ popup('-5 🪙','#ffd23e',50,40);ssTransform();
+}
+document.getElementById('ssBuyBtn').onclick=ssBuy;
+/* treats near SS Smokey roof: cup +3, soup +6, tube +9, tuna +15 */
+function ssTreatsBuild(){
+ if(SS.treats.length)return;
+ const defs=[['🥣',3,-13,158],['🍲',6,-1,158],['🧃',9,-13,172],['🐟',15,-1,172]];
+ for(const[icon,sec,x,z]of defs){
+  const cv=document.createElement('canvas');cv.width=cv.height=128;
+  const gg=cv.getContext('2d');gg.font='92px serif';gg.textAlign='center';
+  gg.textBaseline='middle';gg.fillText(icon,64,70);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+  sp.scale.set(1.5,1.5,1);sp.position.set(x,13.6,z);scene.add(sp);
+  SS.treats.push({icon,sec,x,z,sp,cool:0});}
+ const b=document.createElement('button');b.id='ssTreatBtn';
+ b.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);transform:translateX(-50%);z-index:41;display:none;background:linear-gradient(180deg,#3c3c3c,#000);border:3px solid #fff;border-radius:12px;color:#fff;font-size:26px;padding:8px 20px;cursor:pointer';
+ document.body.appendChild(b);SS.treatBtn=b;
+ b.onclick=()=>{const tr=SS._nearTreat;if(!tr||!SS.on)return;
+  SS.t+=tr.sec;SS.total=Math.max(SS.total,SS.t);tr.cool=20;tr.sp.visible=false;
+  popup('+'+tr.sec+'s','#ffd23e',50,36);ssGain(tr.sec);};
+}
+function ssStep(dt,jumpHeld){
+ ssTreatsBuild();
+ const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z;
+ const nearSS=Math.hypot(px+7,pz-164.8)<46;
+ document.getElementById('ssBuyBtn').style.display=
+  (nearSS&&!SS.on&&FR.active&&!FR.cine.on)?'flex':'none';
+ SS._nearTreat=null;
+ for(const tr of SS.treats){
+  if(tr.cool>0){tr.cool-=dt;if(tr.cool<=0)tr.sp.visible=true}
+  tr.sp.position.y=13.6+Math.sin(elapsed*2.4+tr.sec)*.18;
+  if(SS.on&&tr.cool<=0&&Math.hypot(px-tr.x,pz-tr.z)<4.5)SS._nearTreat=tr;}
+ if(SS.treatBtn){SS.treatBtn.style.display=SS._nearTreat?'block':'none';
+  if(SS._nearTreat)SS.treatBtn.textContent=SS._nearTreat.icon}
+ if(!SS.on)return;
+ SS.t-=dt;ssGain(dt*.45);
+ document.getElementById('ssTimerFill').style.width=
+  Math.max(0,Math.min(100,SS.t/SS.total*100))+'%';
+ if(SS.t<=0){ssEnd();return}
+ /* double-tap jump toggles flight */
+ if(jumpHeld&&!SS.jumpWas){
+  if(SS.level<=2){ /* flap: every airborne press flaps again */
+   if(FR.walk.on&&!FR.walk.grounded){
+    FR.walk.vy=SS.level===2?8.6:6.8;SS.flying=true;}
+   else if(!FR.walk.on&&!G.grounded){FR.vy=SS.level===2?10:8;SS.flying=true;}
+  }else if(elapsed-SS.lastJump<.55){SS.flying=!SS.flying;
+   if(SS.flying&&FR.walk.on){FR.walk.grounded=false;FR.walk.vy=6}
+   if(SS.flying&&!FR.walk.on){G.grounded=false;FR.vy=7}}
+  SS.lastJump=elapsed;}
+ SS.jumpWas=!!jumpHeld;
+ const py=FR.walk.on?FR.walk.y:FR.y;
+ if(SS.light){SS.light.position.set(px,py+2.2,pz);
+  if(SS.level>=4)SS.light.color.setHSL(.58+.16*Math.sin(elapsed*4.2),1,.6)}
+ const e=currentPlayer();
+ if(e)for(const grp of[e.walkerGroup,e.driverGroup]){
+  const a=grp.getObjectByName('ssAura');
+  if(a){a.material.opacity=(SS.level>=4?.22:.13)+.06*Math.sin(elapsed*(SS.level>=4?11:5));
+   const puls=SS.level>=4?.16:.06;
+   a.scale.set(1+puls*Math.sin(elapsed*4),1.5+puls*1.4*Math.sin(elapsed*5.3),1);
+   if(SS.level===3)a.material.color.setHSL(.97+.05*Math.sin(elapsed*3),1,.55);
+   if(SS.level>=4)a.material.color.setHSL(.58+.16*Math.sin(elapsed*4.2),1,.6);}
+  const pts=grp.getObjectByName('ssPts');
+  if(pts){pts.rotation.y=elapsed*(SS.level>=4?5.5:2.6);
+   pts.position.y=Math.sin(elapsed*3)*.15;
+   if(SS.level>=4)pts.material.color.setHSL(.58+.2*Math.sin(elapsed*6),1,.65)}}
+}
+
 window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  groundH,wallAt,verticalPieces,endRun,
  jump:()=>{input.jump=true;setTimeout(()=>input.jump=false,120)},
@@ -7684,7 +7887,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  frSaveNow:()=>frSave(true),frToggleCar,frCineEnter,frCineExit,frCineSetT:v=>{FR.cine.t=v},peef:()=>({game:PEEF.game,phase:PEEF.phase,turn:PEEF.turn,scoreYou:PEEF.scoreYou,scoreCpu:PEEF.scoreCpu,throws:PEEF.throws,score:PEEF.score,orig:{idx:PEEF.orig.idx,score:PEEF.orig.score,round:PEEF.orig.round},jump:{mode:PEEF.jump.mode,phase:PEEF.jump.phase,sel:PEEF.jump.sel,score:PEEF.jump.score,over:PEEF.jump.over,x:PEEF.jump.x,y:PEEF.jump.y,coins:PEEF.jump.coins,plats:PEEF.jump.plats.length,held:{...PEEF.jump.held}},balls:PEEF.balls.filter(b=>b.active).length,
   cueYou:PEEF.cueYou&&{x:PEEF.cueYou.x,z:PEEF.cueYou.z,thrown:PEEF.cueYou.thrown,active:PEEF.cueYou.active},
   cueCpu:PEEF.cueCpu&&{x:PEEF.cueCpu.x,z:PEEF.cueCpu.z,thrown:PEEF.cueCpu.thrown,active:PEEF.cueCpu.active},
-  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{set:PEEF.bowlSet,throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,total:(BOWL_SETS[PEEF.bowlSet||'normal']||{}).count,aim:PEEF.bowl.aim,frame:PEEF.bowl.frame,roll:PEEF.bowl.roll,rolls:PEEF.bowl.rolls,score:bowlScoreTotal(),state:PEEF.bowl.state,x:PEEF.bowl.x,z:PEEF.bowl.z,ballPos:PEEF.bowlBall?PEEF.bowlBall.position.toArray():null}:null,dozer:PEEF.dozer?{score:PEEF.dozer.score,drops:PEEF.dozer.drops,coins:(PEEF.dozerMachines[1]?PEEF.dozerMachines[1].coins.filter(c=>!c.gone).length:0)}:null,style:{...mallStyle},mall:{lanes:PEEF.mallLanes||[],shops:(PEEF.mallShops||[]).map(s2=>s2.name)},cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,bowlAim,dozerDrop,dozerAim,setMallStyle,frTerrain,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
+  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{set:PEEF.bowlSet,throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,total:(BOWL_SETS[PEEF.bowlSet||'normal']||{}).count,aim:PEEF.bowl.aim,frame:PEEF.bowl.frame,roll:PEEF.bowl.roll,rolls:PEEF.bowl.rolls,score:bowlScoreTotal(),state:PEEF.bowl.state,x:PEEF.bowl.x,z:PEEF.bowl.z,ballPos:PEEF.bowlBall?PEEF.bowlBall.position.toArray():null}:null,dozer:PEEF.dozer?{score:PEEF.dozer.score,drops:PEEF.dozer.drops,coins:(PEEF.dozerMachines[1]?PEEF.dozerMachines[1].coins.filter(c=>!c.gone).length:0)}:null,style:{...mallStyle},mall:{lanes:PEEF.mallLanes||[],shops:(PEEF.mallShops||[]).map(s2=>s2.name)},cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,bowlAim,dozerDrop,dozerAim,setMallStyle,frTerrain,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,ss:()=>({on:SS.on,t:SS.t,flying:SS.flying,level:SS.level,progress:SS.progress,wallet:ssWallet(),buy:document.getElementById('ssBuyBtn').style.display,treat:SS._nearTreat?SS._nearTreat.sec:null}),ssBuy,ssTransform,ssGain,ssSetLevel:v=>{SS.level=v;if(SS.on)ssAttach()},playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
