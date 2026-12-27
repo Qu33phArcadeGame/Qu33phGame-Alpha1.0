@@ -473,7 +473,7 @@ body.pincab #pinControls{display:flex}
 <button id="shopPlayBtn" aria-hidden="true">🛍️ CUSTOMIZE</button>
 <button id="marketPlayBtn" aria-hidden="true">🛒 SUPERMARKET</button>
 <button id="catnipBtn" aria-hidden="true">🌿 GIVE CATNIP</button>
-<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=62" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
+<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=63" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
 <div id="dreamFx"></div>
 <button class="pill" id="dreamExit"><div class="val" style="font-size:16px">BACK</div></button>
 <button id="dozerPlayBtn" aria-hidden="true">🪙 PLAY QU33PH DOZER</button>
@@ -1109,10 +1109,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=62',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=63',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=62',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=63',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1163,7 +1163,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=62');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=63');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1175,7 +1175,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=62');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=63');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1266,13 +1266,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=62',walk:'adventures3d/char-qu33ph.glb?v=62',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=62',walk:'adventures3d/char-coby.glb?v=62',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=62',walk:'adventures3d/char-ephe.glb?v=62',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=62',walk:'adventures3d/smokey-standing.glb?v=62',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=62',walk:'adventures3d/char-b3ll.glb?v=62',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=62',walk:'adventures3d/char-bo.glb?v=62',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=62',walk:'adventures3d/char-hem.glb?v=62',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=63',walk:'adventures3d/char-qu33ph.glb?v=63',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=63',walk:'adventures3d/char-coby.glb?v=63',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=63',walk:'adventures3d/char-ephe.glb?v=63',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=63',walk:'adventures3d/smokey-standing.glb?v=63',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=63',walk:'adventures3d/char-b3ll.glb?v=63',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=63',walk:'adventures3d/char-bo.glb?v=63',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=63',walk:'adventures3d/char-hem.glb?v=63',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1357,7 +1357,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=62" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=63" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -3129,16 +3129,16 @@ function cabModelsLoad(){
   scene.add(m);PEEF[key]=m;
  },undefined,e=>console.warn('cabinet model load failed',url,e));
  /* pinball: local 0.982w x 1.901h x 1.561d -> 3.61 x 7.0 x 5.75 */
- place('adventures3d/pinball-machine.glb?v=62',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
+ place('adventures3d/pinball-machine.glb?v=63',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
  /* bowling: local 0.852w x 1.111h x 1.904d -> 4.43 x 6.22 x 8.76,
     lane surface flat at local y=-0.421 (world y=0.75), lane inner
     width local x=+-0.30 (world +-1.57), marquee face local z~0.1 */
  /* v62: no stray bowling cabinet in the mall proper — mini machines
     live in the annex mini area, normal/mega are the lanes */
  /* v60: three MINI bowling machines, west wall, half size */
- for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=62',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
+ for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=63',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
  /* v61 Meshy dozer: local .897d x 1.433h x 1.901w -> 3.05 x 4.87 x 6.46 */
- [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=62',mx,20.44,1043.7,3.4,3.4,3.4,'dozerCab'+i,Math.PI/2));
+ [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=63',mx,20.44,1043.7,3.4,3.4,3.4,'dozerCab'+i,Math.PI/2));
 }
 function cabTex(url){const t=new THREE.TextureLoader().load(url);
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -3477,7 +3477,6 @@ function mallBowlBuild(g,solid){
  frBox(g,-22,MALL_Y+2.2,1044,9.6,.25,3.6,0xffd23e,0,false);
  solid(-22,1044,4.5,1.5,MALL_Y+2.3);
  frSign(g,'LANE CHECK-IN','#ffd23e',-22,MALL_Y+4.3,1042.2,11,Math.PI);
- frSign(g,'MINI · NORMAL · MEGA','#5ec8ff',-22,MALL_Y+3.3,1042.2,10,Math.PI);
  const clerk=frSprite(g,'jump',-22,MALL_Y+1.35,1046.2,1.35,1.9);
  for(const rx of[-27,-17]){frCyl(g,rx,MALL_Y+.8,1040.5,.09,1.6,0xc9971c,8);
   const rb=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),
@@ -3645,14 +3644,16 @@ function bowlAim(a){
  const ob=document.getElementById('bowlOriBtn');
  if(ob)ob.classList.toggle('show',PEEF.game==='bowling'&&B.state==='aim');
 }
-function bowlThrow(dx,dy){
+function bowlThrow(dx,dy,dtMs){
  const B=PEEF.bowl;if(!B||B.state!=='aim')return;
  const S=BOWL_SETS[PEEF.bowlSet||'normal'],o=bowlORI();
  /* original throwBall(dx,power): vx=dx*1.7, vy=3.5*power*o.speed,
     spin=(dx*1.5+BASE_HOOK)*o.hook, rot=o.rot, carry=o.carry —
     scaled x6 for the 42-unit lane (mini x2, contained in machine) */
  const dxN=dx/innerWidth;
- const power=Math.min(1.35,Math.max(.35,-dy/380));
+ /* exact S1: power=max(.35,min(1.35, dyFrac*2.6*(260/dt)+.35)) */
+ const dyFrac=-dy/innerHeight;
+ const power=Math.max(.35,Math.min(1.35,dyFrac*2.6*(260/(dtMs||260))+.35));
  const sc=S.axis==='x'?2:6;
  B.carry=o.carry;B.aim=o.rot;
  B.spin=(dxN*1.5-0.085)*o.hook;
@@ -3697,7 +3698,7 @@ function bowlGameOver(){
  frAward(total,'BOWLING','#7ae8f2','bowling');
  bowlHud();
 }
-function bowlStep(dt){
+function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n;i++)bowlStep(dt/n);return}
  const B=PEEF.bowl;if(!B)return;
  const S=BOWL_SETS[PEEF.bowlSet||'normal'];
  B.animT=Math.min(9,(B.animT||9)+dt);
@@ -3705,7 +3706,7 @@ function bowlStep(dt){
   /* original physics, scaled: hook grip, lane friction 0.13,
      capsule marker (half-length) vs pin circles, gutter = dead */
   const along=S.axis==='z'?B.vz:B.vx,across=S.axis==='z'?B.vx:B.vz;
-  const grip=Math.min(1,Math.abs(along)/13);
+  const grip=Math.min(1,Math.abs(along)/(2.2*6)); /* exact S1 grip min(1,vy/2.2), lane x6 */
   const hookAcc=B.spin*grip*dt*2.4*S.halfW;
   if(S.axis==='z'){B.vx+=hookAcc;B.vz-=B.vz*0.13*dt}
   else{B.vz-=hookAcc;B.vx-=B.vx*0.13*dt}
@@ -3799,7 +3800,7 @@ function bowlStep(dt){
 
 /* ---- QU33PH DOZER machines by the check-in desk (S1 arcade) ---- */
 function qu33phCoinMesh(){
- if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=62');
+ if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=63');
   PEEF._coinTex.colorSpace=THREE.SRGBColorSpace;PEEF._coinTex.anisotropy=8}
  const side=new THREE.MeshStandardMaterial({color:0xc9971c,metalness:.9,roughness:.25});
  const face=new THREE.MeshStandardMaterial({map:PEEF._coinTex,metalness:.55,roughness:.3});
@@ -3935,10 +3936,10 @@ function mallDetailBuild(g,solid){
  for(const wz of[1028.2,1101.8])frBox(g,0,MY+.55,wz,188,1.1,.25,0xc9971c,0,false);
  for(let x=-84;x<=84;x+=12)frBox(g,x,MY+5.2,1101.7,.35,8.6,.22,0x6a5a7a,0,false);
  for(let x=-72;x<=72;x+=24)for(const cz of[1046,1065,1084]){
-  frBox(g,x,MY+12.7,cz,16,.35,10,0x2e2244,0,false);
+  frBox(g,x,MY+26.7,cz,16,.35,10,0x2e2244,0,false);
   const strip=new THREE.Mesh(new THREE.BoxGeometry(13,.12,1.1),
    new THREE.MeshBasicMaterial({color:0xfff0c8}));
-  strip.position.set(x,MY+12.45,cz);g.add(strip);}
+  strip.position.set(x,MY+26.45,cz);g.add(strip);}
  for(const[lx,lz,col]of[[-52,1065,0xbfd9ff],[0,1052,0xffe2b0],[52,1065,0xffd9ec],[20,1046,0xd8ffd8]]){
   const pl=new THREE.PointLight(col,260,62,1.7);pl.position.set(lx,MY+10.5,lz);g.add(pl);}
  const posters=[['smok3y',-70,1101.6,Math.PI],['eph3',-46,1101.6,Math.PI],
@@ -3949,7 +3950,7 @@ function mallDetailBuild(g,solid){
   const fr=new THREE.Group();fr.position.set(px,MY+6.4,pz);fr.rotation.y=ry;g.add(fr);
   frBox(fr,0,0,-.09,5.6,6.6,.18,0xc9971c,0,false);
   frBox(fr,0,0,-.02,5.1,6.1,.1,0x14101e,0,false);
-  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=62');
+  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=63');
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const art=new THREE.Mesh(new THREE.PlaneGeometry(4.7,4.7),
    new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.35}));
@@ -3979,14 +3980,11 @@ function mallAnnexBuild(g,solid){
   solid(-24,(z0+z1)/2,.5,(z1-z0)/2,MY+12);}
  for(const hz of[1050,1082]){ /* open hall archways */
   frBox(g,-24,MY+9.2,hz,1.2,2.4,12.6,0x4a2a63,0,false);
-  frSign(g,'OPEN HALL → MALL SHOPS','#3ec9b8',-24.7,MY+9.2,hz,11,-Math.PI/2);
-  frSign(g,'← QU33PH BOWLING','#5ec8ff',-23.3,MY+9.2,hz,11,Math.PI/2);
   for(const az of[hz-6,hz+6])frBox(g,-24,MY+4,az,1.3,8,.8,0xc9971c,0,false);}
  /* annex roof + exterior identity */
- frBox(g,-60,MY+13.2,1065,74,1.0,80,0x2a4a7a,0,false);
- frBox(g,-60,MY+13.9,1065,70,.5,76,0x3ec9b8,0,false);
- frSign(g,'QU33PH BOWLING ANNEX','#5ec8ff',-60,MY+11.4,1026.2,52,Math.PI);
- frSign(g,'MINI · NORMAL · MEGA 100','#ffd23e',-60,MY+8.6,1026.2,40,Math.PI);
+ frBox(g,-60,MY+27.2,1065,74,1.0,80,0x2a4a7a,0,false);
+ frBox(g,-60,MY+27.9,1065,70,.5,76,0x3ec9b8,0,false);
+ frSign(g,'QU33PH BOWLING ANNEX','#5ec8ff',-60,MY+25.4,1026.2,52,Math.PI);
  /* hall corridor carpet + shops along the hall (away from lanes) */
  frBox(g,-4,MY+.26,1050,42,.12,13,0x5a1a4a,0,false);
  frBox(g,-4,MY+.3,1082,42,.12,13,0x1a3a5a,0,false);
@@ -4010,7 +4008,6 @@ function mallAnnexBuild(g,solid){
  for(let z=1032;z<=1098;z+=8)frBox(g,0,MY+.22,z,188,.04,.14,0xb8a888,0,false);
  frBox(g,16,MY+2.6,1065,1.2,5.2,7,0x171226,0,false);
  frSign(g,'MALL DIRECTORY','#ffd23e',15.3,MY+4.2,1065,6.4,-Math.PI/2);
- frSign(g,'BOWLING ← · SHOPS →','#3ec9b8',15.3,MY+2.8,1065,6.4,-Math.PI/2);
  for(const[bx,bz]of[[-16,1062],[58,1040]]){
   frBox(g,bx,MY+.65,bz,6,.5,1.6,0x6a4a2e,0,false);
   frBox(g,bx,MY+1.25,bz-.7,6,1.1,.25,0x8a6a44,0,false);}
@@ -4200,13 +4197,9 @@ function peefPromptUpdate(px,pz){
  const nearCounter=FR.walk.on&&Math.hypot(px-(PEEF.cx+19.4),pz-(PEEF.cz+1))<7.5;
  const nearJump=FR.walk.on&&Math.hypot(px-32.7,pz-816.8)<5.8;
  const nearPin=FR.walk.on&&Math.hypot(px-36,pz-817.6)<5.8;
- const bowlNearSet=FR.walk.on?Object.keys(BOWL_SETS).find(k=>{const S2=BOWL_SETS[k];
-   return Math.hypot(px-S2.charX,pz-S2.charZ)<(S2.mega?13:9)}):null;
-  const nearBowl=!!bowlNearSet;if(bowlNearSet){PEEF.bowlNear=bowlNearSet;
-   const bb=document.getElementById('bowlPlayBtn');
-   if(bb)bb.textContent='🎳 PLAY '+BOWL_SETS[bowlNearSet].label}
+ const nearBowl=false; /* v63: bowling entry ONLY via lane check-in picker */
   const nearDozer=FR.walk.on&&Math.hypot(px+4,pz-1038)<8;
- const nearShopObj=FR.walk.on?(PEEF.mallShops||[]).find(sh=>Math.hypot(px-sh.x,pz-(sh.x>80?sh.z:sh.z-6))<13):null;
+ const nearShopObj=FR.walk.on&&FR.walk.y<24?(PEEF.mallShops||[]).find(sh=>Math.hypot(px-sh.x,pz-(sh.x>80?sh.z:sh.z-6))<13):null;
  const nearShop=!!nearShopObj;if(nearShopObj)PEEF.shopName=nearShopObj.name;
  const nearMarket=FR.walk.on&&Math.hypot(px-20,pz-1048)<10;
  for(const[id,near,key]of[['pinPlayBtn',nearPin,'pinShown'],['bowlPlayBtn',nearBowl,'bowlShown'],['shopPlayBtn',nearShop,'shopShown'],['dozerPlayBtn',nearDozer,'dozerShown'],['marketPlayBtn',nearMarket,'marketShown']]){
@@ -4281,7 +4274,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=62';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=63';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -4753,7 +4746,7 @@ function peefRollStep(dt){
   $id('peefClose').onclick=()=>{PEEF.dismissed=elapsed+20;
    p.classList.remove('show');PEEF.shown=false};
   $id('poolPlayBtn').onclick=()=>peefStart('pool');
-  $id('peefOriginalBtn').onclick=()=>peefStart('original');
+  $id('peefOriginalBtn').onclick=()=>v63Refuse();
   $id('peefBucketsBtn').onclick=()=>peefStart('buckets');
   $id('peefExit').onclick=()=>peefExit();
   $id('jumpPlayBtn').onclick=()=>peefStart('jumpcab');
@@ -4794,16 +4787,18 @@ function peefRollStep(dt){
    if(e.key==='ArrowLeft'||e.key==='a')peefJumpPress('left',false);
    else if(e.key==='ArrowRight'||e.key==='d')peefJumpPress('right',false);
    else if(e.key===' '||e.key==='ArrowUp'||e.key==='w')peefJumpPress('jump',false)});
-  let sx=0,sy=0,down=false;
+  let sx=0,sy=0,down=false,downT=0;
   addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('button'))return;
-   sx=e.clientX;sy=e.clientY;down=true});
+   sx=e.clientX;sy=e.clientY;down=true;downT=performance.now()});
   addEventListener('pointermove',e=>{if(!down)return;
    if(PEEF.game==='bowling'&&PEEF.bowl&&PEEF.bowl.state==='aim')
-    bowlAim((e.clientX-sx)/innerWidth*2.1); /* original: drag walks marker along foul line */
+    bowlAim((e.clientX/innerWidth-.5)*2.2); /* v63 original: drag marker anywhere along foul line */
    else if(PEEF.game==='dozer')dozerAim(e.clientX-sx)});
   addEventListener('pointerup',e=>{if(!down)return;down=false;
    if(!PEEF.game)return;
    const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(PEEF.game==='bowling'){ /* exact S1: upward flick only, power from flick speed */
+    if(dy<-24)bowlThrow(dx,dy,Math.max(30,performance.now()-downT));return;}
    if(Math.hypot(dx,dy)<24)return;
    if(PEEF.game==='pool'&&PEEF.turn==='you')peefPoolShoot('you',dx,dy);
    else if(PEEF.game==='buckets'&&PEEF.throws<5)peefThrow(dx,dy);
@@ -5265,7 +5260,6 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
  solid(cx,cz+Dp/2-3,8,2.2,1.4);
  frBox(g,cx,1.75,cz+Dp/2-3.4,5,1.1,1.6,0x11131c);                /* DJ booth */
  frSign(g,'PEEFER','#ff2e88',cx,5.2,cz+Dp/2-1.05,13,Math.PI);
- frSign(g,'EDM ALL NIGHT','#3ec9b8',cx,3.9,cz+Dp/2-1.05,9,Math.PI);
  for(const sx of[-8.5,8.5]){                                     /* speaker stacks */
   frBox(g,cx+sx,2.2,cz+Dp/2-3,2.6,4.4,2.2,0x14161e);
   solid(cx+sx,cz+Dp/2-3,1.3,1.1,4.4);
@@ -5516,7 +5510,7 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
   frMarkerProp(mall,-84,18,1020,7,0xff4030,.4,0);
   frMarkerProp(mall,84,18,1020,7,0x2f7bff,-.4,0);
   /* ---- mall building shell ---- */
-  const MY=18,MH=15,wallM=0x8a7a9a,accentM=0x4a2a63;
+  const MY=18,MH=29,wallM=0x8a7a9a,accentM=0x4a2a63; /* v63 +2 floors */
   frBox(mall,0,MY+.1,1065,190,.2,76,0xd8cfc0,0,false);          /* interior floor */
   msolid(0,1065,95,38,MY+.2);
   /* front (north) wall with wide glass entrance in the middle */
@@ -5538,10 +5532,9 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
   frBox(mall,0,MY+MH+.3,1065,192,.6,78,accentM);                 /* roof */
   msolid(0,1065,96,39,MY+MH+.6,MY+MH-1.6);
   /* upper band windows + big sign */
-  for(let x=-84;x<=84;x+=12)frBox(mall,x,MY+11.6,1026.9,8,3.4,.25,
+  for(let x=-84;x<=84;x+=12)for(const wy of[MY+11.6,MY+18.6,MY+25.6])frBox(mall,x,wy,1026.9,8,3.4,.25,
    new THREE.MeshStandardMaterial({color:0x2c3e50,roughness:.2,metalness:.5}),0,false);
-  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+16.6,1025.6,36,Math.PI);
-  frSign(mall,'BOWLING · SHOPS · CUSTOMIZE','#3ec9b8',0,MY+7.4,1026.2,34,Math.PI);
+  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+30.6,1025.6,36,Math.PI);
   const glowM=new THREE.PointLight(0xffe8c4,900,150,1.6);
   glowM.position.set(0,MY+12,1065);mall.add(glowM);
   const glowB=new THREE.PointLight(0x9fd4ff,500,90,1.6);
@@ -5554,7 +5547,6 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
   frMarkerProp(mall,0,MY+1.1,1052,7.5,0xff4030,.3,0);
   for(const[bx,bz]of[[-12,1044],[12,1044],[-12,1062],[12,1062]])
    frBox(mall,bx,MY+.55,bz,5,.5,1.4,0x6a4a2e,0,false);
-  frSign(mall,'QU33PH MALL','#ff2e88',0,MY+13.2,1097.4,30,Math.PI);
   /* mezzanine balcony (east + north) with railing, ramp up */
   frBox(mall,72,MY+7,1065,44,.5,72,0xb8a888,0,false);
   msolid(72,1065,22,36,MY+7.25,MY+5.6);
@@ -5678,7 +5670,7 @@ function peeferInterior(g,cx,cz,Wd,Dp,solid){
    distance LOD, and the detailed skate park behind the mall's
    back-left (southwest) wall. The old first-town skate district is
    removed; its pad is an open landscaped lot. */
-const SKATE={x0:-112,x1:-2,z0:1108,z1:1144,base:18.2,
+const SKATE={x0:-112,x1:-2,z0:1108,z1:1174,base:18.2,
  vx:0,vz:0,grounded:true,airT:0,prevJump:false,trick:null,grind:null,
  combo:0,score:0,active:false,board:null,boardInner:null,wheels:[],seen:false,
  rails:[
@@ -6176,7 +6168,6 @@ function skateParkBuild(W){
  frBox(g,-113.2,B+6.55,1126,.45,.55,17,0x2b2f36);
  frSign(g,'QU33PH SKATE PARK','#ff6a2e',-113.55,B+5.55,1126,16,-Math.PI/2);
  frSign(g,'SKATE PARK','#ff6a2e',-57,B+10.8,1103.15,34,0);
- frSign(g,'DROP IN · OLLIE · FLICK · GRIND','#3ec9b8',-57,B+8.7,1103.15,30,0);
  /* big west quarter: deck, vert transition, coping, roll-in, stairs */
  frBox(g,-107.5,(B+7+B)/2,1127,9,7,28,0x7a8896);
  frBox(g,-107.5,B+7.08,1127,9.3,.18,28.3,0x3a4652,0,false);
@@ -6185,7 +6176,7 @@ function skateParkBuild(W){
  tubeBetween(g,[-103.08,B+7.05,1113],[-103.08,B+7.05,1141],.14,0xd8dee6,12);
  for(const z of[1113,1141]){
   frBox(g,-95.5,B+1.1,z,15,2.2,.45,0x5a6a78);
-  frSign(g,z<1127?'BIG DROP-IN':'QU33PH','#ffd23e',-95.5,B+3.1,z+(z<1127?-.3:.3),11,z<1127?Math.PI:0);}
+ }
  /* roll-in ramp on north edge + stair access beside it */
  {const roll=frBox(g,-107.5,B+3.35,1110.5,8.6,.45,6.4,0x8a9aa6);
   roll.rotation.x=-Math.atan2(7,5);}
@@ -7490,7 +7481,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=63',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -7600,7 +7591,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=63',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -7697,14 +7688,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=63',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=63',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -7726,7 +7717,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=63',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -7745,13 +7736,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=63',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=63',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -7823,7 +7814,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=63',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -8016,7 +8007,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=62',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=63',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -8838,7 +8829,7 @@ function giveCatnip(){
  SS.dreamLoad=0.0001;
  const ov=document.getElementById('dreamOverlay');
  document.getElementById('dreamHead').src=
-  'adventures3d/charicon-'+selChar+'.png?v=62';
+  'adventures3d/charicon-'+selChar+'.png?v=63';
  ov.classList.add('show');
  document.getElementById('catnipBtn').classList.remove('show');
  return true;}
@@ -8949,6 +8940,761 @@ function ssStep(dt,jumpHeld){
    if(SS.level>=4)pts.material.color.setHSL(.58+.2*Math.sin(elapsed*6),1,.65)}}
 }
 
+/* ===== v63: dozer color/facing, check-in bowling, sign cleanup,
+   wacky catnip, skatepark expansion + board select, mall +2 floors,
+   Peef Room refusal, Qu33phyard + Mini Qu33ph ===== */
+const V63={yard:{cx:-185,cz:808,Wd:44,Dp:34},refuse:null,mini:null,yardGame:null,
+ boardIdx:0,dreamFx:null,dreamEvent:0};
+function v63Solid(x,z,hw,hd,top,minY){FR.solids.push({x,z,hw,hd,top,
+ minY:minY??-1e9,yaw:0,r2:(Math.hypot(hw,hd)+3)**2})}
+function v63Tex(url){const t=new THREE.TextureLoader().load(url);
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+
+/* ---- dozer: GLB is untextured (no images in file) so paint it in code,
+   face the playfield (front toward -z, player side), align to beds ---- */
+(function v63DozerPaint(){
+ const cols=[0xd62f26,0xff2e88,0x2456d6];
+ const paint=()=>{
+  let done=true;
+  for(let i=0;i<3;i++){const m=PEEF['dozerCab'+i];if(!m){done=false;continue}
+   if(m.userData.v63)continue;m.userData.v63=true;
+   m.rotation.y=Math.PI; /* cabinet front faces the coin bed / player */
+   m.position.set([-12,-4,4][i],20.44,1044.6);
+   const body=new THREE.MeshStandardMaterial({color:cols[i],roughness:.32,metalness:.25});
+   const dark=new THREE.MeshStandardMaterial({color:0x171226,roughness:.4,metalness:.3});
+   const gold=new THREE.MeshStandardMaterial({color:0xffd23e,roughness:.25,metalness:.7,
+    emissive:0x664d00,emissiveIntensity:.5});
+   let n=0;m.traverse(o=>{if(o.isMesh){o.material=(n%5===4)?gold:(n%2?dark:body);n++}});
+   /* marquee + side panels so it reads colored from the front */
+   const g=new THREE.Group();g.position.set([-12,-4,4][i],MALL_Y,1044.6);scene.add(g);
+   frBox(g,0,4.55,-1.15,6.2,1.05,.28,0x171226,0,false);
+   frSign(g,'QU33PH DOZER','#ffd23e',0,4.55,-1.32,5.8,Math.PI);
+   for(const sx of[-3.05,3.05])frBox(g,sx,2.2,-.4,.28,4.4,3.4,cols[i],0,false);
+   frBox(g,0,.35,-1.5,6.2,.7,.3,cols[i],0,false);
+   for(let b=0;b<7;b++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),
+     new THREE.MeshBasicMaterial({color:[0xff2e88,0xffd23e,0x3ec9b8][b%3]}));
+    bulb.position.set(-2.7+b*.9,5.25,-1.2);g.add(bulb);}
+  }
+  if(!done)setTimeout(paint,900);
+ };
+ setTimeout(paint,1200);
+})();
+
+/* ---- mall: +2 floors, clear paths, random stores ---- */
+(function v63Mall(){
+ const g=new THREE.Group();scene.add(g);const MY=MALL_Y;
+ const storeNames2=['MARKER OUTLET','PEEF SNEAKERS','QU33PH ARCADE','CAT TOYS R US',
+  'GOLDEN BUCKET','SINTow GIFTS','HOLO HATS','DEEPDREAM POSTERS'];
+ const storeNames3=['SKY LOUNGE','MEGA MARKERS','QU33PH CINEMA','BALCONY CAFE',
+  'RETRO GAMES','CRYSTAL PEEF','NIGHT MARKET','ROOF GARDEN'];
+ const cols=[0xff2e88,0x3ec9b8,0xffd23e,0x6a3ec9,0xff6a2e,0x2456d6,0x1fae4e,0xd62f26];
+ const colCss=['#ff2e88','#3ec9b8','#ffd23e','#b18cff','#ff6a2e','#5ec8ff','#7ae89a','#ff8a7a'];
+ /* clear ground paths: wide carpet strips entrance->atrium->bowling/shops */
+ frBox(g,0,MY+.34,1044,10,.06,34,0x7a1a4a,0,false);
+ frBox(g,-8,MY+.34,1065,44,.06,9,0x1a3a5a,0,false);
+ frBox(g,44,MY+.34,1078,72,.06,8,0x14532d,0,false);
+ /* floor 3 slab (floor 2 = existing mezzanine east/north, extended west balcony) */
+ const F2=MY+7.25,F3=MY+14.25;
+ frBox(g,-58,F2-.25,1034,74,.5,12,0xb8a888,0,false); /* L2 north balcony over check-in */
+ v63Solid(-58,1034,37,6,F2,MY+5.6);
+ frBox(g,72,F3-.25,1065,44,.5,72,0xc4b294,0,false);  /* L3 east */
+ v63Solid(72,1065,22,36,F3,MY+12.6);
+ frBox(g,0,F3-.25,1034,190,.5,12,0xc4b294,0,false);  /* L3 north */
+ v63Solid(0,1034,95,6,F3,MY+12.6);
+ frBox(g,-58,F3-.25,1096,74,.5,12,0xc4b294,0,false); /* L3 south over pins */
+ v63Solid(-58,1096,37,6,F3,MY+12.6);
+ /* railings on open edges */
+ for(let z=1032;z<=1098;z+=4)frBox(g,50.4,F3+.65,z,.18,1.3,.18,0x3c454f,0,false);
+ frBox(g,50.4,F3+1.35,1065,.22,.22,72,0xc9971c,0,false);
+ for(let x=-92;x<=92;x+=4)frBox(g,x,F3+.65,1040.4,.18,1.3,.18,0x3c454f,0,false);
+ frBox(g,0,F3+1.35,1040.4,190,.22,.22,0xc9971c,0,false);
+ for(let x=-92;x<=-24;x+=4)frBox(g,x,F2+.65,1040.4,.18,1.3,.18,0x3c454f,0,false);
+ frBox(g,-58,F2+1.35,1040.4,74,.22,.22,0xc9971c,0,false);
+ /* wide easy stairs: ground->L2 at atrium east, L2->L3 north-east */
+ const stairs=(x0,z0,dx,dz,y0,y1,w)=>{
+  const steps=14;for(let i=0;i<steps;i++){const t=i/(steps-1);
+   const x=x0+dx*t,z=z0+dz*t,y=y0+(y1-y0)*t;
+   frBox(g,x,y-.25,z,Math.abs(dx)>Math.abs(dz)?2.2:w,.5,Math.abs(dz)>=Math.abs(dx)?2.2:w,0x9aa4ac,0,false);
+   v63Solid(x,z,Math.abs(dx)>Math.abs(dz)?1.1:w/2,Math.abs(dz)>=Math.abs(dx)?1.1:w/2,y,y-2.2);}
+ };
+ stairs(30,1088,0,-26,MY+.2,F2,9);      /* up to L2 mezzanine south edge */
+ stairs(88,1044,-30,0,F2,F3,8);          /* L2 north -> L3 */
+ stairs(-30,1034,26,0,F2,F3,8);          /* L2 north balcony -> L3 north */
+ frSign(g,'LEVEL 2 ↑','#ffd23e',30,MY+4.6,1094,9,0);
+ frSign(g,'LEVEL 3 ↑','#3ec9b8',72,F2+4.2,1044,9,Math.PI);
+ /* random stores L2 (east mezzanine south wall + north) and L3 */
+ const store=(name,ci,x,y,z,ry)=>{
+  const s=new THREE.Group();s.position.set(x,y,z);s.rotation.y=ry;g.add(s);
+  frBox(s,0,1.5,-1.6,15,3,3.2,0x2e2244,0,false);
+  frBox(s,0,3.25,-1.6,15.6,.5,3.8,cols[ci%8],0,false);
+  frSign(s,name,colCss[ci%8],0,4.15,.35,13,0);
+  for(let i=0;i<4;i++)frBox(s,-5.4+i*3.6,1.7,.15,2.6,2.2,.3,cols[(ci+i)%8],0,false);
+  const c=Math.cos(ry),sn=Math.sin(ry);
+  v63Solid(x-1.6*sn,z-1.6*c,ry===0||ry===Math.PI?7.5:1.6,ry===0||ry===Math.PI?1.6:7.5,y+3,y-1);
+ };
+ /* place distinctly (avoid overlap): L2 south row, north row, east wall */
+ storeNames2.forEach((n,i)=>{
+  if(i<3)store(n,i,56+i*17,F2,1099,Math.PI);
+  else if(i<6)store(n,i,-76+(i-3)*24,F2,1029.5,0);
+  else store(n,i,91,F2,1048+(i-6)*26,-Math.PI/2);
+ });
+ storeNames3.forEach((n,i)=>{
+  if(i<3)store(n,i+3,56+i*17,F3,1099,Math.PI);
+  else if(i<6)store(n,i+3,-70+(i-3)*34,F3,1029.5,0);
+  else store(n,i+3,91,F3,1052+(i-6)*30,-Math.PI/2);
+ });
+ /* skylight strips + lights for upper floors */
+ for(const y of[F2,F3])for(let x=-72;x<=72;x+=24){
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(13,.12,1.1),
+   new THREE.MeshBasicMaterial({color:0xfff0c8}));
+  strip.position.set(x,y+6.2,1065);g.add(strip);}
+ for(const[lx,lz,y]of[[60,1065,F2+5],[-58,1034,F2+5],[60,1065,F3+5],[0,1034,F3+5]]){
+  const pl=new THREE.PointLight(0xffe8c4,240,60,1.7);pl.position.set(lx,y,lz);g.add(pl);}
+})();
+
+/* ---- skatepark expansion: huge easy ramp south, gates, board select ---- */
+(function v63Skate(){
+ const g=new THREE.Group();scene.add(g);const B=SKATE.base;
+ /* slab extension z 1144..1174 */
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(110,.3,30),
+  new THREE.MeshStandardMaterial({color:0x9aa4ac,roughness:.8}));
+ slab.position.set(-57,B-.15,1159);slab.receiveShadow=true;g.add(slab);
+ v63Solid(-57,1159,55,15,B);
+ /* huge full-size quarter: deck z1166..1173 h9, transition z1148..1166,
+    wide easy roll-in channel in the middle (gentle straight ramp) */
+ frBox(g,-57,B+4.5,1169.5,104,9,7,0x7a8896);
+ frBox(g,-57,B+9.08,1169.5,104.3,.18,7.3,0x3a4652,0,false);
+ v63Solid(-57,1169.5,52,3.5,B+9);
+ transitionMesh(g,'z',1148,1166,-109,-66,9,0xb9c4cc,0xff6a2e);
+ transitionMesh(g,'z',1148,1166,-48,-5,9,0xb9c4cc,0x3ec9b8);
+ {const roll=frBox(g,-57,B+4.35,1157,17,.45,19.5,0x8a9aa6);
+  roll.rotation.x=Math.atan2(9,18);}
+ tubeBetween(g,[-109,B+9.05,1166],[-66,B+9.05,1166],.15,0xd8dee6,12);
+ tubeBetween(g,[-48,B+9.05,1166],[-5,B+9.05,1166],.15,0xd8dee6,12);
+ frSign(g,'MEGA RAMP','#ff6a2e',-57,B+7.6,1173.2,30,Math.PI);
+ /* stairs up the back + side rails */
+ for(let i=0;i<12;i++)frBox(g,-104,B+.4+i*.75,1150+i*1.35,5,.8+i*1.5,1.5,0x8a929c,0,false);
+ /* better entrance (east, wide gate + path from mall) and exit (west) */
+ frBox(g,4,B+.06,1126,14,.12,10,0x5a6a78,0,false);
+ frBox(g,-119,B+.06,1126,14,.12,10,0x5a6a78,0,false);
+ for(const[px,pz]of[[2,1120],[2,1132],[-112,1120],[-112,1132]])
+  frCyl(g,px,B+2.6,pz,.16,5.2,0x2b2f36,8);
+ frSign(g,'ENTRANCE →','#3ec9b8',2,B+5.6,1126,11,Math.PI/2);
+ frSign(g,'← EXIT','#ffd23e',-112,B+5.6,1126,9,-Math.PI/2);
+ /* board rack with selectable decks near entrance */
+ const rackCols=[0x2456d6,0xd62f26,0x1fae4e,0xff2e88,0xffd23e,0x111318];
+ rackCols.forEach((c,i)=>{
+  const b=makeMarkerBoard(c);b.scale.setScalar(.8);
+  b.position.set(-6,B+.1,1112+i*2.6);b.rotation.y=Math.PI/2;g.add(b);});
+ frSign(g,'PICK YOUR BOARD','#ffd23e',-6,B+3.4,1118.5,10,-Math.PI/2);
+ V63.rackCols=rackCols;
+ /* ground height for the mega ramp */
+ const origGround=skateGroundAt;
+ skateGroundAt=function(x,z){
+  let y=origGround(x,z);
+  if(x>=-112&&x<=-2&&z>=1144&&z<=1174){
+   y=Math.max(y,B);
+   if(z>=1166)y=Math.max(y,B+9);
+   else if(z>=1148){
+    const u=(z-1148)/18;
+    const easy=(x>=-65.5&&x<=-48.5)?u:1-Math.sqrt(Math.max(0,1-u*u));
+    y=Math.max(y,B+9*easy);
+   }
+  }
+  return y;
+ };
+})();
+const V63_BOARDS=[['BLUE',0x2456d6,'season2-green.png'],['RED',0xd62f26,'season2-red.png'],
+ ['GREEN',0x1fae4e,'season2-blue.png'],['PINK',0xff2e88,'season2-pink.png'],
+ ['YELLOW',0xffd23e,'season2-yellow.png'],['BLACK',0x111318,'season2-black.png']];
+function v63BoardCycle(){
+ V63.boardIdx=(V63.boardIdx+1)%V63_BOARDS.length;
+ const[name,col,file]=V63_BOARDS[V63.boardIdx];
+ try{localStorage.setItem('qu33phSkateBoard',file)}catch(e){}
+ if(SKATE.board){scene.remove(SKATE.board);SKATE.board=null;SKATE.boardInner=null;}
+ const b=skateEnsureBoard();
+ /* recolor deck material to the picked color (pink/yellow/black too) */
+ b.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&
+   o.material.roughness<.2)o.material=o.material.clone(),o.material.color.setHex(col)});
+ popup(name+' BOARD','#ffd23e',50,38);
+ const btn=document.getElementById('boardBtn');
+ if(btn)btn.textContent='🛹 BOARD: '+name+' — TAP TO CHANGE';
+}
+
+/* ---- catnip deepdream: hallucinations + events, not just a filter ---- */
+(function v63Dream(){
+ const g=new THREE.Group();g.visible=false;scene.add(g);V63.dreamFx=g;
+ const cols=[0xff2e88,0xffd23e,0x3ec9b8,0x5ec8ff,0x6a3ec9,0xff6a2e];
+ V63.dreamObjs=[];
+ for(let i=0;i<26;i++){
+  const kind=i%4;let m;
+  if(kind===0){m=frMarkerProp(g,0,0,0,3.2,cols[i%6],0,0);}
+  else if(kind===1){m=new THREE.Group();
+   frBox(m,0,.5,0,1.4,.16,1.4,0xb81f24,0,false);
+   frBox(m,0,1.15,-.62,1.4,1.4,.14,0xb81f24,0,false);}
+  else if(kind===2){m=new THREE.Mesh(new THREE.TorusGeometry(1.1,.16,10,28),
+   new THREE.MeshBasicMaterial({color:cols[i%6]}));}
+  else{m=new THREE.Sprite(new THREE.SpriteMaterial({
+   map:v63Tex('adventures3d/charicon-smok3y.png?v=63'),transparent:true}));
+   m.scale.set(2.6,2.6,1);}
+  m.userData={a:i/26*Math.PI*2,r:7+(i%5)*2.4,h:2+(i%6)*1.1,sp:.25+(i%4)*.14,kind};
+  g.add(m);V63.dreamObjs.push(m);
+ }
+ V63.dreamLines=['the chairs are orbiting, mon…','markers raining upward!',
+  'Smokey is everywhere at once…','the ground is breathing in colors…',
+  'every bucket is singing…','the sky just melted into the counter…'];
+ const origStep=dreamStep;
+ dreamStep=function(dt){
+  origStep(dt);
+  const on=!!SS.dream;g.visible=on;
+  if(!on)return;
+  const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z,
+        py=FR.walk.on?FR.walk.y:FR.y,t=elapsed;
+  g.position.set(px,py,pz);
+  for(const m of V63.dreamObjs){const u=m.userData;
+   const a=u.a+t*u.sp,r=u.r+Math.sin(t*.7+u.a*3)*2.2;
+   m.position.set(Math.cos(a)*r,u.h+Math.sin(t*1.3+u.a*5)*1.4,Math.sin(a)*r);
+   m.rotation.y=t*(u.kind===0?2.2:.8);m.rotation.z=Math.sin(t+u.a)*.5;
+   const s=1+.35*Math.sin(t*2.4+u.a*7);m.scale.set(s,s,s);}
+  /* wackier filter: hue swings wide, invert pulses, FOV breathes */
+  if((SS._dreamFrame||0)%2===0){
+   const inv=Math.sin(t*.45)>.86?' invert(.85)':'';
+   renderer.domElement.style.filter=
+    'hue-rotate('+Math.round(Math.sin(t*.5)*170)+'deg) saturate('+
+    (2.3+.9*Math.sin(t*1.1)).toFixed(2)+') contrast(1.18)'+inv;
+   camera.fov=(innerWidth<innerHeight?58:52)+Math.sin(t*1.6)*9;
+   camera.updateProjectionMatrix();
+  }
+  V63.dreamEvent-=dt;
+  if(V63.dreamEvent<=0){V63.dreamEvent=6+Math.random()*5;
+   popup(V63.dreamLines[(Math.random()*V63.dreamLines.length)|0],'#7ae89a',50,30);}
+ };
+ const origExit=dreamExit;
+ dreamExit=function(){origExit();g.visible=false;
+  camera.fov=innerWidth<innerHeight?58:52;camera.updateProjectionMatrix();};
+})();
+
+/* ---- Peef Room refusal: character walks up and says the line ---- */
+function v63Refuse(){
+ if(V63.refuse)return;
+ document.getElementById('peefPrompt').classList.remove('show');PEEF.shown=false;
+ const id=peefCpuId();ensurePlayer(id);
+ V63.refuse={id,t:0,said:false};
+ showHint('');
+ const iv=setInterval(()=>{if(!V63.refuse){clearInterval(iv);return}
+  V63.refuse.t+=.1;v63RefuseTick();},100);
+}
+function v63RefuseTick(){
+  const R=V63.refuse;if(!R)return;
+  const t=R.t;
+  const sx=40,sz=800,tx=63.5,tz=812;
+  const k=Math.min(1,t/2.6),e=k*k*(3-2*k);
+  const x=sx+(tx-sx)*e,z=sz+(tz-sz)*e;
+  const heading=k<1?Math.atan2(tx-sx,-(tz-sz)):Math.PI/2;
+  peefPlaceChar(R.id,x,z,heading);
+  const en=playerCache[R.id];
+  if(en&&en.walkAction){en.walkAction.setEffectiveWeight(k<1?1:0);
+   if(en.idleAction)en.idleAction.setEffectiveWeight(k<1?0:1);}
+  if(k>=1&&!R.said){R.said=true;
+   popup('This here is peef room, we only peef here, gotta go down to qu33phyard to qu33ph',
+    '#ffd23e',50,26);
+   showHint('This here is peef room, we only peef here, gotta go down to qu33phyard to qu33ph');}
+  if(t>14){V63.refuse=null;}
+}
+
+/* ---- Qu33phyard: 2-story bar, balcony, exact counter, Mini upstairs ---- */
+function v63CounterCopy(g,cx,cz,Wd){
+ /* exact copy of the Peef Room counter side (same dims/colors/AC/dot) */
+ const kx=cx+19.26,wx=cx+Wd/2-1.15;
+ frBox(g,wx+.18,3.7,cz-.9,.36,7.4,17.8,0xe3dbcd,0,false);
+ for(let i=0;i<9;i++)frBox(g,wx-.01,3.7,cz-9.2+i*2.05,.03,7.4,.035,0xcabfa9,0,false);
+ for(const ty of[1.85,3.7,5.55])frBox(g,wx-.01,ty,cz-.9,.03,.035,17.8,0xcabfa9,0,false);
+ frBox(g,wx-.12,4.45,cz-6.25,.16,4.9,6.3,0xc9beb0,0,false);
+ for(let i=0;i<46;i++)
+  frBox(g,wx-.22,2.12+i*.105,cz-6.25,.04,.035,6.3,i%2?0xb3a695:0xd8cec0,0,false);
+ frBox(g,wx-.12,6.98,cz-6.25,.2,.22,6.5,0xe9e2d4,0,false);
+ const treeTex=canvasTex(512,320,(gg,w,h)=>{
+  gg.fillStyle='#8fb573';gg.fillRect(0,0,w,h);
+  gg.fillStyle='#9aa0a4';gg.fillRect(0,h*.42,w,h*.2);
+  gg.fillStyle='#f2f2f2';gg.fillRect(0,h*.42,w,4);gg.fillRect(0,h*.62-4,w,4);
+  gg.fillStyle='#f2c531';for(let x=8;x<w;x+=46)gg.fillRect(x,h*.515,26,4);
+  for(let i=0;i<130;i++){const x=(i*53)%w,y=(i*37)%h;
+   if(y>h*.4&&y<h*.64)continue;
+   gg.fillStyle=i%3?'#4a7d3a':'#639a4e';
+   gg.beginPath();gg.arc(x,y,13+(i%5)*6,0,7);gg.fill();}
+  gg.fillStyle='#3d6b32';for(let x=10;x<w;x+=34)gg.fillRect(x,h*.66,24,h*.1);});
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(5.7,4.9),
+  new THREE.MeshBasicMaterial({map:treeTex}));
+ win.position.set(wx-.14,4.45,cz+2.6);win.rotation.y=-Math.PI/2;g.add(win);
+ for(const fz of[cz-.35,cz+1.62,cz+3.58,cz+5.55])
+  frBox(g,wx-.2,4.45,fz,.16,5.1,.24,0x101216,0,false);
+ for(const fy of[2.02,3.65,5.28,6.92])
+  frBox(g,wx-.2,fy,cz+2.6,.16,.24,6.1,0x101216,0,false);
+ frBox(g,wx-.45,1.93,cz-6.25,.85,.14,6.5,0x101216,0,false);
+ frBox(g,wx-.45,1.93,cz+2.6,.85,.14,6.1,0x101216,0,false);
+ frBox(g,kx,.85,cz-2.3,2.7,1.7,14.6,0x2e5247);
+ for(const dz of[-6.4,-4.1,-1.8,2.9]){
+  frBox(g,kx-1.37,.85,cz+dz,.05,1.5,2.1,0x355e51,0,false);
+  frBox(g,kx-1.43,1.25,cz+dz+.82,.05,.34,.06,0xc8ccd2,0,false);}
+ frBox(g,kx-1.34,.85,cz+.55,.1,1.5,2.5,0x16302a,0,false);
+ frBox(g,kx-1.28,.85,cz+.55,.34,.06,2.5,0x2e5247,0,false);
+ frBox(g,kx,1.79,cz-2.3,3.15,.18,14.8,0xf2f0ea,0,false);
+ frBox(g,kx-1.6,1.73,cz-2.3,.06,.1,14.8,0xd9d5c9,0,false);
+ frBox(g,kx-1.37,.85,cz+4.35,.05,1.5,1.1,0x355e51,0,false);
+ frBox(g,kx-1.43,1.25,cz+4.75,.05,.34,.06,0xc8ccd2,0,false);
+ frBox(g,kx,.85,cz+5.05,2.72,1.7,.08,0x2e5247,0,false);
+ frBox(g,kx-1.38,.85,cz+5.05,.06,1.7,.1,0x16302a,0,false);
+ frBox(g,kx-1.3,.07,cz-2.3,.14,.14,14.6,0x16302a,0,false);
+ frBox(g,kx+.05,1.885,cz+2.4,2.4,.03,4.95,0x8a755c,0,false);
+ frBox(g,kx+.05,1.895,cz+2.4,2.28,.03,4.8,0xbfae97,0,false);
+ frBox(g,kx-.72,1.905,cz+2.4,.68,.025,4.45,0x9a8668,0,false);
+ for(let gr=0;gr<5;gr++)for(let i=0;i<8;i++)
+  frBox(g,kx-.99+i*.078,1.92,cz+.62+gr*.89,.038,.014,.66,0x2e2620,0,false);
+ for(let gr=0;gr<6;gr++)
+  frBox(g,kx-.72,1.922,cz+.24+gr*.89,.68,.016,.1,0xbfae97,0,false);
+ v63Solid(kx,cz-2.3,1.6,7.4,1.9);
+ frBox(g,kx,1.895,cz-7.1,2.9,.015,.12,0xc22e1f,0,false);
+ frBox(g,kx,1.895,cz+1.3,2.9,.015,.12,0x8a6a2e,0,false);
+ frBox(g,kx,1.895,cz+4.6,2.9,.015,.12,0x2f7bff,0,false);
+ frBox(g,wx-.45,2.02,cz-8.75,.62,.035,.98,0xffffff,0,false);
+ const dot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.02,24),
+  new THREE.MeshBasicMaterial({color:0xd62f26}));
+ dot.position.set(wx-.45,2.045,cz-8.75);g.add(dot);
+ frBox(g,kx-.35,2.8,cz-10.55,2.6,5.6,1.7,0x2e5247);
+ for(const[dy,dh]of[[4.95,1.1],[3.85,1.0],[1.55,1.15],[.5,.95]]){
+  frBox(g,kx-1.68,dy,cz-10.55,.06,dh,1.5,0x355e51,0,false);
+  frBox(g,kx-1.74,dy,cz-9.95,.06,.3,.07,0xc8ccd2,0,false);}
+ frBox(g,kx-1.66,2.72,cz-10.55,.08,1.15,1.5,0x16302a,0,false);
+ frBox(g,kx-1.6,2.18,cz-10.55,.3,.07,1.5,0x2e5247,0,false);
+ frBox(g,kx-.35,5.68,cz-10.55,2.75,.16,1.85,0x24453b,0,false);
+ v63Solid(kx-.35,cz-10.55,1.35,.9,5.7);
+ return{kx,wx};
+}
+(function v63Yard(){
+ const{cx,cz,Wd,Dp}=V63.yard;const g=new THREE.Group();scene.add(g);
+ const H=15,wall=0x5a3a2e,accent=0x14532d;
+ frBox(g,cx,.09,cz,Wd,.18,Dp,0x3a2a1e,0,false);
+ v63Solid(cx,cz,Wd/2,Dp/2,.2);
+ /* south door wall (faces avenue) */
+ const segW=(Wd-4.8)/2;
+ for(const sgn of[-1,1]){const wx2=cx+sgn*(2.4+segW/2);
+  frBox(g,wx2,H/2,cz+Dp/2-.4,segW,H,.8,wall);
+  v63Solid(wx2,cz+Dp/2-.4,segW/2,.4,H);}
+ frBox(g,cx,(3.4+H)/2,cz+Dp/2-.4,4.8,H-3.4,.8,wall);
+ v63Solid(cx,cz+Dp/2-.4,2.4,.4,H,3.4);
+ frBox(g,cx,H/2,cz-Dp/2+.4,Wd,H,.8,wall);v63Solid(cx,cz-Dp/2+.4,Wd/2,.4,H);
+ for(const sgn of[-1,1]){frBox(g,cx+sgn*(Wd/2-.4),H/2,cz,.8,H,Dp,wall);
+  v63Solid(cx+sgn*(Wd/2-.4),cz,.4,Dp/2,H);}
+ frBox(g,cx,H+.25,cz,Wd+1,.5,Dp+1,accent);v63Solid(cx,cz,Wd/2,Dp/2,H+.5,H-1.6);
+ /* outside sign: Qu33ph logo with "yard" under it */
+ const logo=new THREE.Mesh(new THREE.PlaneGeometry(9,9),
+  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=63'),
+   transparent:true}));
+ logo.position.set(cx,12.7,cz+Dp/2+.55);logo.scale.setScalar(.78);g.add(logo);
+ frSign(g,'yard','#ffd23e',cx,6.1,cz+Dp/2+6.35,10,0); /* on balcony front, under logo */
+ /* upstairs floor + balcony overlooking the city (south) */
+ const F2=7.6;
+ frBox(g,cx-5.5,F2-.25,cz-2,Wd-12,.5,Dp-5,0x6a4a2e,0,false); /* open well over counter */
+ v63Solid(cx-5.5,cz-2,(Wd-12)/2,(Dp-5)/2,F2,5.9);
+ frBox(g,cx+16,F2-.25,cz-14.5,11,.5,4,0x6a4a2e,0,false);
+ v63Solid(cx+16,cz-14.5,5.5,2,F2,5.9);
+ frBox(g,cx,F2-.25,cz+Dp/2+3,Wd-4,.5,6.4,0x6a4a2e,0,false); /* balcony deck */
+ v63Solid(cx,cz+Dp/2+3,(Wd-4)/2,3.2,F2,5.9);
+ for(let x=cx-19;x<=cx+19;x+=2.4)frBox(g,x,F2+.65,cz+Dp/2+6,.16,1.3,.16,0x2b2f36,0,false);
+ frBox(g,cx,F2+1.35,cz+Dp/2+6,Wd-4,.2,.2,0xc9971c,0,false);
+ for(const sx of[-1,1]){frBox(g,cx+sx*(Wd/2-2.1),F2+1.35,cz+Dp/2+3,.2,.2,6.4,0xc9971c,0,false);
+  frCyl(g,cx+sx*(Wd/2-2.4),F2/2,cz+Dp/2+5.6,.22,F2,0x3a2a1e,8);}
+ /* balcony door opening in south wall upstairs: visual frame */
+ frBox(g,cx,F2+2.2,cz+Dp/2-.35,6,4.4,.2,0x9fd4e8,0,false);
+ /* stairs west inside, ground -> upstairs */
+ for(let i=0;i<14;i++){const t=i/13,y=.2+(F2-.2)*t,z=cz+11-22*t;
+  frBox(g,cx-18.5,y-.25,z,5,.5,2.0,0x8a6a44,0,false);
+  v63Solid(cx-18.5,z,2.5,1.0,y,y-2.2);}
+ /* interior very different: brick/teal, stage west, booths, string lights */
+ frBox(g,cx-14,.7,cz-12,14,1.4,7,0x241a3a);v63Solid(cx-14,cz-12,7,3.5,1.4);
+ frSign(g,'LIVE AT THE YARD','#3ec9b8',cx-14,5.4,cz-15.4,13,0);
+ for(let i=0;i<5;i++){const bx=cx-14+i*6.5;
+  frBox(g,bx,.55,cz+11,4.6,1.1,2.2,0x7a1a3a,0,false);
+  frCyl(g,bx,.75,cz+8.6,1.1,1.5,0xf2f0e8,12);}
+ for(let i=0;i<16;i++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),
+   new THREE.MeshBasicMaterial({color:[0xffd23e,0xff2e88,0x3ec9b8][i%3]}));
+  bulb.position.set(cx-18+i*2.4,6.9-Math.sin(i/15*Math.PI)*.8,cz+4);g.add(bulb);}
+ const glow=new THREE.PointLight(0xffc98a,180,55,1.7);
+ glow.position.set(cx,6,cz);g.add(glow);
+ const glow2=new THREE.PointLight(0x9fd4ff,140,50,1.7);
+ glow2.position.set(cx,F2+5,cz);g.add(glow2);
+ /* exact counter copy, east side */
+ V63.counter=v63CounterCopy(g,cx,cz,Wd);
+ /* upstairs: 3 Mini Qu33ph tables in a line */
+ V63.miniTables=[];
+ const fieldTex=v63Tex('adventures3d/mini-field.png?v=63');
+ [-11,0,11].forEach((ox,ti)=>{
+  const tx=cx+ox,tz=cz-1,ty=F2+1.05;
+  frBox(g,tx,ty-.55,tz,3.6,1.1,13.4,0x4a2e1a,0,false);
+  const top=new THREE.Mesh(new THREE.PlaneGeometry(3.2,12.8),
+   new THREE.MeshStandardMaterial({map:fieldTex,roughness:.4}));
+  top.rotation.x=-Math.PI/2;top.rotation.z=Math.PI;
+  top.position.set(tx,ty+.02,tz);top.receiveShadow=true;g.add(top);
+  frBox(g,tx,ty+.05,tz,3.3,.05,.12,0xd62f26,0,false); /* seam / destiny line */
+  for(const sx of[-1.7,1.7])frBox(g,tx+sx,ty+.18,tz,.14,.36,13.2,0x2b2f36,0,false);
+  frBox(g,tx,ty+.5,tz-6.7,3.6,1.0,.3,0x8a4a3a,0,false); /* far wall */
+  /* mega case between chairs */
+  frBox(g,tx,ty+.16,tz-3.07,.48,.32,.58,0xf2f0e8,0,false);
+  v63Solid(tx,tz,1.8,6.7,ty,F2);
+  V63.miniTables.push({x:tx,z:tz,y:ty});
+ });
+ frSign(g,'MINI QU33PH','#ffd23e',cx,F2+6.2,cz-15.4,16,0);
+ /* yard marker on map */
+ FR.markers.push({id:'yard_0',col:'blue',x:cx,z:cz+19,y:1.4,phase:.7});
+})();
+
+/* ---- Mini Qu33ph: exact original rules/physics (mini.html) ---- */
+const MINI_COLS={green:0x5aa74c,pink:0xdd5c66,yellow:0xd3ba0c,blue:0x106094};
+function v63MiniMarker(col){
+ const g=new THREE.Group();
+ const tex=v63Tex('adventures3d/mini-'+col+'.png?v=63');
+ const mat=new THREE.MeshStandardMaterial({color:MINI_COLS[col],roughness:.18,
+  metalness:.05,transparent:true,opacity:.92});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.5,16),mat);
+ body.rotation.x=Math.PI/2;body.position.z=.08;body.castShadow=true;g.add(body);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.2,16),mat);
+ cap.rotation.x=Math.PI/2;cap.position.z=-.26;g.add(cap);
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(.15,.42),
+  new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+ label.rotation.x=-Math.PI/2;label.position.set(0,.088,.02);g.add(label);
+ g.visible=false;scene.add(g);return g;
+}
+function v63MiniStart(){
+ const T=V63.miniTables[1];
+ const M=V63.mini={table:T,score:0,turn:1,turnPts:0,tLeft:60,sudden:false,
+  markers:[],order:[],idx:0,live:null,aimU:.5,pause:0,over:false,meshes:{}};
+ for(const c of['green','pink','yellow','blue'])
+  if(!M.meshes[c])M.meshes[c]=v63MiniMarker(c);
+ v63MiniTurn();
+ PEEF.game='mini';document.body.classList.add('peefgame');
+ peefHud('🖊️ MINI QU33PH · 60.0 · 0 pts · TURN 1');
+ showHint('MINI QU33PH — flick UP to throw. Blue always goes last!');
+}
+function v63MiniTurn(){
+ const M=V63.mini;M.markers=[];M.live=null;M.idx=0;M.turnPts=0;
+ const three=['green','pink','yellow'];
+ for(let i=three.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;
+  [three[i],three[j]]=[three[j],three[i]];}
+ M.order=three.concat(['blue']);
+ for(const c in M.meshes)M.meshes[c].visible=false;
+}
+function v63MiniLaunch(pw,aim){
+ const M=V63.mini;if(!M||M.live||M.idx>=M.order.length||M.over)return;
+ const col=M.order[M.idx];
+ const p=Math.max(.06,Math.min(1,pw||0)),a=Math.max(-1,Math.min(1,aim||0));
+ const m={col,u:M.aimU,v:.02,du:a*.52*(.5+p)+(Math.random()-.5)*.05,
+  dv:.55+p*1.52,rot:(Math.random()-.5)*.5,spin:(Math.random()-.5)*7*(.4+p),
+  off:false,cap:true,hitByBlue:false};
+ M.markers.push(m);M.live=m;M.idx++;
+ M.meshes[col].visible=true;
+}
+function v63MiniFell(m,byBlue){
+ const M=V63.mini;m.off=true;
+ let d=0;
+ if(M.sudden)d=m.v>.5?10:6;
+ else if(m.col==='blue')d=m.v<.5?10:0;
+ else d=m.v<.5?50:0;
+ if(byBlue)d+=6;
+ popup('PEEF','#ff2222',50,34);
+ if(d>0){M.turnPts-=d;popup('-'+d+(byBlue?' KNOCKED OFF':''),'#ff2222',50,42);}
+ M.meshes[m.col].visible=false;
+}
+function v63MiniCap(m){
+ if(!m.cap)return;m.cap=false;
+ const d=m.col==='blue'?6:3;V63.mini.turnPts-=d;
+ popup('-'+d+' CAP OFF','#ffa04d',50,42);
+}
+function v63MiniScore(){
+ const M=V63.mini,on=M.markers.filter(m=>!m.off);
+ const RAD=.115*.42,TOUCH_R=RAD*2.6;
+ const touch=(a,b)=>Math.hypot(a.u-b.u,(a.v-b.v)*3.2)<TOUCH_R;
+ const par=on.map((_,i)=>i);const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
+ let pairs=0,bluePairs=0;
+ for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++){
+  if(!touch(on[i],on[j]))continue;pairs++;
+  if(on[i].col==='blue'||on[j].col==='blue')bluePairs++;
+  const a=find(i),b=find(j);if(a!==b)par[a]=b;}
+ const groups={};on.forEach((m,i)=>{(groups[find(i)]=groups[find(i)]||[]).push(m)});
+ const sizes=Object.values(groups).map(gr=>gr.length);
+ let pts=0;
+ if(M.sudden){pts+=pairs*6+bluePairs*10;
+  for(const n of sizes){if(n===3)pts+=15;if(n===4)pts+=20;}}
+ else{pts+=pairs+bluePairs*3;
+  for(const n of sizes){if(n===3)pts+=5;if(n===4)pts+=10;}}
+ let mega=0;
+ for(const m of on)if(Math.abs(m.u-.5)<.075&&Math.abs(m.v-.74)<.0225)mega++;
+ if(mega){pts+=mega*30;popup('MEGA QU33PH +'+(mega*30),'#ffd23e',50,30);}
+ return pts;
+}
+function v63MiniEndTurn(){
+ const M=V63.mini;M.turnPts+=v63MiniScore();
+ let extra=false;
+ if(M.turnPts>=33){M.turnPts+=10;extra=true;}
+ M.score+=M.turnPts;
+ popup((M.turnPts>=0?'+':'')+M.turnPts+' TURN '+M.turn,
+  M.turnPts>=0?'#ffd700':'#ff6b6b',50,36);
+ if(extra)popup('33+ — EXTRA TURN +10','#8affea',50,44);
+ if(!extra)M.turn++;
+ M.pause=.45;
+}
+function v63MiniStep(dt){
+ const M=V63.mini;if(!M)return;
+ if(!M.over){
+  M.tLeft-=dt;
+  if(!M.sudden&&M.tLeft<=12){M.sudden=true;popup('SUDDEN DEATH','#ff5a5a',50,32);}
+  if(M.tLeft<=0){M.tLeft=0;M.over=true;
+   let best=0;try{best=parseInt(localStorage.getItem('qu33phMiniBest')||'0',10)||0}catch(e){}
+   if(M.score>best){best=M.score;try{localStorage.setItem('qu33phMiniBest',best)}catch(e){}}
+   const coins=Math.max(0,Math.floor(M.score/10));
+   if(coins>0)frAward(coins,'MINI QU33PH','#ffd23e','mini');
+   popup('TIME UP · '+M.score+' PTS','#ffd23e',50,34);
+   showHint('MINI QU33PH — '+M.score+' points · best '+best+' · '+coins+' coins. Exit and play again!');}
+ }
+ const RAD=.115*.42,drag=Math.exp(-2.15*dt);let moving=false;
+ const chairs=M.sudden?[{u:.5,v:.62,w:.17,h:.045},{u:.5,v:.86,w:.17,h:.045}]:[];
+ for(const m of M.markers){
+  if(m.off)continue;
+  m.u+=m.du*dt;m.v+=m.dv*dt;
+  m.rot+=m.spin*dt;m.spin*=Math.exp(-2.6*dt);
+  m.du*=drag;m.dv*=drag;
+  if(Math.abs(m.du)+Math.abs(m.dv)<.045){m.du=0;m.dv=0;m.spin*=.7}else moving=true;
+  for(const ch of chairs){
+   if(Math.abs(m.u-ch.u)<ch.w/2+RAD&&Math.abs(m.v-ch.v)<ch.h/2+RAD){
+    const push=m.u<ch.u?-1:1;
+    m.u=ch.u+push*(ch.w/2+RAD);m.du=Math.abs(m.du)*push*.55;m.spin+=push*4;
+    if(Math.abs(m.dv)>1.1)v63MiniCap(m);}}
+  if(m.v>1-RAD){m.v=1-RAD;
+   if(m.dv>0){m.dv=-m.dv*.42;m.spin+=(Math.random()-.5)*3-m.du*1.5;
+    if(Math.abs(m.dv)>1.35)v63MiniCap(m);}}
+  if(m.u<-.02||m.u>1.02){v63MiniFell(m,!!m.hitByBlue);
+   if(m===M.live)M.live=null;}
+ }
+ for(let i=0;i<M.markers.length;i++)for(let j=i+1;j<M.markers.length;j++){
+  const a=M.markers[i],b=M.markers[j];if(a.off||b.off)continue;
+  const dx=a.u-b.u,dy=(a.v-b.v)*4,d=Math.hypot(dx,dy);
+  if(d>=RAD*2||d<1e-6)continue;
+  const nx=dx/d,ny=dy/d,ov=(RAD*2-d)/2;
+  a.u+=nx*ov;a.v+=ny*ov/4;b.u-=nx*ov;b.v-=ny*ov/4;
+  const sep=(a.du-b.du)*nx+(a.dv-b.dv)*4*ny;
+  if(sep<0){const imp=sep*.86;
+   a.du-=imp*nx;a.dv-=imp*ny/4;b.du+=imp*nx;b.dv+=imp*ny/4;
+   a.spin+=(Math.random()-.5)*7;b.spin+=(Math.random()-.5)*7;
+   if(Math.abs(sep)>1.5){if(Math.random()<.3)v63MiniCap(a);
+    if(Math.random()<.3)v63MiniCap(b);}
+   if(a.col==='blue')b.hitByBlue=true;
+   if(b.col==='blue')a.hitByBlue=true;
+   moving=true;}
+ }
+ if(M.live&&!moving)M.live=null;
+ if(M.pause>0){M.pause-=dt;if(M.pause<=0&&!M.over)v63MiniTurn();}
+ else if(!M.live&&M.idx>=M.order.length&&!moving&&!M.over&&M.markers.length
+   &&!M.markers.__scored){M.markers.__scored=true;v63MiniEndTurn();}
+ /* place meshes: u across table, v along (south near -> north far) */
+ const T=M.table;
+ for(const m of M.markers){if(m.off)continue;const mesh=M.meshes[m.col];
+  mesh.visible=true;
+  mesh.position.set(T.x+(m.u-.5)*3.2,T.y+.1,T.z+6.4-m.v*12.8);
+  mesh.rotation.set(0,m.rot,0);}
+ if(!M.live&&M.idx<M.order.length&&M.pause<=0&&!M.over){
+  const col=M.order[M.idx],mesh=M.meshes[col];
+  mesh.visible=true;
+  mesh.position.set(T.x+(M.aimU-.5)*3.2,T.y+.1,T.z+6.4-.02*12.8);
+  mesh.rotation.set(0,0,0);}
+ peefPlaceChar(selChar,T.x,T.z+8.6,0,7.6);
+ const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
+ peefHud('🖊️ MINI QU33PH · '+M.tLeft.toFixed(1)+(M.sudden?' SD':'')+
+  ' · '+M.score+' pts · TURN '+M.turn);
+ const cp=innerWidth<innerHeight?[T.x,T.y+4.6,T.z+11.8]:[T.x,T.y+4.0,T.z+11.2];
+ const cl=[T.x,T.y,T.z-2];
+ camPos.lerp(new THREE.Vector3(...cp),Math.min(1,dt*4));
+ camera.position.copy(camPos);
+ camLook.lerp(new THREE.Vector3(...cl),Math.min(1,dt*5));
+ camera.lookAt(camLook);
+}
+
+/* ---- Qu33phyard original counter game (same rules, yard counter) ---- */
+function v63YardStart(){
+ const{cx,cz}=V63.yard,kx=cx+19.26;
+ V63.yardGame={markers:[],idx:0,score:0,round:1,t:30,sd:false,over:false,
+  colors:[0x1fae4e,0xd62f26,0x2456d6],names:['GREEN','RED','BLUE'],flying:null};
+ if(!V63.yardMeshes)V63.yardMeshes=V63.yardGame.colors.map(c=>peefMarkerMesh(c));
+ for(const m of V63.yardMeshes)m.visible=false;
+ if(!V63.yardChair){const ch=new THREE.Group();scene.add(ch);
+  frBox(ch,0,.08,0,1.5,.16,1.2,0xa63a26,0,false);
+  const back=frBox(ch,0,.55,-.75,1.6,1.1,.16,0xa63a26,0,false);back.rotation.x=-.45;
+  ch.position.set(kx-.28,1.9,cz-6.8);ch.visible=false;V63.yardChair=ch;}
+ V63.yardChair.visible=false;
+ PEEF.game='yard';document.body.classList.add('peefgame');
+ peefHud('🖊️ QU33PH · Round 1 · GREEN to throw');
+ showHint('QU33PH at the Qu33phyard — swipe UP the counter: GREEN, then RED, then BLUE!');
+}
+function v63YardThrow(dx,dy){
+ const Y=V63.yardGame;if(!Y||Y.idx>=3||Y.flying||Y.over)return;
+ const{cx,cz}=V63.yard,kx=cx+19.26;
+ const mesh=V63.yardMeshes[Y.idx];mesh.visible=true;
+ const p=Math.min(1,Math.max(.15,-dy/460));
+ Y.flying={t:0,mesh,x:kx,z:cz+5.6,vx:dx/60,vz:-(3.5+p*7.5)};
+ mesh.position.set(kx,2.15,cz+5.6);
+}
+function v63YardStep(dt){
+ const Y=V63.yardGame;if(!Y)return;
+ const{cx,cz}=V63.yard,kx=cx+19.26;
+ if(!Y.over){Y.t-=dt;
+  if(Y.t<=0){if(!Y.sd){Y.sd=true;Y.t=15;V63.yardChair.visible=true;
+     popup('SUDDEN DEATH!','#ff3b45',50,34);
+     showHint('SUDDEN DEATH — the red chair is on the counter! 15 seconds!');}
+   else{Y.over=true;popup('TIME!','#ffd23e',50,34);
+    showHint('TIME! Total '+Y.score+' — exit and play again.');}}}
+ if(Y.flying){const f=Y.flying;f.t+=dt;
+  const k=Math.min(1,f.t/.45);
+  f.mesh.position.set(kx,2.15+(2.02-2.15)*k+Math.sin(k*Math.PI)*.7,
+   (cz+5.6)+(cz+2.5-(cz+5.6))*k);
+  if(k>=1){Y.markers.push({x:kx,z:cz+2.5,vx:f.vx,vz:f.vz,stopped:false,mesh:f.mesh});
+   Y.idx++;Y.flying=null;
+   peefHud('🖊️ QU33PH · Round '+Y.round+' · '+
+    (Y.idx<3?Y.names[Y.idx]+' to throw':'scoring…'));}}
+ let moving=false;
+ for(const m of Y.markers){if(m.stopped)continue;moving=true;
+  m.x+=m.vx*dt;m.z+=m.vz*dt;const fr=Math.pow(.25,dt);m.vx*=fr;m.vz*=fr;
+  if(m.x<kx-.75){m.x=kx-.75;m.vx=Math.abs(m.vx)*.7}
+  if(m.x>kx+.75){m.x=kx+.75;m.vx=-Math.abs(m.vx)*.7}
+  if(m.z<cz-8.2){m.z=cz-8.2;m.vz=Math.abs(m.vz)*.55}
+  if(m.z>cz+4.6){m.z=cz+4.6;m.vz=-Math.abs(m.vz)*.55}
+  const dx=m.x-(kx-.28),dz=m.z-(cz-6.8),d=Y.sd?Math.hypot(dx,dz):99;
+  if(d<.95&&d>0){m.x=kx-.28+dx/d*.95;m.z=cz-6.8+dz/d*.95;
+   const dot=m.vx*dx/d+m.vz*dz/d;
+   if(dot<0){m.vx-=1.7*dot*dx/d;m.vz-=1.7*dot*dz/d}}
+  for(const n of Y.markers){if(n===m)continue;
+   let ddx=m.x-n.x,ddz=m.z-n.z;const dd=Math.hypot(ddx,ddz);
+   if(dd>0&&dd<.62){ddx/=dd;ddz/=dd;m.x=n.x+ddx*.62;m.z=n.z+ddz*.62;
+    const dot=(m.vx-n.vx)*ddx+(m.vz-n.vz)*ddz;
+    if(dot<0){m.vx-=dot*ddx;m.vz-=dot*ddz;n.vx+=dot*ddx;n.vz+=dot*ddz;n.stopped=false}}}
+  if(Math.hypot(m.vx,m.vz)<.22){m.vx=m.vz=0;m.stopped=true}
+  m.mesh.position.set(m.x,2.02,m.z);
+  m.mesh.rotation.y=Math.atan2(m.vx,m.vz||-.001);}
+ if(Y.idx>=3&&!moving&&!Y.flying&&!Y.scored&&!Y.over){
+  Y.scored=true;const[g,r,b]=Y.markers;
+  const touch=(a,c)=>Math.hypot(a.x-c.x,a.z-c.z)<.85;
+  let pts=0;const gr=touch(g,r),rb=touch(r,b),gb=touch(g,b);
+  if(gr&&rb&&gb)pts=3;else if(rb||gb)pts=2;else if(gr)pts=.5;
+  Y.score+=pts;
+  popup(pts>=3?'QU33PH! +3':pts>0?'PEEF! +'+pts:'NO TOUCH','#ffd23e',50,38);
+  if(pts>0)frAward(Math.round(pts*2),'QU33PH','#ffd23e','counter');
+  showHint('Round '+Y.round+': +'+pts+' · total '+Y.score+' — swipe for round '+(Y.round+1));
+  Y.idx=0;Y.markers=[];Y.round++;Y.scored=false;
+  setTimeout(()=>{for(const m of V63.yardMeshes||[])m.visible=false},1600);}
+ peefPlaceChar(selChar,kx,cz+6.0,0);
+ const cpu=playerCache[peefCpuId()];if(cpu)cpu.walkerGroup.visible=false;
+ const cp=innerWidth<innerHeight?[kx-1.2,9.8,cz+13.8]:[kx-2.5,9.2,cz+13.2];
+ const cl=[kx,.7,cz-1.8];
+ camPos.lerp(new THREE.Vector3(...cp),Math.min(1,dt*4));
+ camera.position.copy(camPos);
+ camLook.lerp(new THREE.Vector3(...cl),Math.min(1,dt*5));
+ camera.lookAt(camLook);
+}
+
+/* ---- wiring: prompts, check-in, game step routing, input ---- */
+(function v63Wire(){
+ const origStart=peefStart;
+ peefStart=function(game,set){
+  if(game==='mini')return v63MiniStart();
+  if(game==='yard')return v63YardStart();
+  return origStart(game,set);
+ };
+ const origStep=peefGameStep;
+ peefGameStep=function(dt){
+  if(PEEF.game==='mini')return v63MiniStep(dt);
+  if(PEEF.game==='yard')return v63YardStep(dt);
+  return origStep(dt);
+ };
+ const origExit=peefExit;
+ peefExit=function(){
+  if(PEEF.game==='mini'||PEEF.game==='yard'){
+   if(V63.mini)for(const c in V63.mini.meshes)V63.mini.meshes[c].visible=false;
+   for(const m of V63.yardMeshes||[])m.visible=false;
+   if(V63.yardChair)V63.yardChair.visible=false;
+   PEEF.game=null;document.body.classList.remove('peefgame');peefHud('');
+   showHint('Back in the QU33PHYARD — counter downstairs, Mini Qu33ph upstairs!');
+   return;}
+  return origExit();
+ };
+ /* check-in / yard / mini / board prompt buttons */
+ const mkBtn=(id,txt,fn)=>{
+  let b=document.getElementById(id);
+  if(!b){b=document.createElement('button');b.id=id;b.textContent=txt;
+   b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:118px;'+
+    'z-index:30;display:none;padding:14px 22px;border-radius:999px;border:3px solid #fff;'+
+    'background:linear-gradient(180deg,#3c3c3c,#000);color:#fff;font-weight:900;'+
+    'letter-spacing:1px;font-size:15px;cursor:pointer';
+   document.body.appendChild(b);}
+  b.onclick=fn;return b;};
+ const checkBtn=mkBtn('checkinBtn','🎳 LANE CHECK-IN',()=>{
+  const el=document.getElementById('checkinPrompt');
+  if(el)el.classList.add('show');});
+ const yardBtn=mkBtn('yardBtn','🖊️ PLAY QU33PH',()=>peefStart('yard'));
+ const miniBtn=mkBtn('miniBtn','🖊️ PLAY MINI QU33PH',()=>peefStart('mini'));
+ const boardBtn=mkBtn('boardBtn','🛹 BOARD: BLUE — TAP TO CHANGE',v63BoardCycle);
+ /* check-in picker */
+ if(!document.getElementById('checkinPrompt')){
+  const el=document.createElement('div');el.id='checkinPrompt';
+  el.className='peefPromptLike';
+  el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);'+
+   'z-index:40;display:none;flex-direction:column;gap:10px;padding:20px;'+
+   'background:rgba(5,5,16,.95);border:3px solid #ffd23e;border-radius:18px;'+
+   'min-width:min(320px,86vw);text-align:center';
+  el.innerHTML='<h2 style="margin:0;color:#ffd23e;letter-spacing:2px">LANE CHECK-IN</h2>'+
+   '<div style="color:#aaa;font-size:12px;letter-spacing:2px">PICK YOUR LANES</div>'+
+   [['mini','🖊️ MINI','contained mini machines'],['normal','🎳 NORMAL','6-lane alley'],
+    ['mega','💥 MEGA','100 pins']].map(([k,t,d])=>
+    '<button data-set="'+k+'" style="padding:13px;border-radius:12px;border:2px solid #fff;'+
+    'background:linear-gradient(180deg,#3c3c3c,#000);color:#fff;font-weight:900;'+
+    'font-size:16px;cursor:pointer">'+t+'<div style="font-size:11px;color:#bbb">'+d+'</div></button>').join('')+
+   '<button data-set="" style="padding:8px;border-radius:10px;border:1px solid #666;'+
+   'background:#111;color:#ccc;cursor:pointer">CLOSE</button>';
+  document.body.appendChild(el);
+  const style=document.createElement('style');
+  style.textContent='#checkinPrompt.show{display:flex!important}';
+  document.head.appendChild(style);
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   el.classList.remove('show');
+   if(b.dataset.set)peefStart('bowling',b.dataset.set);});
+ }
+ /* prompt visibility in the walk loop */
+ FR.anims.push(()=>{
+  const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z,py=FR.walk.on?FR.walk.y:FR.y;
+  const free=FR.active&&FR.walk.on&&!PEEF.game;
+  checkBtn.style.display=(free&&Math.hypot(px+22,pz-1040)<12)?'block':'none';
+  yardBtn.style.display=(free&&Math.hypot(px-(V63.yard.cx+19.4),pz-(V63.yard.cz+1))<7.5&&py<4)?'block':'none';
+  miniBtn.style.display=(free&&Math.hypot(px-V63.yard.cx,pz-(V63.yard.cz+7))<8&&py>6)?'block':'none';
+  boardBtn.style.display=(free&&Math.hypot(px+6,pz-1118)<9&&pz>1100)?'block':'none';
+ });
+ /* swipe input for mini + yard */
+ let sx=0,sy=0,st=0,down=false;
+ addEventListener('pointerdown',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('button'))return;
+  sx=e.clientX;sy=e.clientY;st=performance.now();down=true;});
+ addEventListener('pointermove',e=>{
+  if(!down||PEEF.game!=='mini'||!V63.mini)return;
+  V63.mini.aimU=Math.max(.08,Math.min(.92,.5+(e.clientX-sx)/innerWidth*1.2));});
+ addEventListener('pointerup',e=>{
+  if(!down)return;down=false;
+  const dx=e.clientX-sx,dy=e.clientY-sy,dtMs=Math.max(30,performance.now()-st);
+  if(PEEF.game==='yard'){if(Math.hypot(dx,dy)>=24)v63YardThrow(dx,dy);return;}
+  if(PEEF.game!=='mini'||!V63.mini)return;
+  if(dy>-24)return; /* flick UP only, like the original */
+  const power=Math.max(.06,Math.min(1,(-dy/520)*(260/dtMs)+.12));
+  const aim=Math.max(-1,Math.min(1,dx/(innerWidth*.32)));
+  v63MiniLaunch(power,aim);
+ });
+})();
+window.__v63={V63,v63MiniStart,v63YardStart,v63Refuse,v63BoardCycle,
+ mini:()=>V63.mini,yard:()=>V63.yardGame};
+
 window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  groundH,wallAt,verticalPieces,endRun,
  jump:()=>{input.jump=true;setTimeout(()=>input.jump=false,120)},
@@ -8984,7 +9730,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  frSaveNow:()=>frSave(true),frToggleCar,frCineEnter,frCineExit,frCineSetT:v=>{FR.cine.t=v},peef:()=>({game:PEEF.game,phase:PEEF.phase,turn:PEEF.turn,scoreYou:PEEF.scoreYou,scoreCpu:PEEF.scoreCpu,throws:PEEF.throws,score:PEEF.score,orig:{idx:PEEF.orig.idx,score:PEEF.orig.score,round:PEEF.orig.round},jump:{mode:PEEF.jump.mode,phase:PEEF.jump.phase,sel:PEEF.jump.sel,score:PEEF.jump.score,over:PEEF.jump.over,x:PEEF.jump.x,y:PEEF.jump.y,coins:PEEF.jump.coins,plats:PEEF.jump.plats.length,held:{...PEEF.jump.held}},balls:PEEF.balls.filter(b=>b.active).length,
   cueYou:PEEF.cueYou&&{x:PEEF.cueYou.x,z:PEEF.cueYou.z,thrown:PEEF.cueYou.thrown,active:PEEF.cueYou.active},
   cueCpu:PEEF.cueCpu&&{x:PEEF.cueCpu.x,z:PEEF.cueCpu.z,thrown:PEEF.cueCpu.thrown,active:PEEF.cueCpu.active},
-  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{set:PEEF.bowlSet,throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,total:(BOWL_SETS[PEEF.bowlSet||'normal']||{}).count,aim:PEEF.bowl.aim,frame:PEEF.bowl.frame,roll:PEEF.bowl.roll,rolls:PEEF.bowl.rolls,score:bowlScoreTotal(),state:PEEF.bowl.state,x:PEEF.bowl.x,z:PEEF.bowl.z,ballPos:PEEF.bowlBall?PEEF.bowlBall.position.toArray():null}:null,dozer:PEEF.dozer?{score:PEEF.dozer.score,drops:PEEF.dozer.drops,coins:(PEEF.dozerMachines[1]?PEEF.dozerMachines[1].coins.filter(c=>!c.gone).length:0)}:null,style:{...mallStyle},mall:{lanes:PEEF.mallLanes||[],shops:(PEEF.mallShops||[]).map(s2=>s2.name)},cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,bowlAim,bowlOrientCycle,bowlOri:()=>BOWL_ORIENTS[PEEF.bowlOrient||0],dozerDrop,dozerAim,setMallStyle,frTerrain,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,ss:()=>({on:SS.on,t:SS.t,flying:SS.flying,level:SS.level,progress:SS.progress,wallet:ssWallet(),buy:document.getElementById('ssBuyBtn').style.display,treat:SS._nearTreat?1:null,treats:treatInv(),feed:SS.feed?SS.feed.stage:null}),ssBuy,ssTransform,ssGain,buyTreat,feedTreat,treatInv,giveCatnip,dreamExit,rastaPos,skate:()=>({inPark:skateInPark(FR.walk.x,FR.walk.z,1.5),x:FR.walk.x,y:FR.walk.y,z:FR.walk.z,vx:SKATE.vx,vz:SKATE.vz,grounded:SKATE.grounded,grind:SKATE.grind?SKATE.grind.rail.name:null,trick:SKATE.trick?SKATE.trick.name:null,combo:SKATE.combo,board:!!(SKATE.board&&SKATE.board.visible),ground:skateGroundAt(FR.walk.x,FR.walk.z)}),skateFlick,skateGroundAt,life:()=>({npcs:LIFE.npcs.length,npcVisible:LIFE.npcs.filter(n=>n.wrap.visible).length,chunks:LIFE.chunks.length,districts:FR_DISTRICTS.map(d=>d.id)}),dream:()=>({on:!!SS.dream,loading:SS.dreamLoad||0,t:SS.dreamT||0}),setChar:id=>{selChar=id;ensurePlayer(id);if(SS.on)ssAttach()},ssSetLevel:v=>{SS.level=v;if(SS.on)ssAttach()},playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
+  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{set:PEEF.bowlSet,throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,total:(BOWL_SETS[PEEF.bowlSet||'normal']||{}).count,aim:PEEF.bowl.aim,frame:PEEF.bowl.frame,roll:PEEF.bowl.roll,rolls:PEEF.bowl.rolls,score:bowlScoreTotal(),state:PEEF.bowl.state,x:PEEF.bowl.x,z:PEEF.bowl.z,ballPos:PEEF.bowlBall?PEEF.bowlBall.position.toArray():null}:null,dozer:PEEF.dozer?{score:PEEF.dozer.score,drops:PEEF.dozer.drops,coins:(PEEF.dozerMachines[1]?PEEF.dozerMachines[1].coins.filter(c=>!c.gone).length:0)}:null,style:{...mallStyle},mall:{lanes:PEEF.mallLanes||[],shops:(PEEF.mallShops||[]).map(s2=>s2.name)},cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,bowlAim,bowlOrientCycle,bowlOri:()=>BOWL_ORIENTS[PEEF.bowlOrient||0],dozerDrop,dozerAim,setMallStyle,frTerrain,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,ss:()=>({on:SS.on,t:SS.t,flying:SS.flying,level:SS.level,progress:SS.progress,wallet:ssWallet(),buy:document.getElementById('ssBuyBtn').style.display,treat:SS._nearTreat?1:null,treats:treatInv(),feed:SS.feed?SS.feed.stage:null}),ssBuy,ssTransform,ssGain,buyTreat,feedTreat,treatInv,giveCatnip,dreamExit,rastaPos,v63:window.__v63,skate:()=>({inPark:skateInPark(FR.walk.x,FR.walk.z,1.5),x:FR.walk.x,y:FR.walk.y,z:FR.walk.z,vx:SKATE.vx,vz:SKATE.vz,grounded:SKATE.grounded,grind:SKATE.grind?SKATE.grind.rail.name:null,trick:SKATE.trick?SKATE.trick.name:null,combo:SKATE.combo,board:!!(SKATE.board&&SKATE.board.visible),ground:skateGroundAt(FR.walk.x,FR.walk.z)}),skateFlick,skateGroundAt,life:()=>({npcs:LIFE.npcs.length,npcVisible:LIFE.npcs.filter(n=>n.wrap.visible).length,chunks:LIFE.chunks.length,districts:FR_DISTRICTS.map(d=>d.id)}),dream:()=>({on:!!SS.dream,loading:SS.dreamLoad||0,t:SS.dreamT||0}),setChar:id=>{selChar=id;ensurePlayer(id);if(SS.on)ssAttach()},ssSetLevel:v=>{SS.level=v;if(SS.on)ssAttach()},playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
