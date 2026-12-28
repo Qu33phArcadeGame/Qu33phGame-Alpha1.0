@@ -493,7 +493,7 @@ body.peefgame #joy,body.cine #joy{display:none!important}
 <button id="shopPlayBtn" aria-hidden="true">🛍️ CUSTOMIZE</button>
 <button id="marketPlayBtn" aria-hidden="true">🛒 SUPERMARKET</button>
 <button id="catnipBtn" aria-hidden="true">🌿 GIVE CATNIP</button>
-<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=68" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
+<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=69" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
 <div id="dreamFx"></div>
 <button class="pill" id="dreamExit"><div class="val" style="font-size:16px">BACK</div></button>
 <button id="dozerPlayBtn" aria-hidden="true">🪙 PLAY QU33PH DOZER</button>
@@ -1130,10 +1130,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=68',rotY:-Math.PI/2,paintName:'__meshy__',
+ audi:{file:'models/audi-tts.glb?v=69',rotY:-Math.PI/2,paintName:'__meshy__',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=68',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=69',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1184,7 +1184,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=68');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=69');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1196,7 +1196,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=68');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=69');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1287,13 +1287,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=68',walk:'adventures3d/char-qu33ph.glb?v=68',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=68',walk:'adventures3d/char-coby.glb?v=68',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=68',walk:'adventures3d/char-ephe.glb?v=68',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=68',walk:'adventures3d/smokey-standing.glb?v=68',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=68',walk:'adventures3d/char-b3ll.glb?v=68',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=68',walk:'adventures3d/char-bo.glb?v=68',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=68',walk:'adventures3d/char-hem.glb?v=68',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=69',walk:'adventures3d/char-qu33ph.glb?v=69',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=69',walk:'adventures3d/char-coby.glb?v=69',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=69',walk:'adventures3d/char-ephe.glb?v=69',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=69',walk:'adventures3d/smokey-standing.glb?v=69',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=69',walk:'adventures3d/char-b3ll.glb?v=69',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=69',walk:'adventures3d/char-bo.glb?v=69',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=69',walk:'adventures3d/char-hem.glb?v=69',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1378,7 +1378,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=68" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=69" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -3171,19 +3171,19 @@ function cabModelsLoad(){
    (PEEF.dozerBars=PEEF.dozerBars||[])[+key.slice(8)]=bar;}
  },undefined,e=>console.warn('cabinet model load failed',url,e));
  /* pinball: local 0.982w x 1.901h x 1.561d -> 3.61 x 7.0 x 5.75 */
- place('adventures3d/pinball-machine.glb?v=68',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
+ place('adventures3d/pinball-machine.glb?v=69',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
  /* bowling: local 0.852w x 1.111h x 1.904d -> 4.43 x 6.22 x 8.76,
     lane surface flat at local y=-0.421 (world y=0.75), lane inner
     width local x=+-0.30 (world +-1.57), marquee face local z~0.1 */
  /* v62: no stray bowling cabinet in the mall proper — mini machines
     live in the annex mini area, normal/mega are the lanes */
  /* v60: three MINI bowling machines, west wall, half size */
- for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=68',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
+ for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=69',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
  /* v61 Meshy dozer: local .897d x 1.433h x 1.901w -> 3.05 x 4.87 x 6.46 */
  /* v65: model shelf (local y=-.30,z[-.48,.98]) IS the play bed: shelf top
     at MALL_Y+1.50, front edge z=1040.20; shelf+plate split into the
     animated dozerPusher node in the GLB, extending toward the player */
- [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=68',mx,20.47,1042.37,5.2,3.4,2.4,'dozerCab'+i,Math.PI));
+ [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=69',mx,20.47,1042.37,5.2,3.4,2.4,'dozerCab'+i,Math.PI));
 }
 function cabTex(url){const t=new THREE.TextureLoader().load(url);
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -3862,7 +3862,7 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
 
 /* ---- QU33PH DOZER machines by the check-in desk (S1 arcade) ---- */
 function qu33phCoinMesh(){
- if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=68');
+ if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=69');
   PEEF._coinTex.colorSpace=THREE.SRGBColorSpace;PEEF._coinTex.anisotropy=8}
  const side=new THREE.MeshStandardMaterial({color:0xc9971c,metalness:.9,roughness:.25});
  const face=new THREE.MeshStandardMaterial({map:PEEF._coinTex,metalness:.55,roughness:.3});
@@ -4020,7 +4020,7 @@ function mallDetailBuild(g,solid){
   const fr=new THREE.Group();fr.position.set(px,MY+6.4,pz);fr.rotation.y=ry;g.add(fr);
   frBox(fr,0,0,-.09,5.6,6.6,.18,0xc9971c,0,false);
   frBox(fr,0,0,-.02,5.1,6.1,.1,0x14101e,0,false);
-  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=68');
+  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=69');
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const art=new THREE.Mesh(new THREE.PlaneGeometry(4.7,4.7),
    new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.35}));
@@ -4344,7 +4344,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=68';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=69';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -7613,7 +7613,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=69',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -7723,7 +7723,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=69',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -7820,14 +7820,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=69',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=69',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -7849,7 +7849,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=69',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -7868,13 +7868,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=69',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=69',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -7946,7 +7946,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=69',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -8139,7 +8139,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=68',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=69',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -8978,7 +8978,7 @@ function giveCatnip(){
  SS.dreamLoad=0.0001;
  const ov=document.getElementById('dreamOverlay');
  document.getElementById('dreamHead').src=
-  'adventures3d/charicon-'+selChar+'.png?v=68';
+  'adventures3d/charicon-'+selChar+'.png?v=69';
  ov.classList.add('show');
  document.getElementById('catnipBtn').classList.remove('show');
  return true;}
@@ -9257,7 +9257,7 @@ function v63BoardCycle(){
   else if(kind===2){m=new THREE.Mesh(new THREE.TorusGeometry(1.1,.16,10,28),
    new THREE.MeshBasicMaterial({color:cols[i%6]}));}
   else{m=new THREE.Sprite(new THREE.SpriteMaterial({
-   map:v63Tex('adventures3d/charicon-smok3y.png?v=68'),transparent:true}));
+   map:v63Tex('adventures3d/charicon-smok3y.png?v=69'),transparent:true}));
    m.scale.set(2.6,2.6,1);}
   m.userData={a:i/26*Math.PI*2,r:7+(i%5)*2.4,h:2+(i%6)*1.1,sp:.25+(i%4)*.14,kind};
   g.add(m);V63.dreamObjs.push(m);
@@ -9410,7 +9410,7 @@ function v63CounterCopy(g,cx,cz,Wd){
  frBox(g,cx,H+.25,cz,Wd+1,.5,Dp+1,accent);v63Solid(cx,cz,Wd/2,Dp/2,H+.5,H-1.6);
  /* outside sign: Qu33ph logo with "yard" under it */
  const logo=new THREE.Mesh(new THREE.PlaneGeometry(9,9),
-  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=68'),
+  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=69'),
    transparent:true}));
  logo.position.set(cx,12.7,cz+Dp/2+.55);logo.scale.setScalar(.78);g.add(logo);
  frSign(g,'yard','#ffd23e',cx,6.1,cz+Dp/2+6.35,10,0); /* on balcony front, under logo */
@@ -9454,7 +9454,7 @@ function v63CounterCopy(g,cx,cz,Wd){
   /* v64: Meshy Mini Qu33ph machine = each brown table, front +z to
      player, marquee far north, lane surface aligned to ty */
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load('adventures3d/mini-field-machine.glb?v=68',gltf=>{
+  loader.load('adventures3d/mini-field-machine.glb?v=69',gltf=>{
    const m=gltf.scene;m.position.set(2*cx-tx,F2+1.84,1680-tz);m.rotation.y=Math.PI;m.scale.set(3.1,2.4,7.0);
    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    scene.add(m);V63['miniField'+ti]=m;
@@ -9518,7 +9518,7 @@ function v63CounterCopy(g,cx,cz,Wd){
 const MINI_COLS={green:0x5aa74c,pink:0xdd5c66,yellow:0xd3ba0c,blue:0x106094};
 function v63MiniMarker(col){
  const g=new THREE.Group();
- const tex=v63Tex('adventures3d/mini-'+col+'.png?v=68');
+ const tex=v63Tex('adventures3d/mini-'+col+'.png?v=69');
  const mat=new THREE.MeshStandardMaterial({color:MINI_COLS[col],roughness:.18,
   metalness:.05,transparent:true,opacity:.92});
  const body=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.5,16),mat);
@@ -9530,7 +9530,7 @@ function v63MiniMarker(col){
  label.rotation.x=-Math.PI/2;label.position.set(0,.088,.02);g.add(label);
  /* v64: Meshy textured mini marker replaces procedural when loaded */
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
- loader.load('adventures3d/mini-marker-'+col+'.glb?v=68',gltf=>{
+ loader.load('adventures3d/mini-marker-'+col+'.glb?v=69',gltf=>{
   const m=gltf.scene;m.scale.setScalar(.38);m.rotation.x=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh)o.castShadow=true});
   g.add(m);body.visible=false;cap.visible=false;label.visible=false;g.userData.glb=true;
@@ -9993,7 +9993,7 @@ function v66BuyStyle(key,val,price){
 
 /* ===== v67 buttons / joystick / skate expansion / RACE mode / menu tabs ===== */
 const V67={mode:'free',race:null,built:false,pts:[],cum:[],len:0,boosts:[],cpus:[],
- carSlots:{qu33phSport:{name:'QU33PH SPORT',file:'adventures3d/qu33ph-sport-red.glb?v=68'},qu33phGT:{name:'QU33PH GT',file:'adventures3d/qu33ph-gt-bluegreen.glb?v=68'}}};
+ carSlots:{qu33phSport:{name:'QU33PH SPORT',file:'adventures3d/qu33ph-sport-red.glb?v=69'},qu33phGT:{name:'QU33PH GT',file:'adventures3d/qu33ph-gt-bluegreen.glb?v=69'}}};
 (function v67Css(){
  const st=document.createElement('style');st.id='v67css';st.textContent=`
  #gasBtn{display:none!important}
@@ -10079,7 +10079,7 @@ const V67={mode:'free',race:null,built:false,pts:[],cum:[],len:0,boosts:[],cpus:
  }
  /* green marker stick (marker-blue.png pictures the green marker) */
  const img=document.querySelector('#joyKnob img');
- if(img){img.src='adventures3d/marker-blue.png?v=68';img.alt='Green marker joystick'}
+ if(img){img.src='adventures3d/marker-blue.png?v=69';img.alt='Green marker joystick'}
  setInterval(()=>{if(!img)return;
   img.style.transform=`translate(-50%,-88%) rotateX(${8-joyVec.y*24}deg) rotateZ(${joyVec.x*24}deg)`;
  },50);
@@ -10253,7 +10253,7 @@ function raceCpuCar(i,charId){
  const src=cars[['qu33phSport','qu33phGT',selCar==='audi'?'fiat':'audi'][i]]||cars.audi;
  const body=src.body.clone(true);group.add(body);
  const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=68'),transparent:true}));
+  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=69'),transparent:true}));
  icon.scale.set(1.5,1.5,1);icon.position.set(0,2.05,0);group.add(icon);
  return{group,body,icon,char:charId,s:0,lat:[-6,-2,3][i],speed:0,
   top:[62,57,52][i],phase:i*2.1,finished:0};
@@ -10273,7 +10273,7 @@ function raceStart(){
  if(!V67.cpus.length)cpuChars.forEach((id,i)=>V67.cpus.push(raceCpuCar(i,id)));
  V67.cpus.forEach((c,i)=>{c.char=cpuChars[i];c.s=-14-i*11;c.speed=0;c.finished=0;
   c.group.visible=true;
-  c.icon.material.map=texLoader.load('adventures3d/charicon-'+c.char+'.png?v=68');
+  c.icon.material.map=texLoader.load('adventures3d/charicon-'+c.char+'.png?v=69');
   c.icon.material.needsUpdate=true;});
  const start=racePosAt(-8,5);
  FR.x=start.x;FR.z=start.z;FR.y=start.y;FR.heading=start.yaw;FR.vy=0;G.grounded=true;
@@ -10332,7 +10332,7 @@ function raceFinish(){
   medal.rotation.x=Math.PI/2;medal.position.set((i-1.5)*7,[3.2,2.3,1.5,.8][i]+1.15,3.9);
   pod.add(medal);e.medal=medal;
   const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-   map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=68'),transparent:true}));
+   map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=69'),transparent:true}));
   icon.scale.set(1.9,1.9,1);icon.position.set((i-1.5)*7,[3.2,2.3,1.5,.8][i]+1.15,3.75);
   pod.add(icon);e.podIcon=icon;
  });
@@ -10426,9 +10426,9 @@ function v67IntegrateCar(key,file,name){
 (function v67Cars(){
  document.querySelector('.credits')?.remove(); /* Audi license text gone */
  const defs={
-  qu33phSport:{file:'adventures3d/qu33ph-sport-red.glb?v=68',rotY:-Math.PI/2,
+  qu33phSport:{file:'adventures3d/qu33ph-sport-red.glb?v=69',rotY:-Math.PI/2,
    seat:{x:-.38,y:.34,z:.42},maxSpeed:62,accel:20,grip:1.05},
-  qu33phGT:{file:'adventures3d/qu33ph-gt-bluegreen.glb?v=68',rotY:-Math.PI/2,
+  qu33phGT:{file:'adventures3d/qu33ph-gt-bluegreen.glb?v=69',rotY:-Math.PI/2,
    seat:{x:-.38,y:.36,z:.42},maxSpeed:59,accel:19,grip:1}};
  for(const key in defs){
   CAR_DEFS[key]=defs[key];carLoad[key]='loading';
@@ -10447,7 +10447,7 @@ function v67IntegrateCar(key,file,name){
    wrap.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
    cars[key].body.add(wrap);
    /* Q-shield badge front + rear */
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=68');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=69');
    badgeTex.colorSpace=THREE.SRGBColorSpace;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -10898,6 +10898,236 @@ window.__v68={V68,audit:()=>V68.audit,
    sel:[...document.querySelectorAll('#startOverlay .modeBtn.sel .mt')].map(e=>e.textContent),
    start:$('v67Start').textContent}}};
 if(window.__qa)window.__qa.v68=window.__v68;
+
+/* ===== v69: no HUB in race, mountains out of the corridor for good,
+   smooth track elevation/textures whole loop ===== */
+const V69={removedMountains:0,removedCaps:0,audit:null,profile:null};
+(function v69Css(){
+ const st=document.createElement('style');st.id='v69css';st.textContent=`
+ body.race #frHubBtn{display:none!important}
+ @media (orientation:landscape) and (max-height:560px){
+  body.race #frBtns{width:84px!important}
+  body.race #frSaved{left:200px;width:84px}
+  /* SAVE now ends ~284px with HUB gone: lap pill re-centers in the gap */
+  #raceHud{left:calc((282px + (100vw - 112px)) / 2)!important;
+   max-width:calc(100vw - 282px - 112px - 14px)!important}
+ }
+ @media (orientation:portrait){
+  #raceHud{max-width:calc(100vw - 236px)!important}
+  body.race #frBtns{width:49%}
+ }`;
+ document.head.appendChild(st);
+})();
+/* ---- smooth elevation profile for the whole loop ----
+   v68 lifted the track point-by-point over terrain, which made the hill
+   sections lanky/jagged. Precompute the loop, dilate the terrain-clearance
+   requirement, blur it heavily, then slope-limit by raising only, so the
+   track crests hills in long smooth grades and never dips into terrain. */
+const _v69Point=racePoint;
+function v69BuildProfile(){
+ const N=1440,X=new Float64Array(N),Z=new Float64Array(N);
+ for(let i=0;i<N;i++){const p=_v69Point(i/N);X[i]=p.x;Z[i]=p.z}
+ const blur=(a,r,passes)=>{let cur=a;
+  for(let k=0;k<passes;k++){const out=new Float64Array(N);
+   for(let i=0;i<N;i++){let s=0;for(let j=-r;j<=r;j++)s+=cur[(i+j+N)%N];
+    out[i]=s/(2*r+1)}cur=out}
+  return cur};
+ /* soften the mall-bulge kink in plan view, then re-clear the ellipse */
+ let xs=blur(X,6,2),zs=blur(Z,6,2);
+ for(let i=0;i<N;i++){
+  if(zs[i]>900){const cx=0,cz=1070,rx=242,rz=222;
+   const e=((xs[i]-cx)/rx)**2+((zs[i]-cz)/rz)**2;
+   if(e<1.04){const k=Math.sqrt(1.04/Math.max(e,.0001));
+    xs[i]=cx+(xs[i]-cx)*k;zs[i]=cz+(zs[i]-cz)*k}}}
+ xs=blur(xs,3,1);zs=blur(zs,3,1);
+ /* clearance requirement: center + both shoulders over analytic terrain */
+ const need=new Float64Array(N);
+ for(let i=0;i<N;i++){
+  const a=i/N*Math.PI*2;
+  let y=4.4+1.1*Math.sin(a*6)+1.9*Math.max(0,Math.sin(a*14+2))**3
+       +2.8*Math.max(0,Math.sin(a*5-1))**6; /* smooth jump crests */
+  const px=xs[(i-1+N)%N],pz=zs[(i-1+N)%N],qx=xs[(i+1)%N],qz=zs[(i+1)%N];
+  let tx=qx-px,tz=qz-pz;const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
+  y=Math.max(y,_origTerrain(xs[i],zs[i])+3.1);
+  for(const off of[-16,16])
+   y=Math.max(y,_origTerrain(xs[i]-tz*off,zs[i]+tx*off)+2.3);
+  need[i]=y;}
+ /* dilate so crests start rising early, then heavy blur */
+ const dil=new Float64Array(N),R=64;
+ for(let i=0;i<N;i++){let m=0;
+  for(let j=-R;j<=R;j+=4)m=Math.max(m,need[(i+j+N)%N]);dil[i]=m}
+ let Y=blur(dil,26,3);
+ for(let i=0;i<N;i++)Y[i]=Math.max(Y[i],need[i]);
+ /* slope-limit by raising only: max ~0.5/sample (~16% grade), both ways */
+ for(let pass=0;pass<3;pass++){
+  for(let i=0;i<N;i++){const j=(i+1)%N;
+   if(Y[j]-Y[i]>.5)Y[i]=Y[j]-.5;
+   if(Y[i]-Y[j]>.5)Y[j]=Y[i]-.5;}}
+ Y=blur(Y,4,1);
+ for(let i=0;i<N;i++)Y[i]=Math.max(Y[i],need[i]-.15);
+ V69.profile={N,xs,zs,Y,need};
+}
+racePoint=function(t){
+ if(!V69.profile)v69BuildProfile();
+ const{N,xs,zs,Y}=V69.profile;
+ const f=((t%1)+1)%1*N,i=Math.floor(f)%N,j=(i+1)%N,k=f-Math.floor(f);
+ return new THREE.Vector3(
+  xs[i]+(xs[j]-xs[i])*k,Y[i]+(Y[j]-Y[i])*k,zs[i]+(zs[j]-zs[i])*k);
+};
+/* ---- procedural smooth textures ---- */
+function v69Tex(draw,size=256){
+ const cv=document.createElement('canvas');cv.width=cv.height=size;
+ draw(cv.getContext('2d'),size);
+ const tx=new THREE.CanvasTexture(cv);
+ tx.wrapS=tx.wrapT=THREE.RepeatWrapping;
+ tx.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ tx.colorSpace=THREE.SRGBColorSpace;
+ return tx;
+}
+const v69Asphalt=()=>v69Tex((g,s)=>{
+ g.fillStyle='#33373d';g.fillRect(0,0,s,s);
+ for(const u of[.2,.8]){const gr=g.createLinearGradient(s*(u-.13),0,s*(u+.13),0);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.34)');
+  gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(s*(u-.13),0,s*.26,s)}
+ for(let i=0;i<5200;i++){const v=38+Math.random()*46;
+  g.fillStyle=`rgba(${v},${v+3},${v+8},${.25+Math.random()*.5})`;
+  g.fillRect(Math.random()*s,Math.random()*s,1.4,1.4)}
+ for(let i=0;i<130;i++){g.fillStyle='rgba(190,198,208,.16)';
+  g.fillRect(Math.random()*s,Math.random()*s,1.2,1.2)}
+});
+const v69Grass=()=>v69Tex((g,s)=>{
+ g.fillStyle='#5d8a4a';g.fillRect(0,0,s,s);
+ for(let i=0;i<240;i++){const x=Math.random()*s,y=Math.random()*s,r=8+Math.random()*30;
+  const gr=g.createRadialGradient(x,y,0,x,y,r);
+  const c=Math.random()<.5?'86,138,66':'66,112,52';
+  gr.addColorStop(0,`rgba(${c},.5)`);gr.addColorStop(1,`rgba(${c},0)`);
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ for(let i=0;i<4200;i++){g.fillStyle=`rgba(${52+Math.random()*50},${105+Math.random()*55},48,.4)`;
+  g.fillRect(Math.random()*s,Math.random()*s,1.3,2.4)}
+});
+const v69Curb=()=>v69Tex((g,s)=>{
+ for(let i=0;i<4;i++){g.fillStyle=i%2?'#d62f26':'#f2f0e8';
+  g.fillRect(0,i*s/4,s,s/4)}
+ for(let i=0;i<900;i++){g.fillStyle='rgba(0,0,0,.14)';
+  g.fillRect(Math.random()*s,Math.random()*s,1.4,1.4)}
+},128);
+/* rebuild a ribbon with a crowned cross-section + smooth normals/uv */
+function v69Ribbon(mesh,half,yOff,crown,vScale){
+ const N=V67.pts.length,ACROSS=[-1,-.55,0,.55,1];
+ const pos=[],uv=[],idx=[];
+ for(let i=0;i<=N;i++){
+  const p=V67.pts[i%N],q=V67.pts[(i+1)%N],r=V67.pts[(i-1+N)%N];
+  let tx=q.x-r.x,tz=q.z-r.z;const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
+  const nx=-tz,nz=tx;
+  for(const a of ACROSS){
+   pos.push(p.x+nx*half*a,p.y+yOff+crown*(1-a*a),p.z+nz*half*a);
+   uv.push(a*.5+.5,V67.cum[i]/vScale);}
+  if(i<N){const b=i*ACROSS.length;
+   for(let k=0;k<ACROSS.length-1;k++)
+    idx.push(b+k,b+k+ACROSS.length,b+k+1,b+k+1,b+k+ACROSS.length,b+k+ACROSS.length+1)}}
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ geo.setIndex(idx);geo.computeVertexNormals();
+ mesh.geometry.dispose();mesh.geometry=geo;
+}
+/* ---- mountains in the corridor: removed permanently, caps included ---- */
+function v69RemoveMountains(){
+ const near=v68NearGrid();
+ const bb=new THREE.Box3();
+ const cones=[];
+ scene.traverse(o=>{
+  if(o.isMesh&&o.geometry&&o.geometry.type==='ConeGeometry'){
+   let a=o,inTrack=false;
+   while(a){if(a===V67.group){inTrack=true;break}a=a.parent}
+   if(!inTrack)cones.push(o);}});
+ const removed=[];
+ for(const o of cones){
+  bb.setFromObject(o);if(bb.isEmpty())continue;
+  const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+  if(Math.max(sz.x,sz.z)<26)continue; /* caps handled below */
+  const n=near(c.x,c.z);
+  const reach=n.d-Math.hypot(sz.x,sz.z)/2;
+  const inMallSkate=c.x>-180&&c.x<150&&c.z>990&&c.z<1210;
+  if(!inMallSkate&&reach<60&&bb.max.y>n.p.y-2&&bb.min.y<n.p.y+12)
+   removed.push({o,cx:c.x,cz:c.z,r:Math.hypot(sz.x,sz.z)/2});}
+ for(const r of removed){if(r.o.parent)r.o.parent.remove(r.o);V69.removedMountains++}
+ /* snowcaps / small cones that sat on removed mountains, or in corridor */
+ for(const o of cones){
+  if(!o.parent)continue;
+  bb.setFromObject(o);if(bb.isEmpty())continue;
+  const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+  const onRemoved=removed.some(r=>Math.hypot(c.x-r.cx,c.z-r.cz)<r.r);
+  const n=near(c.x,c.z);
+  const reach=n.d-Math.hypot(sz.x,sz.z)/2;
+  if(onRemoved||(reach<30&&bb.max.y>n.p.y-2&&bb.min.y<n.p.y+12)){
+   o.parent.remove(o);V69.removedCaps++;}}
+ V68.hidden=V68.hidden.filter(o=>o.parent);
+ /* audit: any big cone still reaching into the corridor? */
+ let remaining=0,worstReach=1e9;
+ scene.traverse(o=>{
+  if(o.isMesh&&o.geometry&&o.geometry.type==='ConeGeometry'){
+   let a=o,inTrack=false;
+   while(a){if(a===V67.group){inTrack=true;break}a=a.parent}
+   if(inTrack)return;
+   bb.setFromObject(o);if(bb.isEmpty())return;
+   const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+   if(Math.max(sz.x,sz.z)<26)return;
+   const n=near(c.x,c.z),reach=n.d-Math.hypot(sz.x,sz.z)/2;
+   if(reach<60&&bb.max.y>n.p.y-2&&bb.min.y<n.p.y+12){
+    remaining++;worstReach=Math.min(worstReach,reach)}}});
+ return{remaining,worstReach:remaining?+worstReach.toFixed(1):null};
+}
+const _v69RaceBuild=raceBuild;
+raceBuild=function(){
+ _v69RaceBuild();
+ if(V69.done)return;V69.done=true;
+ const g=V67.group;
+ /* the flat apron plane sliced through hills/track: gone, land ribbon stays */
+ for(const o of[...g.children])
+  if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&
+     o.geometry.parameters.width>500)g.remove(o);
+ /* ribbons in build order: land, track, curb edge, center line */
+ const ribbons=g.children.filter(o=>o.isMesh&&o.geometry.attributes.uv&&
+  o.geometry.attributes.position.count>3000);
+ const specs=[
+  {half:58,yOff:-.55,crown:0,v:34,tex:v69Grass,rough:.95},
+  {half:13,yOff:0,crown:.14,v:18,tex:v69Asphalt,rough:.82},
+  {half:13.7,yOff:-.1,crown:.1,v:9,tex:v69Curb,rough:.7},
+  null];
+ ribbons.forEach((m,i)=>{
+  const s=specs[i];if(!s)return;
+  v69Ribbon(m,s.half,s.yOff,s.crown,s.v);
+  m.material=new THREE.MeshStandardMaterial({map:s.tex(),roughness:s.rough,
+   side:THREE.DoubleSide});
+  m.receiveShadow=true;});
+ const mtn=v69RemoveMountains();
+ /* whole-loop smoothness audit */
+ let maxGrade=0,maxStep=0,minClear=1e9,terrainBad=0;
+ const N=V67.pts.length;
+ for(let i=0;i<N;i++){
+  const p=V67.pts[i],q=V67.pts[(i+1)%N];
+  const d=Math.hypot(q.x-p.x,q.z-p.z)||1;
+  maxGrade=Math.max(maxGrade,Math.abs(q.y-p.y)/d);
+  maxStep=Math.max(maxStep,Math.abs(q.y-p.y));
+  const clear=p.y-_origTerrain(p.x,p.z);
+  minClear=Math.min(minClear,clear);
+  if(clear<.4)terrainBad++;}
+ V69.audit={removedMountains:V69.removedMountains,removedCaps:V69.removedCaps,
+  remainingMountains:mtn.remaining,worstReach:mtn.worstReach,
+  maxGrade:+maxGrade.toFixed(3),maxStep:+maxStep.toFixed(3),
+  minClear:+minClear.toFixed(2),terrainBad,len:Math.round(V67.len),
+  ribbons:ribbons.length};
+};
+window.__v69={V69,audit:()=>V69.audit,
+ hud:()=>{const r=$('raceHud').getBoundingClientRect(),
+   s=$('frSaveBtn').getBoundingClientRect(),m=$('speedo').getBoundingClientRect(),
+   h=$('frHubBtn');
+  return{hubDisplay:getComputedStyle(h).display,
+   race:{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top)},
+   save:{l:Math.round(s.left),r:Math.round(s.right)},
+   mph:{l:Math.round(m.left),r:Math.round(m.right)}}}};
+if(window.__qa)window.__qa.v69=window.__v69;
 
 window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  groundH,wallAt,verticalPieces,endRun,
