@@ -473,7 +473,7 @@ body.pincab #pinControls{display:flex}
 <button id="shopPlayBtn" aria-hidden="true">🛍️ CUSTOMIZE</button>
 <button id="marketPlayBtn" aria-hidden="true">🛒 SUPERMARKET</button>
 <button id="catnipBtn" aria-hidden="true">🌿 GIVE CATNIP</button>
-<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=64" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
+<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=65" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
 <div id="dreamFx"></div>
 <button class="pill" id="dreamExit"><div class="val" style="font-size:16px">BACK</div></button>
 <button id="dozerPlayBtn" aria-hidden="true">🪙 PLAY QU33PH DOZER</button>
@@ -1109,10 +1109,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=64',rotY:Math.PI,paintName:'carpaint',
+ audi:{file:'models/audi-tts.glb?v=65',rotY:Math.PI,paintName:'carpaint',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=64',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=65',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1163,7 +1163,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=64');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=65');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1175,7 +1175,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=64');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=65');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1266,13 +1266,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=64',walk:'adventures3d/char-qu33ph.glb?v=64',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=64',walk:'adventures3d/char-coby.glb?v=64',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=64',walk:'adventures3d/char-ephe.glb?v=64',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=64',walk:'adventures3d/smokey-standing.glb?v=64',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=64',walk:'adventures3d/char-b3ll.glb?v=64',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=64',walk:'adventures3d/char-bo.glb?v=64',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=64',walk:'adventures3d/char-hem.glb?v=64',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=65',walk:'adventures3d/char-qu33ph.glb?v=65',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=65',walk:'adventures3d/char-coby.glb?v=65',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=65',walk:'adventures3d/char-ephe.glb?v=65',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=65',walk:'adventures3d/smokey-standing.glb?v=65',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=65',walk:'adventures3d/char-b3ll.glb?v=65',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=65',walk:'adventures3d/char-bo.glb?v=65',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=65',walk:'adventures3d/char-hem.glb?v=65',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1357,7 +1357,7 @@ function applyCar(){
 }
 /* char select UI */
 for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=64" alt=""><span>${ch.name}</span>`;
+ b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=65" alt=""><span>${ch.name}</span>`;
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
  $('charRow').appendChild(b)}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -3127,18 +3127,24 @@ function cabModelsLoad(){
   m.scale.set(sx,sy,sz);
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   scene.add(m);PEEF[key]=m;
+  const bar=m.getObjectByName('dozerPusher');
+  if(bar&&key.startsWith('dozerCab')){bar.userData.baseZ=bar.position.z;
+   (PEEF.dozerBars=PEEF.dozerBars||[])[+key.slice(8)]=bar;}
  },undefined,e=>console.warn('cabinet model load failed',url,e));
  /* pinball: local 0.982w x 1.901h x 1.561d -> 3.61 x 7.0 x 5.75 */
- place('adventures3d/pinball-machine.glb?v=64',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
+ place('adventures3d/pinball-machine.glb?v=65',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
  /* bowling: local 0.852w x 1.111h x 1.904d -> 4.43 x 6.22 x 8.76,
     lane surface flat at local y=-0.421 (world y=0.75), lane inner
     width local x=+-0.30 (world +-1.57), marquee face local z~0.1 */
  /* v62: no stray bowling cabinet in the mall proper — mini machines
     live in the annex mini area, normal/mega are the lanes */
  /* v60: three MINI bowling machines, west wall, half size */
- for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=64',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
+ for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=65',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
  /* v61 Meshy dozer: local .897d x 1.433h x 1.901w -> 3.05 x 4.87 x 6.46 */
- [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=64',mx,20.87,1045.0,5.2,3.4,2.4,'dozerCab'+i,Math.PI)); /* v64 textured full-color, front -z to bed/player */
+ /* v65: model shelf (local y=-.30,z[-.48,.98]) IS the play bed: shelf top
+    at MALL_Y+1.50, front edge z=1040.20; shelf+plate split into the
+    animated dozerPusher node in the GLB, extending toward the player */
+ [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=65',mx,20.47,1042.37,5.2,3.4,2.4,'dozerCab'+i,Math.PI));
 }
 function cabTex(url){const t=new THREE.TextureLoader().load(url);
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -3251,14 +3257,15 @@ function pinCabBuild(g,solid){
     new THREE.MeshStandardMaterial({color:0xd8dee6,metalness:.85,roughness:.3}));
    leg.rotation.x=Math.PI/2;leg.position.set(lx,ly,.16);ch.add(leg);}
   PEEF.pinChairMat=seat.material;}
- /* blue-marker flippers on the original pivots [30,132] [66,132] */
+ /* v65 blue-marker flippers further apart: pivots [27,132] [69,132],
+    marker scaled so its length matches the 15-unit physics flipper */
  PEEF.pinFlipMeshes=[-1,1].map(side=>{
   const pivot=new THREE.Group();
-  pivot.position.set(PX(side<0?30:66),PY(132),.10);pf.add(pivot);
-  const mk=peefMarkerMesh(0x2456d6);mk.visible=true;mk.scale.setScalar(.85);
+  pivot.position.set(PX(side<0?27:69),PY(132),.10);pf.add(pivot);
+  const mk=peefMarkerMesh(0x2456d6);mk.visible=true;mk.scale.setScalar(.45);
   /* marker local +z is its length; lay it along local +x (toward center) */
   mk.rotation.y=side<0?-Math.PI/2:Math.PI/2;
-  mk.position.x=side<0?.24:-.24;
+  mk.position.x=side<0?.16:-.16;
   pivot.add(mk);
   const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.16,12),railMat);
   post.rotation.x=Math.PI/2;pivot.add(post);
@@ -3348,7 +3355,7 @@ function pinStep(dt){
     P.score+=50;P.sl[sx]=.6;P.vx+=(sx<50?1:-1)*150;P.vy=-190;}
    /* blue-marker flippers, original pivots/angles/length */
    for(const side of[-1,1]){
-    const px=side<0?30:66,py=132;
+    const px=side<0?27:69,py=132;
     const f=side<0?P.flipL:P.flipR;
     const ang=side<0?(.30-f*.85):(Math.PI-.30+f*.85);
     const tx=px+Math.cos(ang)*15,ty=py+Math.sin(ang)*15;
@@ -3384,7 +3391,10 @@ function pinSync3D(attract){
  if(PEEF.pinBallMeshes)PEEF.pinBallMeshes.forEach((m,i)=>{
   m.visible=(i===Math.min(2,P.ballIdx))&&(P.state!=='over'||attract);
   if(m.visible){m.position.set(PF.PX(P.x),PF.PY(P.y),.11);
-   m.rotation.set(0,0,(P.rot||0)+Math.PI/2);}});
+   /* v65: marker laid FLAT on the playfield (length in the field plane),
+      vertical up the chute when ready, spinning flat in play */
+   m.rotation.order='ZYX';
+   m.rotation.set(Math.PI/2,0,P.state==='ready'?0:(P.rot||0));}});
  if(PEEF.pinFlipMeshes){
   /* local rotation.z: field angle mirrored (local y is up-slope) */
   PEEF.pinFlipMeshes[0].rotation.z=-(0.30-P.flipL*0.85);
@@ -3600,7 +3610,7 @@ function bowlReset(){
  PEEF.bowlPins=(PEEF.bowlSets[PEEF.bowlSet||'normal']||{}).pins||[];
  const st=bowlStartPos(S);
  PEEF.bowl={frame:0,roll:0,rolls:[],pinsDown:0,state:'aim',x:st.x,z:st.z,
-  vx:0,vz:0,spin:0,aim:0,animT:9,megaWon:false,chair:null,gutter:false};
+  vx:0,vz:0,spin:0,aim:0,rot:0,u:0,v:0,vu:0,vv:0,spot:0,animT:9,megaWon:false,chair:null,gutter:false};
  bowlRack(true);
  if(PEEF.bowlBall){PEEF.bowlBall.visible=true;
   PEEF.bowlBall.scale.setScalar(S.ballScale);
@@ -3631,22 +3641,33 @@ function bowlOrientDraw(){
  const mk=document.getElementById('bowlOriMk'),lab=document.getElementById('bowlOriLab');
  if(mk)mk.style.transform='rotate('+(bowlORI().rot*180/Math.PI)+'deg)';
  if(lab)lab.textContent=bowlORI().label;}
+/* v65: ball simulated in EXACT original lane units (bowling.html:
+   X=u across -1..1 screen-right, Y=v along 0..7, head pin v=5.95),
+   mapped to each mall lane set. Orientation alone sets spin/hook:
+   spin=(dx*1.5-0.085)*o.hook, grip=min(1,vv/2.2), vu+=spin*grip*dt*2.4.
+   Screen-right is -x on the normal/mega lanes (camera looks +z) and
+   +z on the mini machines (camera looks +x) — v64 had hook mirrored. */
+function bowlSyncBall(S,B){
+ const alongScale=((S.axis==='z'?S.pinZ-S.startZ:S.pinX-S.startX))/5.95;
+ if(S.axis==='z'){B.x=S.laneX-B.u*S.halfW;B.z=S.startZ+B.v*alongScale;
+  B.vx=-B.vu*S.halfW;B.vz=B.vv*alongScale}
+ else{B.x=S.startX+B.v*alongScale;B.z=S.laneZ+B.u*S.halfW;
+  B.vx=B.vv*alongScale;B.vz=B.vu*S.halfW}
+}
 function bowlAim(a){
  const B=PEEF.bowl;if(!B)return;
  /* original: drag slides the spotted marker along the foul line
     (aimX -0.72..0.72), orientation comes from the button only */
  B.spot=Math.max(-0.72,Math.min(0.72,a));
  const S=BOWL_SETS[PEEF.bowlSet||'normal'],st=bowlStartPos(S),o=bowlORI();
- B.aim=o.rot;
- if(S.axis==='z'){B.x=st.x+B.spot*S.halfW;B.z=st.z}
- else{B.x=st.x;B.z=st.z+B.spot*S.halfW}
+ B.aim=o.rot;B.rot=o.rot;B.u=B.spot;B.v=0;bowlSyncBall(S,B);
  const base=S.axis==='x'?Math.PI/2:0;
  if(PEEF.bowlArrow){PEEF.bowlArrow.visible=PEEF.game==='bowling'&&B.state==='aim';
   PEEF.bowlArrow.position.set(B.x,MALL_Y+.5,B.z);
   PEEF.bowlArrow.rotation.y=base;}
  if(PEEF.bowlBall&&B.state==='aim'){
   PEEF.bowlBall.position.set(B.x,MALL_Y+.62,B.z);
-  PEEF.bowlBall.rotation.set(0,base+o.rot,0);}
+  PEEF.bowlBall.rotation.set(0,base-o.rot,0);}
  bowlOrientDraw();
  const ob=document.getElementById('bowlOriBtn');
  if(ob)ob.classList.toggle('show',PEEF.game==='bowling'&&B.state==='aim');
@@ -3654,18 +3675,16 @@ function bowlAim(a){
 function bowlThrow(dx,dy,dtMs){
  const B=PEEF.bowl;if(!B||B.state!=='aim')return;
  const S=BOWL_SETS[PEEF.bowlSet||'normal'],o=bowlORI();
- /* original throwBall(dx,power): vx=dx*1.7, vy=3.5*power*o.speed,
-    spin=(dx*1.5+BASE_HOOK)*o.hook, rot=o.rot, carry=o.carry —
-    scaled x6 for the 42-unit lane (mini x2, contained in machine) */
+ /* original throwBall(dx,power) verbatim in lane units:
+    vu=dx*1.7, vv=3.5*power*o.speed, spin=(dx*1.5+BASE_HOOK)*o.hook */
  const dxN=dx/innerWidth;
  /* exact S1: power=max(.35,min(1.35, dyFrac*2.6*(260/dt)+.35)) */
  const dyFrac=-dy/innerHeight;
  const power=Math.max(.35,Math.min(1.35,dyFrac*2.6*(260/(dtMs||260))+.35));
- const sc=S.axis==='x'?2:6;
- B.carry=o.carry;B.aim=o.rot;
+ B.carry=o.carry;B.aim=o.rot;B.rot=o.rot;
+ B.u=B.spot||0;B.v=0;B.vu=dxN*1.7;B.vv=3.5*power*o.speed;
  B.spin=(dxN*1.5-0.085)*o.hook;
- if(S.axis==='z'){B.vx=dxN*1.7*S.halfW;B.vz=3.5*power*o.speed*sc}
- else{B.vz=dxN*1.7*S.halfW;B.vx=3.5*power*o.speed*sc}
+ bowlSyncBall(S,B);
  B.state='roll';B.animT=0;B.gutter=false;B.wob=0;
  if(PEEF.bowlArrow)PEEF.bowlArrow.visible=false;
  const ob=document.getElementById('bowlOriBtn');if(ob)ob.classList.remove('show');
@@ -3710,21 +3729,17 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
  const S=BOWL_SETS[PEEF.bowlSet||'normal'];
  B.animT=Math.min(9,(B.animT||9)+dt);
  if(B.state==='roll'){
-  /* original physics, scaled: hook grip, lane friction 0.13,
-     capsule marker (half-length) vs pin circles, gutter = dead */
-  const along=S.axis==='z'?B.vz:B.vx,across=S.axis==='z'?B.vx:B.vz;
-  const grip=Math.min(1,Math.abs(along)/(2.2*6)); /* exact S1 grip min(1,vy/2.2), lane x6 */
-  const hookAcc=B.spin*grip*dt*2.4*S.halfW;
-  if(S.axis==='z'){B.vx+=hookAcc;B.vz-=B.vz*0.13*dt}
-  else{B.vz-=hookAcc;B.vx-=B.vx*0.13*dt}
-  B.x+=B.vx*dt;B.z+=B.vz*dt;B.wob=(B.wob||0)+Math.abs(along)*dt*1.4;
+  /* exact original step(): grip, hook, friction 0.13, gutter dead */
+  const grip=Math.min(1,B.vv/2.2);
+  B.vu+=B.spin*grip*dt*2.4;
+  B.vv-=B.vv*0.13*dt;
+  B.u+=B.vu*dt;B.v+=B.vv*dt;B.wob=(B.wob||0)+B.vv*dt*7;
+  bowlSyncBall(S,B);
   const halfLen=.62*S.ballScale,halfWid=.16*S.ballScale;
-  const reach=Math.abs(Math.sin(B.aim))*halfLen+halfWid;
-  const off=S.axis==='z'?B.x-S.laneX:B.z-S.laneZ;
-  if(Math.abs(off)>S.halfW-reach+halfWid&&Math.abs(along)>2){
-   /* PEEF — gutter, roll is dead, no bouncing out */
-   if(S.axis==='z'){B.x=S.laneX+Math.sign(off)*(S.halfW-reach+halfWid);B.vx=0;B.vz*=.25}
-   else{B.z=S.laneZ+Math.sign(off)*(S.halfW-reach+halfWid);B.vz=0;B.vx*=.25}
+  const hw=Math.abs(Math.sin(B.rot))*.165+.076; /* original ballHalfWidth */
+  if(Math.abs(B.u)>1-hw){
+   /* PEEF — gutter, roll is dead, no bouncing out (original) */
+   B.u=Math.sign(B.u)*(1-hw);B.vu=0;B.vv=0;B.spin=0;bowlSyncBall(S,B);
    B.gutter=true;B.state='settle';B.settleT=0;
    popup('PEEF','#ff5a5a',50,38);
   }
@@ -3736,10 +3751,10 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
      B.vx*=.2;B.vz*=.2;}
     B.chair.vx=B.vx*.7;B.chair.vz=Math.max(6,Math.abs(B.vz)*.95)*(S.axis==='z'?1:0);
     if(S.axis==='x'){B.chair.vx=Math.max(6,Math.abs(B.vx)*.95);B.chair.vz=B.vz*.7}
-    if(S.axis==='z')B.vz*=.55;else B.vx*=.55;
+    B.vv*=.55;bowlSyncBall(S,B); /* original ball.vy*=.55 */
    }}
-  /* capsule vs pins */
-  const base=S.axis==='x'?Math.PI/2:0,a=base+B.aim;
+  /* capsule vs pins (axis tips toward screen-right for ANGLED ▶) */
+  const base=S.axis==='x'?Math.PI/2:0,a=base-B.aim;
   const ax=Math.sin(a),az=Math.cos(a);
   for(const p of PEEF.bowlPins){
    if(p.down||p.gone)continue;
@@ -3749,14 +3764,15 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
    const pinR=.34*S.scale;
    if(d<pinR+halfWid&&d>0.001){
     const nx=dx/d,nz=dz/d;
-    const hit=Math.max(6.5,(Math.abs(along)*0.80+Math.abs(across)*0.5)*(B.carry||1));
+    /* original hit in lane units; pins get it scaled to the mall lane */
+    const hitLane=Math.max(1.15,(B.vv*0.80+Math.abs(B.vu)*0.5)*(B.carry||1));
+    const hit=hitLane*(S.axis==='x'?2:6);
     p.vx+=nx*hit;p.vz+=nz*hit;p.down=true;p.fall=.001;p.dir=nx>=0?1:-1;
-    if(S.axis==='z'){B.vx+=-nx*hit*0.09;B.vz=Math.max(3,B.vz-0.9)}
-    else{B.vz+=-nz*hit*0.09;B.vx=Math.max(3,B.vx-0.9)}
+    const nu=S.axis==='z'?-nx:nz; /* normal across-component, screen-right + */
+    B.vu+=-nu*hitLane*0.09;B.vv=Math.max(0.55,B.vv-0.16); /* original plough */
    }}
-  const past=S.axis==='z'?B.z>S.pinZ+14*S.rowGap+3||B.z<B.startZ-7
-                        :B.x>S.pinX+7||B.x<S.startX-7;
-  if(past||Math.abs(along)<1.4){B.state='settle';B.settleT=0}
+  bowlSyncBall(S,B);
+  if(B.v>7.6||B.vv<0.22){B.state='settle';B.settleT=0} /* original end */
  }
  if(B.chair&&B.chair.shoved&&PEEF.bowlChair){
   B.chair.x+=B.chair.vx*dt;B.chair.z+=B.chair.vz*dt;
@@ -3799,7 +3815,7 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
  if(PEEF.bowlBall&&B.state!=='aim'){
   PEEF.bowlBall.position.set(B.x,MALL_Y+.62,B.z);
   const base=S.axis==='x'?Math.PI/2:0;
-  PEEF.bowlBall.rotation.set(0,base+B.aim+Math.sin(B.wob||0)*0.08,0);
+  PEEF.bowlBall.rotation.set(0,base-B.aim+Math.sin(B.wob||0)*0.08,0);
   PEEF.bowlBall.children.forEach(c=>c.rotation.y=(B.wob||0)*2.2); /* rolls on its side */
  }
  if(PEEF.bowlArrow&&B.state==='aim')bowlAim(B.spot||0);
@@ -3807,7 +3823,7 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
 
 /* ---- QU33PH DOZER machines by the check-in desk (S1 arcade) ---- */
 function qu33phCoinMesh(){
- if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=64');
+ if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=65');
   PEEF._coinTex.colorSpace=THREE.SRGBColorSpace;PEEF._coinTex.anisotropy=8}
  const side=new THREE.MeshStandardMaterial({color:0xc9971c,metalness:.9,roughness:.25});
  const face=new THREE.MeshStandardMaterial({map:PEEF._coinTex,metalness:.55,roughness:.3});
@@ -3817,10 +3833,13 @@ function dozerBuild(g,solid){
  PEEF.dozerMachines=[];
  [-12,-4,4].forEach((mx,mi)=>{
   const cab=new THREE.Group();cab.position.set(mx,MALL_Y,1041.5);g.add(cab);
-  /* clean play bed in front of Meshy cabinet, nothing clipping */
-  frBox(cab,0,1.32,-.55,5.9,.22,2.5,0x3a2a18,0,false);
+  /* v65: no procedural bed/pusher — coins ride the model's own shelf
+     (top y=1.50, front edge cab z=-1.30) and its bar extends out.
+     Prize tray under the front edge + dark cavity floor behind the bar. */
+  frBox(cab,0,.95,-1.85,5.6,.18,1.2,0x2a1c10,0,false);
+  frBox(cab,0,1.18,-2.42,5.6,.6,.14,0xc9971c,0,false);
   frBox(cab,0,.42,-2.05,5.4,.84,.55,0x171226,0,false);
-  const pusher=frBox(cab,0,1.72,.72,5.6,.8,.32,0xb9c0c8,0,false);
+  frBox(cab,0,1.36,1.55,4.95,.08,2.3,0x14101c,0,false);
   const coins=[];
   /* original S1 layout: dense 9/8 alternating coin rows + 9 markers
      already on the machine */
@@ -3829,18 +3848,18 @@ function dozerBuild(g,solid){
    for(let i=0;i<n;i++){
     const c=qu33phCoinMesh();
     const cx2=-2.45+i*(4.9/(n-1))+(r%2?.14:0)+(((ci*37)%10)-5)*.012;
-    const cz2=-1.55+r*.58;
-    c.position.set(cx2,1.50+(ci%3)*.045,cz2);cab.add(c);
+    const cz2=-1.15+r*.47;
+    c.position.set(cx2,1.56+(ci%3)*.04,cz2);cab.add(c);
     coins.push({mesh:c,x:cx2,z:cz2,y:c.position.y,gone:false,fall:0,kind:'coin'});ci++;}}
   for(let i=0;i<9;i++){
    const mk=peefMarkerMesh([0xd62f26,0x1fae4e,0x2456d6][i%3]);
    mk.visible=true;mk.scale.setScalar(.72);
-   const mx2=-2.1+(i%3)*2.1+((i*29)%7)*.05,mz2=-1.35+Math.floor(i/3)*.62;
-   mk.position.set(mx2,1.62,mz2);mk.rotation.y=(i*1.37)%Math.PI;
+   const mx2=-2.1+(i%3)*2.1+((i*29)%7)*.05,mz2=-0.95+Math.floor(i/3)*.55;
+   mk.position.set(mx2,1.63,mz2);mk.rotation.y=(i*1.37)%Math.PI;
    cab.add(mk);
-   coins.push({mesh:mk,x:mx2,z:mz2,y:1.62,gone:false,fall:0,kind:'marker'});}
+   coins.push({mesh:mk,x:mx2,z:mz2,y:1.63,gone:false,fall:0,kind:'marker'});}
   solid(mx,1042.5,3.3,2.3,MALL_Y+5.0);
-  PEEF.dozerMachines.push({cab,pusher,coins,mx,phase:mi*2.1});
+  PEEF.dozerMachines.push({cab,coins,mx,mi,phase:mi*2.1,ext:0});
  });
  PEEF.dozer={score:0,drops:0,aimX:0,drop:null};
 }
@@ -3861,26 +3880,31 @@ function dozerDrop(dx){
  const coin=peefMarkerMesh([0xd62f26,0x1fae4e,0x2456d6][D.drops%3]);
  coin.visible=true;coin.scale.setScalar(.8);
  coin.rotation.set(Math.PI/2,0,0);
- coin.position.set(m.mx+D.aimX,MALL_Y+3.1,1041.5+.4);
- D.drop={mesh:coin,x:D.aimX,z:.4,y:3.1,vy:0};D.drops++;
+ coin.position.set(m.mx+D.aimX,MALL_Y+3.1,1041.5+.55);
+ D.drop={mesh:coin,x:D.aimX,z:.55,y:3.1,vy:0};D.drops++;
  peefSwing(.5);
 }
 function dozerStep(dt){
  const D=PEEF.dozer;if(!D)return;
  for(const m of PEEF.dozerMachines||[]){
-  const pz=-.15+Math.sin(elapsed*1.5+m.phase)*.75;const pfwd=Math.cos(elapsed*1.5+m.phase)>0; /* pusher in/out */
-  m.pusher.position.z=pz;
+  /* the model's own bar extends out over the tray and retracts;
+     plate face (cab z) sweeps 1.10 -> -0.50, shoving the pile */
+  const ext=.8+Math.sin(elapsed*1.5+m.phase)*.8;
+  const pfwd=Math.cos(elapsed*1.5+m.phase)>0;m.ext=ext;
+  const bar=PEEF.dozerBars&&PEEF.dozerBars[m.mi];
+  if(bar)bar.position.z=(bar.userData.baseZ||0)+ext/2.285; /* +world extension */
+  const face=1.10-ext;
   for(const c of m.coins){
    if(c.gone)continue;
-   if(pfwd&&c.z>pz-.25&&c.z<pz+.45)c.z+=(pz-.28-c.z)*.30;       /* plate shoves coins forward */
+   if(pfwd&&!c.fall&&c.z>face-.18&&c.z<face+.5)c.z=face-.18;
    if(c.fall>0){c.fall+=dt;c.y-=dt*3.2;
-    if(c.y<.55&&!c.counted){c.counted=true;
+    if(c.y<1.1&&!c.counted){c.counted=true;
      if(m===PEEF.dozerMachines[1]){D.score++;
       popup('COIN! +1','#ffd23e',50,36);
       peefHud('🪙 QU33PH DOZER · '+D.score+' coins · '+D.drops+' drops');
       if(D.score>=10)frAward(10,'DOZER','#ffd23e','dozer');}}
     if(c.fall>1.2){c.gone=true;c.mesh.visible=false}}
-   else if(c.z<-1.95)c.fall=.001;              /* off the front edge */
+   else if(c.z<-1.32)c.fall=.001;              /* off the shelf front edge */
    c.mesh.position.set(c.x,c.y,c.z);
   }
  }
@@ -3892,11 +3916,11 @@ function dozerStep(dt){
  if(D.drop){const d=D.drop;d.vy+=dt*9;d.y-=d.vy*dt;
   d.mesh.position.set(PEEF.dozerMachines[1].mx+d.x,MALL_Y+d.y,1041.5+d.z);
   d.mesh.rotation.x+=dt*4;
-  if(d.y<=1.62){ /* lands on the pile, becomes a coin */
+  if(d.y<=1.63){ /* lands on the shelf pile, becomes a coin */
    const m=PEEF.dozerMachines[1];
    const c=qu33phCoinMesh();
-   c.position.set(d.x,1.62,d.z);m.cab.add(c);
-   m.coins.push({mesh:c,x:d.x,z:d.z,y:1.62,gone:false,fall:0,kind:'coin'});
+   c.position.set(d.x,1.63,d.z);m.cab.add(c);
+   m.coins.push({mesh:c,x:d.x,z:d.z,y:1.63,gone:false,fall:0,kind:'coin'});
    d.mesh.visible=false;D.drop=null;
    showHint('QU33PH DOZER — marker dropped! The pusher shoves the pile…');}}
 }
@@ -3957,7 +3981,7 @@ function mallDetailBuild(g,solid){
   const fr=new THREE.Group();fr.position.set(px,MY+6.4,pz);fr.rotation.y=ry;g.add(fr);
   frBox(fr,0,0,-.09,5.6,6.6,.18,0xc9971c,0,false);
   frBox(fr,0,0,-.02,5.1,6.1,.1,0x14101e,0,false);
-  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=64');
+  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=65');
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const art=new THREE.Mesh(new THREE.PlaneGeometry(4.7,4.7),
    new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.35}));
@@ -4281,7 +4305,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=64';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=65';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -4794,18 +4818,19 @@ function peefRollStep(dt){
    if(e.key==='ArrowLeft'||e.key==='a')peefJumpPress('left',false);
    else if(e.key==='ArrowRight'||e.key==='d')peefJumpPress('right',false);
    else if(e.key===' '||e.key==='ArrowUp'||e.key==='w')peefJumpPress('jump',false)});
-  let sx=0,sy=0,down=false,downT=0;
+  let sx=0,sy=0,down=false,downT=0,aimAtDown=0;
   addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('button'))return;
-   sx=e.clientX;sy=e.clientY;down=true;downT=performance.now()});
+   sx=e.clientX;sy=e.clientY;down=true;downT=performance.now();
+   aimAtDown=(PEEF.bowl&&PEEF.bowl.spot)||0;});
   addEventListener('pointermove',e=>{if(!down)return;
    if(PEEF.game==='bowling'&&PEEF.bowl&&PEEF.bowl.state==='aim')
-    bowlAim((e.clientX/innerWidth-.5)*2.2); /* v63 original: drag marker anywhere along foul line */
+    bowlAim(aimAtDown+(e.clientX-sx)/innerWidth*2.1); /* exact S1 onMove */
    else if(PEEF.game==='dozer')dozerAim(e.clientX-sx)});
   addEventListener('pointerup',e=>{if(!down)return;down=false;
    if(!PEEF.game)return;
    const dx=e.clientX-sx,dy=e.clientY-sy;
-   if(PEEF.game==='bowling'){ /* exact S1: upward flick only, power from flick speed */
-    if(dy<-24)bowlThrow(dx,dy,Math.max(30,performance.now()-downT));return;}
+   if(PEEF.game==='bowling'){ /* exact S1 onUp: dy<0.03 re-spots only */
+    if(-dy/innerHeight>=0.03)bowlThrow(dx,dy,Math.max(40,performance.now()-downT));return;}
    if(Math.hypot(dx,dy)<24)return;
    if(PEEF.game==='pool'&&PEEF.turn==='you')peefPoolShoot('you',dx,dy);
    else if(PEEF.game==='buckets'&&PEEF.throws<5)peefThrow(dx,dy);
@@ -7488,7 +7513,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=65',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -7598,7 +7623,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=65',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -7695,14 +7720,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=65',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=65',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -7724,7 +7749,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=65',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -7743,13 +7768,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=65',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=65',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -7821,7 +7846,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=65',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -8014,7 +8039,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=64',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=65',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -8836,7 +8861,7 @@ function giveCatnip(){
  SS.dreamLoad=0.0001;
  const ov=document.getElementById('dreamOverlay');
  document.getElementById('dreamHead').src=
-  'adventures3d/charicon-'+selChar+'.png?v=64';
+  'adventures3d/charicon-'+selChar+'.png?v=65';
  ov.classList.add('show');
  document.getElementById('catnipBtn').classList.remove('show');
  return true;}
@@ -9115,7 +9140,7 @@ function v63BoardCycle(){
   else if(kind===2){m=new THREE.Mesh(new THREE.TorusGeometry(1.1,.16,10,28),
    new THREE.MeshBasicMaterial({color:cols[i%6]}));}
   else{m=new THREE.Sprite(new THREE.SpriteMaterial({
-   map:v63Tex('adventures3d/charicon-smok3y.png?v=64'),transparent:true}));
+   map:v63Tex('adventures3d/charicon-smok3y.png?v=65'),transparent:true}));
    m.scale.set(2.6,2.6,1);}
   m.userData={a:i/26*Math.PI*2,r:7+(i%5)*2.4,h:2+(i%6)*1.1,sp:.25+(i%4)*.14,kind};
   g.add(m);V63.dreamObjs.push(m);
@@ -9268,7 +9293,7 @@ function v63CounterCopy(g,cx,cz,Wd){
  frBox(g,cx,H+.25,cz,Wd+1,.5,Dp+1,accent);v63Solid(cx,cz,Wd/2,Dp/2,H+.5,H-1.6);
  /* outside sign: Qu33ph logo with "yard" under it */
  const logo=new THREE.Mesh(new THREE.PlaneGeometry(9,9),
-  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=64'),
+  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=65'),
    transparent:true}));
  logo.position.set(cx,12.7,cz+Dp/2+.55);logo.scale.setScalar(.78);g.add(logo);
  frSign(g,'yard','#ffd23e',cx,6.1,cz+Dp/2+6.35,10,0); /* on balcony front, under logo */
@@ -9312,13 +9337,14 @@ function v63CounterCopy(g,cx,cz,Wd){
   /* v64: Meshy Mini Qu33ph machine = each brown table, front +z to
      player, marquee far north, lane surface aligned to ty */
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load('adventures3d/mini-field-machine.glb?v=64',gltf=>{
+  loader.load('adventures3d/mini-field-machine.glb?v=65',gltf=>{
    const m=gltf.scene;m.position.set(tx,F2+1.84,tz);m.scale.set(3.1,2.4,7.0);
    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    scene.add(m);V63['miniField'+ti]=m;
   },undefined,e=>console.warn('mini field load failed',e));
-  frBox(g,tx,ty+.05,tz,3.3,.05,.12,0xd62f26,0,false); /* seam / destiny line */
-  frBox(g,tx,ty+.16,tz-3.07,.48,.32,.58,0xf2f0e8,0,false); /* mega case */
+  /* v65: red seam bar removed; white mega box removed — the model's
+     logo case was moved in the GLB to this far/third-table spot
+     (tz-3.07), where the mega scoring zone already was */
   v63Solid(tx,tz,1.8,6.7,ty,F2);
   V63.miniTables.push({x:tx,z:tz,y:ty});
  });
@@ -9331,7 +9357,7 @@ function v63CounterCopy(g,cx,cz,Wd){
 const MINI_COLS={green:0x5aa74c,pink:0xdd5c66,yellow:0xd3ba0c,blue:0x106094};
 function v63MiniMarker(col){
  const g=new THREE.Group();
- const tex=v63Tex('adventures3d/mini-'+col+'.png?v=64');
+ const tex=v63Tex('adventures3d/mini-'+col+'.png?v=65');
  const mat=new THREE.MeshStandardMaterial({color:MINI_COLS[col],roughness:.18,
   metalness:.05,transparent:true,opacity:.92});
  const body=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.5,16),mat);
@@ -9343,7 +9369,7 @@ function v63MiniMarker(col){
  label.rotation.x=-Math.PI/2;label.position.set(0,.088,.02);g.add(label);
  /* v64: Meshy textured mini marker replaces procedural when loaded */
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
- loader.load('adventures3d/mini-marker-'+col+'.glb?v=64',gltf=>{
+ loader.load('adventures3d/mini-marker-'+col+'.glb?v=65',gltf=>{
   const m=gltf.scene;m.scale.setScalar(.38);m.rotation.x=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh)o.castShadow=true});
   g.add(m);body.visible=false;cap.visible=false;label.visible=false;g.userData.glb=true;
@@ -9716,7 +9742,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  frSaveNow:()=>frSave(true),frToggleCar,frCineEnter,frCineExit,frCineSetT:v=>{FR.cine.t=v},peef:()=>({game:PEEF.game,phase:PEEF.phase,turn:PEEF.turn,scoreYou:PEEF.scoreYou,scoreCpu:PEEF.scoreCpu,throws:PEEF.throws,score:PEEF.score,orig:{idx:PEEF.orig.idx,score:PEEF.orig.score,round:PEEF.orig.round},jump:{mode:PEEF.jump.mode,phase:PEEF.jump.phase,sel:PEEF.jump.sel,score:PEEF.jump.score,over:PEEF.jump.over,x:PEEF.jump.x,y:PEEF.jump.y,coins:PEEF.jump.coins,plats:PEEF.jump.plats.length,held:{...PEEF.jump.held}},balls:PEEF.balls.filter(b=>b.active).length,
   cueYou:PEEF.cueYou&&{x:PEEF.cueYou.x,z:PEEF.cueYou.z,thrown:PEEF.cueYou.thrown,active:PEEF.cueYou.active},
   cueCpu:PEEF.cueCpu&&{x:PEEF.cueCpu.x,z:PEEF.cueCpu.z,thrown:PEEF.cueCpu.thrown,active:PEEF.cueCpu.active},
-  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{set:PEEF.bowlSet,throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,total:(BOWL_SETS[PEEF.bowlSet||'normal']||{}).count,aim:PEEF.bowl.aim,frame:PEEF.bowl.frame,roll:PEEF.bowl.roll,rolls:PEEF.bowl.rolls,score:bowlScoreTotal(),state:PEEF.bowl.state,x:PEEF.bowl.x,z:PEEF.bowl.z,ballPos:PEEF.bowlBall?PEEF.bowlBall.position.toArray():null}:null,dozer:PEEF.dozer?{score:PEEF.dozer.score,drops:PEEF.dozer.drops,coins:(PEEF.dozerMachines[1]?PEEF.dozerMachines[1].coins.filter(c=>!c.gone).length:0)}:null,style:{...mallStyle},mall:{lanes:PEEF.mallLanes||[],shops:(PEEF.mallShops||[]).map(s2=>s2.name)},cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,bowlAim,bowlOrientCycle,bowlOri:()=>BOWL_ORIENTS[PEEF.bowlOrient||0],dozerDrop,dozerAim,setMallStyle,frTerrain,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,ss:()=>({on:SS.on,t:SS.t,flying:SS.flying,level:SS.level,progress:SS.progress,wallet:ssWallet(),buy:document.getElementById('ssBuyBtn').style.display,treat:SS._nearTreat?1:null,treats:treatInv(),feed:SS.feed?SS.feed.stage:null}),ssBuy,ssTransform,ssGain,buyTreat,feedTreat,treatInv,giveCatnip,dreamExit,rastaPos,v63:window.__v63,skate:()=>({inPark:skateInPark(FR.walk.x,FR.walk.z,1.5),x:FR.walk.x,y:FR.walk.y,z:FR.walk.z,vx:SKATE.vx,vz:SKATE.vz,grounded:SKATE.grounded,grind:SKATE.grind?SKATE.grind.rail.name:null,trick:SKATE.trick?SKATE.trick.name:null,combo:SKATE.combo,board:!!(SKATE.board&&SKATE.board.visible),ground:skateGroundAt(FR.walk.x,FR.walk.z)}),skateFlick,skateGroundAt,life:()=>({npcs:LIFE.npcs.length,npcVisible:LIFE.npcs.filter(n=>n.wrap.visible).length,chunks:LIFE.chunks.length,districts:FR_DISTRICTS.map(d=>d.id)}),dream:()=>({on:!!SS.dream,loading:SS.dreamLoad||0,t:SS.dreamT||0}),setChar:id=>{selChar=id;ensurePlayer(id);if(SS.on)ssAttach()},ssSetLevel:v=>{SS.level=v;if(SS.on)ssAttach()},playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
+  poolPos:PEEF.poolPos,timer:PEEF.timer?{t:PEEF.timer.t,sd:PEEF.timer.sd,cut:PEEF.timer.cut,over:PEEF.timer.over,chair:!!(PEEF.chairGroup&&PEEF.chairGroup.visible),chairPos:PEEF.chairGroup?PEEF.chairGroup.position.toArray():null,chairParent:!!(PEEF.chairGroup&&PEEF.chairGroup.parent&&PEEF.chairGroup.parent.visible)}:null,pin:PEEF.pin?{score:PEEF.pin.score,ball:PEEF.pin.ballIdx,state:PEEF.pin.state,x:PEEF.pin.x,y:PEEF.pin.y}:null,bowl:PEEF.bowl?{set:PEEF.bowlSet,throws:PEEF.bowl.throws,pins:PEEF.bowl.pinsDown,total:(BOWL_SETS[PEEF.bowlSet||'normal']||{}).count,aim:PEEF.bowl.aim,frame:PEEF.bowl.frame,roll:PEEF.bowl.roll,rolls:PEEF.bowl.rolls,score:bowlScoreTotal(),state:PEEF.bowl.state,x:PEEF.bowl.x,z:PEEF.bowl.z,u:PEEF.bowl.u,v:PEEF.bowl.v,vu:PEEF.bowl.vu,vv:PEEF.bowl.vv,spin:PEEF.bowl.spin,rot:PEEF.bowl.rot,spot:PEEF.bowl.spot,orient:bowlORI().label,hook:bowlORI().hook,gutter:PEEF.bowl.gutter,ballPos:PEEF.bowlBall?PEEF.bowlBall.position.toArray():null}:null,dozer:PEEF.dozer?{score:PEEF.dozer.score,drops:PEEF.dozer.drops,bars:[0,1,2].map(i=>PEEF.dozerBars&&PEEF.dozerBars[i]?+PEEF.dozerBars[i].position.z.toFixed(3):null),exts:(PEEF.dozerMachines||[]).map(m=>+(m.ext||0).toFixed(2)),coins:(PEEF.dozerMachines[1]?PEEF.dozerMachines[1].coins.filter(c=>!c.gone).length:0)}:null,style:{...mallStyle},mall:{lanes:PEEF.mallLanes||[],shops:(PEEF.mallShops||[]).map(s2=>s2.name)},cab:{pin:!!PEEF.pinCabModel,bowl:!!PEEF.bowlCabModel}}),peefStart,peefExit,peefJumpPress,peefPoolShoot,pinPress,bowlThrow,bowlAim,bowlOrientCycle,bowlOri:()=>BOWL_ORIENTS[PEEF.bowlOrient||0],dozerDrop,dozerAim,setMallStyle,frTerrain,peefTimerSet:v=>{if(PEEF.timer)PEEF.timer.t=v},jumpCab:()=>PEEF.jump,ss:()=>({on:SS.on,t:SS.t,flying:SS.flying,level:SS.level,progress:SS.progress,wallet:ssWallet(),buy:document.getElementById('ssBuyBtn').style.display,treat:SS._nearTreat?1:null,treats:treatInv(),feed:SS.feed?SS.feed.stage:null}),ssBuy,ssTransform,ssGain,buyTreat,feedTreat,treatInv,giveCatnip,dreamExit,rastaPos,v63:window.__v63,skate:()=>({inPark:skateInPark(FR.walk.x,FR.walk.z,1.5),x:FR.walk.x,y:FR.walk.y,z:FR.walk.z,vx:SKATE.vx,vz:SKATE.vz,grounded:SKATE.grounded,grind:SKATE.grind?SKATE.grind.rail.name:null,trick:SKATE.trick?SKATE.trick.name:null,combo:SKATE.combo,board:!!(SKATE.board&&SKATE.board.visible),ground:skateGroundAt(FR.walk.x,FR.walk.z)}),skateFlick,skateGroundAt,life:()=>({npcs:LIFE.npcs.length,npcVisible:LIFE.npcs.filter(n=>n.wrap.visible).length,chunks:LIFE.chunks.length,districts:FR_DISTRICTS.map(d=>d.id)}),dream:()=>({on:!!SS.dream,loading:SS.dreamLoad||0,t:SS.dreamT||0}),setChar:id=>{selChar=id;ensurePlayer(id);if(SS.on)ssAttach()},ssSetLevel:v=>{SS.level=v;if(SS.on)ssAttach()},playerReady:()=>{const e=currentPlayer();return{driver:!!(e&&e.driverReady),walker:!!(e&&e.walkerReady),char:selChar}}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
