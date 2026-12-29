@@ -468,6 +468,320 @@ body.peefgame #joy,body.cine #joy{display:none!important}
 #joyKnob span{position:relative;z-index:2;background:rgba(8,10,16,.78);border:2px solid #fff;
  border-radius:6px;padding:2px 6px}
 </style>
+<style id="v77Prepaint">
+/* v77: straight into the new menu. The LOADING CARS overlay
+   that sat semi-transparent over the old menu is gone; the
+   new tabbed menu (built by the inline script below) is the
+   first thing painted. HUD hidden behind menu from paint 1
+   via the v68 body:has rule copied below. */
+#loadOverlay{display:none!important}
+/* v67css (pre-paint copy) */
+ #gasBtn{display:none!important}
+ #joy{width:168px;height:168px;perspective:420px}
+ #joy::before{content:"";position:absolute;inset:18px;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,rgba(70,90,80,.55),rgba(5,10,8,.78) 68%);
+  border:3px solid rgba(255,255,255,.75);box-shadow:inset 0 10px 24px rgba(0,0,0,.65),0 10px 24px rgba(0,0,0,.45)}
+ #joyKnob{width:34px;height:34px;background:radial-gradient(circle at 35% 30%,#666,#050505 70%)!important;
+  border:3px solid #fff;transform-style:preserve-3d;overflow:visible}
+ #joyKnob img{width:88px;height:154px;left:50%;top:50%;transform-origin:50% 88%;
+  transform:translate(-50%,-88%) rotateX(8deg);filter:drop-shadow(0 12px 10px rgba(0,0,0,.65))}
+ #joyKnob span{position:absolute;left:50%;top:22px;transform:translateX(-50%);white-space:nowrap}
+ #raceHud{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);
+  z-index:58;display:none;gap:8px;align-items:center;background:rgba(5,8,14,.82);border:3px solid #fff;
+  border-radius:12px;padding:7px 12px;color:#fff;font-weight:900;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+ body.race #raceHud{display:flex}
+ #raceCount{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  pointer-events:none;font-size:min(28vw,180px);font-weight:1000;color:#ffd23e;text-shadow:0 8px 0 #000,0 0 42px rgba(255,210,62,.7)}
+ #raceResults{max-height:46dvh;overflow:hidden;position:fixed;inset:auto 12px calc(env(safe-area-inset-bottom,0px) + 12px) 12px;z-index:72;
+  display:none;background:rgba(8,10,18,.88);border:3px solid #ffd23e;border-radius:18px;color:#fff;
+  padding:12px 14px;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.6)}
+ #raceResults h2{margin:0 0 6px;color:#ffd23e;letter-spacing:.08em}
+ #raceResults .rows{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-weight:900}
+ #raceResults .row{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:7px 10px}
+ #raceResults button{margin:10px 4px 0;padding:10px 16px;border:3px solid #fff;border-radius:9px;
+  background:linear-gradient(180deg,#3c3c3c,#000);color:#fff;font:inherit;font-weight:900;cursor:pointer}
+ /* one-page tabbed Adventures menu */
+ #startOverlay{padding:8px!important}
+ #startOverlay .card{max-height:calc(100dvh - 16px)!important;overflow:hidden!important;
+  display:flex;flex-direction:column;padding:10px 14px!important}
+ #startOverlay .sub,#startOverlay .legend,#startOverlay .keys,#startOverlay .credits,
+ #startOverlay .secLab{display:none!important}
+ #startOverlay h1{font-size:clamp(23px,5vw,36px);line-height:1}
+ .v67Tabs{display:flex;gap:6px;margin:10px 0 8px}
+ .v67Tabs button{flex:1;padding:10px 4px;border:3px solid #fff;border-radius:9px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#3c3c3c,#000);font:inherit;font-weight:900;letter-spacing:.08em}
+ .v67Tabs button.sel{border-color:#ffd23e;color:#ffd23e;box-shadow:inset 0 0 0 2px rgba(255,210,62,.35)}
+ .v67Panel{display:none;min-height:118px}
+ .v67Panel.sel{display:block}
+ #startOverlay #charRow{padding:2px 0}
+ #startOverlay .charBtn img{height:min(76px,15dvh)}
+ #startOverlay #carRow{flex-wrap:wrap}
+ #startOverlay .carBtn{flex:1 1 42%;padding:8px}
+ #startOverlay .carBtn .ds{font-size:11px}
+ #startOverlay .modeRow{flex-direction:column;margin:0;gap:7px}
+ #startOverlay .modeBtn{min-height:48px;text-align:left!important;border-radius:8px!important}
+ #startOverlay .modeBtn::before,#startOverlay .modeBtn::after{display:none!important}
+ #startOverlay .modeBtn.sel{border-color:#ffd23e;box-shadow:inset 0 0 0 2px rgba(255,210,62,.4)}
+ #v67Start{margin-top:9px;width:100%;padding:13px;border:3px solid #fff;border-radius:11px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe98a,#d9a406);color:#241a00;font:inherit;font-weight:1000;
+  font-size:19px;letter-spacing:.08em;box-shadow:0 5px 0 rgba(0,0,0,.55)}
+ #v67Summary{text-align:center;font-weight:900;color:#cfe8ff;margin-top:7px;font-size:13px}
+ @media (orientation:landscape) and (max-height:560px){
+  #startOverlay .card{padding:6px 12px!important}
+  #startOverlay h1{font-size:22px}.v67Tabs{margin:6px 0 5px}.v67Tabs button{padding:7px 3px}
+  .v67Panel{min-height:82px}#startOverlay .charBtn img{height:48px}
+  #startOverlay .modeBtn{min-height:36px;padding:5px 10px}
+  #v67Start{padding:9px;margin-top:6px;font-size:16px}#v67Summary{margin-top:4px}
+  #joy{width:138px;height:138px}#joyKnob img{height:126px;width:72px}
+ }
+ @media (max-width:560px){#raceHud{top:calc(env(safe-area-inset-top,0px) + 112px);font-size:13px;padding:6px 8px}}
+ 
+/* v68css (pre-paint copy) */
+ /* --- menu: nothing from the game HUD overlaps the card --- */
+ body:has(#startOverlay:not(.hidden)) #topbar,
+ body:has(#startOverlay:not(.hidden)) #fsBtn,
+ body:has(#startOverlay:not(.hidden)) #speedo,
+ body:has(#startOverlay:not(.hidden)) #pedals,
+ body:has(#startOverlay:not(.hidden)) #joy,
+ body:has(#startOverlay:not(.hidden)) #frHud,
+ body:has(#startOverlay:not(.hidden)) #carToggle{display:none!important}
+ #startOverlay{padding:8px!important;box-sizing:border-box}
+ #startOverlay .card{position:relative;width:min(680px,100%)!important;
+  max-height:calc(100dvh - 16px)!important;overflow:hidden!important;
+  display:flex;flex-direction:column;padding:10px 14px 12px!important;box-sizing:border-box}
+ #s2BackBtn{position:absolute!important;left:10px;top:10px;width:104px!important;
+  min-width:104px!important;height:38px!important;min-height:38px!important;
+  margin:0!important;z-index:3}
+ #s2BackBtn .lab{display:none!important}
+ #s2BackBtn .val{font-size:14px!important}
+ #startOverlay h1{font-size:clamp(20px,5.4vw,34px)!important;line-height:1.05;
+  min-height:40px;display:flex;align-items:center;justify-content:center;
+  padding:0 8px 0 112px;margin:0;box-sizing:border-box;text-align:center;gap:.28em}
+ .v67Tabs{flex:0 0 auto}
+ .v67Panel{min-height:0!important}
+ #startOverlay #charRow{display:flex;gap:5px}
+ #startOverlay .charBtn{min-width:0;flex:1 1 0}
+ #startOverlay .charBtn img{height:min(72px,14dvh);width:100%;object-fit:contain}
+ #startOverlay #carRow{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ #startOverlay .carBtn{min-width:0;padding:8px 10px}
+ #startOverlay .carBtn .nm{font-size:16px;white-space:nowrap}
+ #startOverlay .carBtn .ds{font-size:11px;line-height:1.3}
+ #startOverlay .modeRow{display:flex;flex-direction:column;gap:7px;margin:0}
+ #startOverlay .modeBtn{position:relative;min-height:54px!important;height:auto!important;
+  padding:7px 118px 7px 14px!important;box-sizing:border-box}
+ #startOverlay .modeBtn .mt{font-size:16px!important;line-height:1.15;white-space:normal!important}
+ #startOverlay .modeBtn .md{font-size:10.5px!important;line-height:1.3;color:#c7d3e2!important;
+  letter-spacing:.04em!important;white-space:normal!important;margin-top:2px}
+ #startOverlay .modeBtn.sel{background:linear-gradient(180deg,#ffe98a,#e8b40c)!important;
+  border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,210,62,.55),0 5px 0 rgba(0,0,0,.55)!important}
+ #startOverlay .modeBtn.sel .mt{color:#241a00!important}
+ #startOverlay .modeBtn.sel .md{color:#4a3800!important}
+ #startOverlay .modeBtn.sel::after{content:"✓ SELECTED";display:block!important;
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  font-size:11px;font-weight:1000;letter-spacing:.06em;color:#241a00;
+  background:rgba(255,255,255,.65);border:2px solid #241a00;border-radius:999px;padding:3px 8px}
+ #v67Summary{flex:0 0 auto}
+ #v67Start{flex:0 0 auto;white-space:nowrap}
+ /* --- holo car icons: Sport red/orange, GT cyan/green/blue --- */
+ @keyframes v68Holo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+ #startOverlay .carBtn .swatch{height:16px;border-radius:6px;border:2px solid rgba(255,255,255,.75)}
+ #startOverlay .carBtn[data-car="qu33phSport"] .swatch{
+  background:linear-gradient(90deg,#ff2e1f,#ff8a00,#ffd23e,#ff2e88,#ff2e1f)!important;
+  background-size:220% 100%;animation:v68Holo 2.6s linear infinite;
+  box-shadow:0 0 14px rgba(255,80,30,.9),inset 0 0 8px rgba(255,255,255,.65)}
+ #startOverlay .carBtn[data-car="qu33phSport"] .nm{color:#ff8a5c;
+  text-shadow:0 0 10px rgba(255,70,20,.95)}
+ #startOverlay .carBtn[data-car="qu33phSport"].sel{border-color:#ff6a2e!important;
+  background:rgba(255,70,20,.18)!important;box-shadow:0 0 16px rgba(255,80,30,.55)}
+ #startOverlay .carBtn[data-car="qu33phGT"] .swatch{
+  background:linear-gradient(90deg,#00e5ff,#2fd35f,#2456d6,#9b5cff,#00e5ff)!important;
+  background-size:220% 100%;animation:v68Holo 2.6s linear infinite reverse;
+  box-shadow:0 0 14px rgba(0,220,255,.9),inset 0 0 8px rgba(255,255,255,.65)}
+ #startOverlay .carBtn[data-car="qu33phGT"] .nm{color:#4dffd2;
+  text-shadow:0 0 10px rgba(0,220,255,.95)}
+ #startOverlay .carBtn[data-car="qu33phGT"].sel{border-color:#00e5ff!important;
+  background:rgba(0,200,255,.16)!important;box-shadow:0 0 16px rgba(0,220,255,.55)}
+ /* --- HUD fit, both orientations --- */
+ #joy{width:min(42vw,168px);height:min(42vw,168px)}
+ #joyKnob img{display:none!important}
+ #joy3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+ #joyKnob{z-index:3}
+ #joyKnob span{top:auto!important;bottom:-16px}
+ body.race #frHint,body.race #envToast,body.race #frNear,
+ body.race #frSaved,body.race #carToggle{display:none!important}
+ body.race #speedo{right:6px!important}
+ #raceHud{box-sizing:border-box;height:44px;min-height:44px;white-space:nowrap;
+  background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%)!important;
+  border:3px solid #fff!important;border-radius:4px 8px 8px 4px!important;
+  padding:4px 12px 4px 28px!important;gap:9px!important;
+  box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.4)}
+ #raceHud::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15px;
+  background:linear-gradient(180deg,#3c3c3c 0%,#161616 46%,#000 100%);
+  border-right:3px solid #fff;border-radius:1px 2px 2px 1px;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35)}
+ #raceHud span{white-space:nowrap}
+ @media (orientation:portrait){
+  #raceHud{top:calc(env(safe-area-inset-top,0px) + 6px)!important;left:50%!important;
+   transform:translateX(-50%);font-size:10px!important;gap:3px!important;letter-spacing:.02em!important;
+   padding:4px 6px 4px 21px!important;max-width:calc(100vw - 228px)}
+  #raceBest{display:none!important}
+  #frHud{width:min(42vw,160px)!important}
+  #frMap{width:100%!important;height:auto!important;aspect-ratio:1}
+  #startOverlay .modeBtn{padding-right:104px!important}
+  #startOverlay .modeBtn .mt{font-size:14.5px!important}
+  #startOverlay h1{font-size:18px!important;padding-left:108px}
+  #v67Start{font-size:15px!important}
+ }
+ @media (orientation:landscape) and (max-height:560px){
+  #startOverlay .card{width:min(780px,98vw)!important;padding:7px 12px 9px!important}
+  #startOverlay h1{font-size:21px!important;min-height:34px}
+  #s2BackBtn{height:34px!important;min-height:34px!important}
+  .v67Tabs{margin:6px 0 5px}.v67Tabs button{padding:6px 3px}
+  #startOverlay .charBtn img{height:42px}
+  #startOverlay .carBtn{padding:6px 9px}
+  #startOverlay .carBtn .nm{font-size:14px}
+  #startOverlay .carBtn .ds{font-size:10px;line-height:1.25}
+  #startOverlay .carBtn .swatch{height:12px}
+  #startOverlay .modeBtn{min-height:43px!important;padding:5px 112px 5px 12px!important}
+  #startOverlay .modeBtn .mt{font-size:14px!important}
+  #startOverlay .modeBtn .md{font-size:9.5px!important;line-height:1.2}
+  #v67Summary{font-size:11.5px;margin-top:4px}
+  #v67Start{padding:8px!important;margin-top:5px;font-size:15px}
+  /* lap pill between SAVE (ends ~372px) and MPH (right 110px) */
+  #raceHud{top:6px!important;
+   left:calc((372px + (100vw - 112px)) / 2)!important;transform:translateX(-50%);
+   max-width:calc(100vw - 372px - 112px - 14px);font-size:13px!important}
+  #raceBest{display:none!important}
+  #frHud{top:54px!important;left:6px!important;width:104px!important}
+  #frMap{width:104px!important;height:104px!important}
+  #joy{width:138px;height:138px}
+ }
+ @media (orientation:landscape) and (min-height:561px){
+  #raceHud{top:6px!important;left:50%!important;transform:translateX(-50%)}
+ }
+ 
+/* v72carcss (pre-paint copy) */
+ #startOverlay .v67Panel{flex:none!important}
+ #startOverlay #carRow{gap:6px!important;grid-template-columns:repeat(3,1fr)!important}
+ #startOverlay .carBtn{flex:0 0 calc(33.333% - 4px)!important;min-width:0!important;
+  padding:5px 7px!important;border-radius:9px!important}
+ #startOverlay .carBtn .swatch{height:8px!important;margin-bottom:2px}
+ #startOverlay .carBtn .nm{font-size:12.5px!important;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+ #startOverlay .carBtn .ds{font-size:9.5px!important;line-height:1.15;margin-top:1px}
+ @keyframes v72holo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+ #startOverlay .carBtn[data-car="qu33phDream"] .swatch{
+  background:linear-gradient(90deg,#ff2e88,#6a3ec9,#00e5ff,#4dff7d,#ffd23e,#ff2e88)!important;
+  background-size:300% 100%!important;animation:v72holo 2.6s linear infinite}
+ #startOverlay .carBtn[data-car="qu33phDream"] .nm{color:#ff7ad9;text-shadow:0 0 9px rgba(255,46,136,.85)}
+ #startOverlay .carBtn[data-car="qu33phDream"].sel{border-color:#ff2e88!important}
+ #startOverlay .carBtn[data-car="qu33phBubble"] .swatch{
+  background:linear-gradient(90deg,#bffcff,#5ec8ff,#ff9ae0,#ffffff,#5ec8ff)!important;
+  background-size:300% 100%!important;animation:v72holo 3.4s linear infinite}
+ #startOverlay .carBtn[data-car="qu33phBubble"] .nm{color:#9ae8ff;text-shadow:0 0 9px rgba(94,200,255,.9)}
+ #startOverlay .carBtn[data-car="qu33phBubble"].sel{border-color:#5ec8ff!important}
+ #startOverlay .carBtn[data-car="qu33phMonster"] .swatch{
+  background:linear-gradient(90deg,#39ff14,#0a3d00,#b44dff,#ff6a2e,#39ff14)!important;
+  background-size:300% 100%!important;animation:v72holo 2.2s linear infinite}
+ #startOverlay .carBtn[data-car="qu33phMonster"] .nm{color:#7dff5e;text-shadow:0 0 9px rgba(57,255,20,.85)}
+ #startOverlay .carBtn[data-car="qu33phMonster"].sel{border-color:#39ff14!important}
+/* v72iconcss (pre-paint copy) */
+ #startOverlay .carBtn{text-align:center!important}
+ #startOverlay .carBtn .swatch,#startOverlay .carBtn .ds{display:none!important}
+ #startOverlay .carBtn .carIcon{display:block;width:100%;height:56px;
+  object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
+ #startOverlay .carBtn .nm{display:block;text-align:center;margin-top:1px}
+ @media (orientation:landscape) and (max-height:560px){
+  #startOverlay .carBtn .carIcon{height:30px}
+  #startOverlay .carBtn{padding:2px 5px!important}
+  #v67Summary{margin-top:2px!important}
+  #v67Start{padding:6px!important;margin-top:3px!important}
+  #startOverlay .carBtn .nm{font-size:11.5px!important}}
+ @media (orientation:portrait){
+  #startOverlay .carBtn .carIcon{height:48px}
+  #startOverlay .carBtn .nm{font-size:8.8px!important;letter-spacing:0!important}
+  #startOverlay .carBtn{padding:4px 2px!important}
+  #startOverlay .modeBtn{padding-right:88px!important}
+  #startOverlay .modeBtn .md{font-size:9px!important;letter-spacing:0!important;
+   line-height:1.25!important;white-space:normal!important}
+  #startOverlay .modeBtn.sel::after{font-size:10px!important;padding:3px 7px!important}}
+/* v73css (pre-paint copy) */
+ /* menu: no SELECTED dot/pill, yellow highlight only, text gets full width */
+ #startOverlay .modeBtn.sel::after{content:none!important;display:none!important}
+ #startOverlay .modeBtn{padding-right:14px!important}
+ /* ---- HUB + SAVE in the TOP row, every orientation ---- */
+ #frBtns{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 6px)!important;
+  margin:0!important;z-index:46!important;pointer-events:auto}
+ #frBtns .frBtn{min-height:44px!important;height:44px}
+ #frSaved{position:fixed!important;z-index:46!important;pointer-events:none}
+ @media (orientation:landscape){
+  /* MENU 92 + FULL 92, then HUB+SAVE, all one top row */
+  #menuBtn{width:92px!important;min-width:92px!important;max-width:92px!important}
+  #fsBtn{top:calc(env(safe-area-inset-top,0px) + 6px)!important;left:103px!important;
+   width:92px!important;min-width:92px!important;max-width:92px!important}
+  #frBtns{left:200px!important;width:172px!important;gap:5px}
+  #frBtns .frBtn{font-size:11px;padding:8px 4px 8px 18px}
+  #frSaved{top:calc(env(safe-area-inset-top,0px) + 52px)!important;left:200px!important;width:172px}
+  body.race #frBtns{width:84px!important}
+  body.race #frSaved{width:84px}
+  #frHud{top:56px!important}
+ }
+ @media (orientation:portrait){
+  /* one top row: MENU · HUB · SAVE · MPH, shrunk to fit; FULL below MENU */
+  #topbar{top:calc(env(safe-area-inset-top,0px) + 6px)!important;left:6px!important;right:auto!important}
+  #menuBtn{width:82px!important;min-width:82px!important;max-width:82px!important;
+   padding:0 2px 0 18px!important}
+  #menuBtn .val{font-size:13px!important}
+  #fsBtn{top:calc(env(safe-area-inset-top,0px) + 55px)!important;left:6px!important;
+   width:82px!important;min-width:82px!important;max-width:82px!important;padding:0 2px 0 18px!important}
+  #fsBtn .val{font-size:12px!important}
+  #frBtns{left:93px!important;width:138px!important;gap:5px}
+  #frBtns .frBtn{font-size:10px!important;letter-spacing:.04em;padding:8px 2px 8px 16px!important}
+  #frSaved{top:calc(env(safe-area-inset-top,0px) + 52px)!important;left:93px!important;width:138px}
+  #speedo{top:calc(env(safe-area-inset-top,0px) + 6px)!important;right:6px!important;
+   min-width:98px!important;width:98px;height:44px;min-height:44px;
+   padding:3px 8px 4px 24px!important}
+  #speedo .mph{font-size:20px!important}
+  body.world #speedo{right:6px!important}
+  #carToggle{top:calc(env(safe-area-inset-top,0px) + 55px)!important;right:6px!important}
+  #frHud{top:calc(env(safe-area-inset-top,0px) + 104px)!important;left:6px!important}
+  /* race lap pill: second row center in portrait so the top row fits */
+  #raceHud{top:calc(env(safe-area-inset-top,0px) + 55px)!important;left:50%!important;
+   transform:translateX(-50%);max-width:calc(100vw - 190px)!important}
+ }
+ 
+/* v74css (pre-paint copy) */
+   #v74MenuFull{position:absolute!important;right:10px;top:10px;z-index:6;
+    width:104px!important;min-width:104px!important;max-width:104px!important;
+    height:38px!important;min-height:38px!important;margin:0!important;
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    align-items:center;justify-content:center;pointer-events:auto!important;
+    cursor:pointer;font:inherit;color:#fff}
+   #v74MenuFull .lab{display:none!important}
+   #v74MenuFull .val{font-size:14px!important;white-space:nowrap}
+   #startOverlay h1{padding-right:112px!important;box-sizing:border-box}
+   @media (orientation:landscape) and (max-height:560px){
+    #v74MenuFull{height:34px!important;min-height:34px!important;top:6px;right:6px}
+    #s2BackBtn{top:6px!important;left:6px!important}}
+/* v75css (pre-paint copy) */
+  @media (orientation:portrait){
+   /* reserve a dedicated button row at the top of the card */
+   #startOverlay .card{padding-top:58px!important}
+   #s2BackBtn{top:10px!important;left:10px!important}
+   #v74MenuFull{top:10px!important;right:10px!important}
+   /* title drops below the buttons, full width, nothing over it */
+   #startOverlay h1{padding:0!important;min-height:0!important;
+    font-size:clamp(22px,6.8vw,30px)!important;line-height:1.05!important;
+    white-space:nowrap;justify-content:center}
+   .v67Tabs{margin-top:9px!important}
+  }
+  @media (orientation:portrait) and (max-height:640px){
+   #startOverlay .card{padding-top:52px!important}
+   #s2BackBtn,#v74MenuFull{height:34px!important;min-height:34px!important}
+   #startOverlay h1{font-size:21px!important}
+   .v67Tabs{margin-top:6px!important}
+  }
+</style>
 </head><body>
 <div id="gl"></div>
 
@@ -493,7 +807,7 @@ body.peefgame #joy,body.cine #joy{display:none!important}
 <button id="shopPlayBtn" aria-hidden="true">🛍️ CUSTOMIZE</button>
 <button id="marketPlayBtn" aria-hidden="true">🛒 SUPERMARKET</button>
 <button id="catnipBtn" aria-hidden="true">🌿 GIVE CATNIP</button>
-<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=76" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
+<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=77" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
 <div id="dreamFx"></div>
 <button class="pill" id="dreamExit"><div class="val" style="font-size:16px">BACK</div></button>
 <button id="dozerPlayBtn" aria-hidden="true">🪙 PLAY QU33PH DOZER</button>
@@ -562,6 +876,114 @@ body.peefgame #joy,body.cine #joy{display:none!important}
   <a href="https://sketchfab.com/3d-models/fiat-850-spider-8ea03b3cbb9f439ea82a68ddbeb5f6ae" target="_blank" rel="noopener">"Fiat 850 Spider" by Lucas Soler</a> (CC BY 4.0)</div>
 </div></div>
 
+<script>
+/* v77 pre-paint: build the NEW tabbed Adventures menu synchronously
+   while the page is still parsing, before the module script (Three.js
+   imports + world build) runs. First paint is already the new menu;
+   the old static menu markup is removed here and never painted.
+   The module later reuses these exact nodes (patched v67Menu /
+   v72TrippyCars / v74MenuFull) instead of building a second menu. */
+(function v77PrepaintMenu(){
+ var card=document.querySelector('#startOverlay .card');if(!card)return;
+ var ls=function(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}};
+ var CHARS=[['jump','JUMP'],['coby','COBY'],['eph3','EPH3'],
+  ['smok3y','SMOK3Y'],['b3ll','B3LL'],['bo','BO'],['hem','HEM']];
+ var CARS=[['audi','audi','AUDI'],['fiat','fiat','FIAT'],
+  ['qu33phSport','sport','QU33PH SPORT'],['qu33phGT','tide','QU33PH TIDE'],
+  ['qu33phDream','dreamline','QU33PH DREAMLINE'],
+  ['qu33phBubble','bubble','QU33PH BUBBLE'],
+  ['qu33phMonster','monster','QU33PH MONSTER']];
+ var MODES={round:'QU33PH ROAD',free:'QU33PH WORLD',race:'QU33PH RACE'};
+ var selChar=ls('qu33phAdv3dChar','jump');
+ if(!CHARS.some(function(c){return c[0]===selChar}))selChar='jump';
+ var selCar=ls('qu33phAdv3dCar','audi');
+ if(!CARS.some(function(c){return c[0]===selCar}))selCar='audi';
+ window.__v77Mode='free';
+ /* old menu pieces: gone from the DOM, not just hidden */
+ card.querySelectorAll('.sub,.legend,.keys,.credits,.secLab')
+  .forEach(function(el){el.remove()});
+ var charRow=document.getElementById('charRow');
+ var carRow=document.getElementById('carRow');
+ var modeRow=card.querySelector('.modeRow');
+ charRow.innerHTML=CHARS.map(function(c){
+  return '<button class="charBtn'+(c[0]===selChar?' sel':'')+
+   '" data-char="'+c[0]+'"><img src="adventures3d/charicon-'+c[0]+
+   '.png?v=77" alt=""><span>'+c[1]+'</span></button>'}).join('');
+ carRow.innerHTML=CARS.map(function(c){
+  return '<button class="carBtn'+(c[0]===selCar?' sel':'')+
+   '" data-car="'+c[0]+'"><img class="carIcon" src="adventures3d/caricon-'+
+   c[1]+'.png?v=77" alt=""><div class="nm">'+c[2]+'</div></button>'}).join('');
+ var raceBtn=document.createElement('button');
+ raceBtn.className='modeBtn';raceBtn.id='raceBtn';
+ raceBtn.innerHTML='<span class="mt">🏁 QU33PH RACE</span>'+
+  '<span class="md">3 laps · 6 CPU racers · 7 cars · boost markers · 200 mph</span>';
+ modeRow.appendChild(raceBtn);
+ var tabs=document.createElement('div');tabs.className='v67Tabs';
+ tabs.innerHTML='<button data-tab="driver" class="sel">DRIVER</button>'+
+  '<button data-tab="car">CAR</button><button data-tab="mode">MODE</button>';
+ var panels={};
+ ['driver','car','mode'].forEach(function(id){
+  var p=document.createElement('div');
+  p.className='v67Panel'+(id==='driver'?' sel':'');p.dataset.panel=id;
+  panels[id]=p;});
+ panels.driver.appendChild(charRow);
+ panels.car.appendChild(carRow);
+ panels.mode.appendChild(modeRow);
+ var summary=document.createElement('div');summary.id='v67Summary';
+ var start=document.createElement('button');start.id='v67Start';
+ var full=document.createElement('button');
+ full.className='pill';full.id='v74MenuFull';
+ full.setAttribute('aria-label','Toggle fullscreen');
+ full.innerHTML='<div class="lab">&nbsp;</div><div class="val">⛶ FULL</div>';
+ var h1=card.querySelector('h1');
+ h1.after(tabs);
+ tabs.after(panels.driver,panels.car,panels.mode,summary,start);
+ card.appendChild(full);
+ var charName=function(){return (CHARS.find(function(c){
+   return c[0]===selChar})||CHARS[0])[1]};
+ var carName=function(){return (CARS.find(function(c){
+   return c[0]===selCar})||CARS[0])[2]};
+ var sync=function(){
+  summary.textContent=charName()+' · '+carName()+' · '+MODES[window.__v77Mode];
+  start.textContent='▶ START · '+MODES[window.__v77Mode];
+  card.querySelectorAll('.modeBtn').forEach(function(b){
+   b.classList.toggle('sel',
+    (b.id==='roundBtn'&&window.__v77Mode==='round')||
+    (b.id==='freeBtn'&&window.__v77Mode==='free')||
+    (b.id==='raceBtn'&&window.__v77Mode==='race'));});};
+ sync();
+ /* wire everything now so the menu is live from first paint; the
+    module re-wires the same nodes when it loads */
+ tabs.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+  tabs.querySelectorAll('button').forEach(function(x){
+   x.classList.toggle('sel',x===b)});
+  for(var id in panels)panels[id].classList.toggle('sel',id===b.dataset.tab);};});
+ [['roundBtn','round'],['freeBtn','free'],['raceBtn','race']]
+ .forEach(function(pair){
+  document.getElementById(pair[0]).onclick=function(){
+   window.__v77Mode=pair[1];sync();};});
+ charRow.querySelectorAll('.charBtn').forEach(function(b){b.onclick=function(){
+  selChar=b.dataset.char;
+  try{localStorage.setItem('qu33phAdv3dChar',selChar)}catch(e){}
+  charRow.querySelectorAll('.charBtn').forEach(function(x){
+   x.classList.toggle('sel',x===b)});sync();};});
+ carRow.querySelectorAll('.carBtn').forEach(function(b){b.onclick=function(){
+  selCar=b.dataset.car;
+  try{localStorage.setItem('qu33phAdv3dCar',selCar)}catch(e){}
+  carRow.querySelectorAll('.carBtn').forEach(function(x){
+   x.classList.toggle('sel',x===b)});sync();};});
+ full.onclick=function(){
+  var fs=document.getElementById('fsBtn');
+  if(fs&&fs.onclick){fs.click();return}
+  try{
+   if(document.fullscreenElement)document.exitFullscreen();
+   else document.documentElement.requestFullscreen({navigationUI:'hide'})
+    .catch(function(){document.documentElement.requestFullscreen()});
+  }catch(e){}};
+ start.onclick=function(){window.__v77Start=true;};
+ window.__v77Prepaint={built:true,selChar:selChar,selCar:selCar};
+})();
+</script>
 <div class="overlay" id="loadOverlay"><div class="card" id="loadCard">
  <h1><span class="q">QU33PH</span> <span class="a">ADVENTURES</span></h1>
  <div id="loadBarWrap"><div id="loadBar"></div></div>
@@ -1130,10 +1552,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=76',rotY:-Math.PI/2,paintName:'__meshy__',
+ audi:{file:'models/audi-tts.glb?v=77',rotY:-Math.PI/2,paintName:'__meshy__',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=76',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=77',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1184,7 +1606,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=76');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=77');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1196,7 +1618,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=76');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=77');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1287,13 +1709,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=76',walk:'adventures3d/char-qu33ph.glb?v=76',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=76',walk:'adventures3d/char-coby.glb?v=76',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=76',walk:'adventures3d/char-ephe.glb?v=76',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=76',walk:'adventures3d/smokey-standing.glb?v=76',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=76',walk:'adventures3d/char-b3ll.glb?v=76',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=76',walk:'adventures3d/char-bo.glb?v=76',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=76',walk:'adventures3d/char-hem.glb?v=76',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=77',walk:'adventures3d/char-qu33ph.glb?v=77',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=77',walk:'adventures3d/char-coby.glb?v=77',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=77',walk:'adventures3d/char-ephe.glb?v=77',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=77',walk:'adventures3d/smokey-standing.glb?v=77',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=77',walk:'adventures3d/char-b3ll.glb?v=77',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=77',walk:'adventures3d/char-bo.glb?v=77',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=77',walk:'adventures3d/char-hem.glb?v=77',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -1377,10 +1799,13 @@ function applyCar(){
  document.querySelectorAll('.charBtn').forEach(b=>b.classList.toggle('sel',b.dataset.char===selChar));
 }
 /* char select UI */
-for(const ch of CHARS){const b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
- b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=76" alt=""><span>${ch.name}</span>`;
- b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()};
- $('charRow').appendChild(b)}
+for(const ch of CHARS){
+ /* v77: reuse the pre-paint button if it is already there */
+ let b=document.querySelector('#charRow .charBtn[data-char="'+ch.id+'"]');
+ if(!b){b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
+  b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=77" alt=""><span>${ch.name}</span>`;
+  $('charRow').appendChild(b)}
+ b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()}}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
  selCar=b.dataset.car;store.set('qu33phAdv3dCar',selCar);applyCar()});
 /* marker wheel art */
@@ -3171,19 +3596,19 @@ function cabModelsLoad(){
    (PEEF.dozerBars=PEEF.dozerBars||[])[+key.slice(8)]=bar;}
  },undefined,e=>console.warn('cabinet model load failed',url,e));
  /* pinball: local 0.982w x 1.901h x 1.561d -> 3.61 x 7.0 x 5.75 */
- place('adventures3d/pinball-machine.glb?v=76',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
+ place('adventures3d/pinball-machine.glb?v=77',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
  /* bowling: local 0.852w x 1.111h x 1.904d -> 4.43 x 6.22 x 8.76,
     lane surface flat at local y=-0.421 (world y=0.75), lane inner
     width local x=+-0.30 (world +-1.57), marquee face local z~0.1 */
  /* v62: no stray bowling cabinet in the mall proper — mini machines
     live in the annex mini area, normal/mega are the lanes */
  /* v60: three MINI bowling machines, west wall, half size */
- for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=76',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
+ for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=77',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
  /* v61 Meshy dozer: local .897d x 1.433h x 1.901w -> 3.05 x 4.87 x 6.46 */
  /* v65: model shelf (local y=-.30,z[-.48,.98]) IS the play bed: shelf top
     at MALL_Y+1.50, front edge z=1040.20; shelf+plate split into the
     animated dozerPusher node in the GLB, extending toward the player */
- [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=76',mx,20.47,1042.37,5.2,3.4,2.4,'dozerCab'+i,Math.PI));
+ [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=77',mx,20.47,1042.37,5.2,3.4,2.4,'dozerCab'+i,Math.PI));
 }
 function cabTex(url){const t=new THREE.TextureLoader().load(url);
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -3862,7 +4287,7 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
 
 /* ---- QU33PH DOZER machines by the check-in desk (S1 arcade) ---- */
 function qu33phCoinMesh(){
- if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=76');
+ if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=77');
   PEEF._coinTex.colorSpace=THREE.SRGBColorSpace;PEEF._coinTex.anisotropy=8}
  const side=new THREE.MeshStandardMaterial({color:0xc9971c,metalness:.9,roughness:.25});
  const face=new THREE.MeshStandardMaterial({map:PEEF._coinTex,metalness:.55,roughness:.3});
@@ -4020,7 +4445,7 @@ function mallDetailBuild(g,solid){
   const fr=new THREE.Group();fr.position.set(px,MY+6.4,pz);fr.rotation.y=ry;g.add(fr);
   frBox(fr,0,0,-.09,5.6,6.6,.18,0xc9971c,0,false);
   frBox(fr,0,0,-.02,5.1,6.1,.1,0x14101e,0,false);
-  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=76');
+  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=77');
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const art=new THREE.Mesh(new THREE.PlaneGeometry(4.7,4.7),
    new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.35}));
@@ -4344,7 +4769,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=76';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=77';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -7613,7 +8038,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=77',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -7723,7 +8148,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=77',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -7820,14 +8245,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=77',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=77',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -7849,7 +8274,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=77',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -7868,13 +8293,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=77',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=77',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -7946,7 +8371,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=77',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -8139,7 +8564,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=76',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=77',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -8978,7 +9403,7 @@ function giveCatnip(){
  SS.dreamLoad=0.0001;
  const ov=document.getElementById('dreamOverlay');
  document.getElementById('dreamHead').src=
-  'adventures3d/charicon-'+selChar+'.png?v=76';
+  'adventures3d/charicon-'+selChar+'.png?v=77';
  ov.classList.add('show');
  document.getElementById('catnipBtn').classList.remove('show');
  return true;}
@@ -9257,7 +9682,7 @@ function v63BoardCycle(){
   else if(kind===2){m=new THREE.Mesh(new THREE.TorusGeometry(1.1,.16,10,28),
    new THREE.MeshBasicMaterial({color:cols[i%6]}));}
   else{m=new THREE.Sprite(new THREE.SpriteMaterial({
-   map:v63Tex('adventures3d/charicon-smok3y.png?v=76'),transparent:true}));
+   map:v63Tex('adventures3d/charicon-smok3y.png?v=77'),transparent:true}));
    m.scale.set(2.6,2.6,1);}
   m.userData={a:i/26*Math.PI*2,r:7+(i%5)*2.4,h:2+(i%6)*1.1,sp:.25+(i%4)*.14,kind};
   g.add(m);V63.dreamObjs.push(m);
@@ -9410,7 +9835,7 @@ function v63CounterCopy(g,cx,cz,Wd){
  frBox(g,cx,H+.25,cz,Wd+1,.5,Dp+1,accent);v63Solid(cx,cz,Wd/2,Dp/2,H+.5,H-1.6);
  /* outside sign: Qu33ph logo with "yard" under it */
  const logo=new THREE.Mesh(new THREE.PlaneGeometry(9,9),
-  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=76'),
+  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=77'),
    transparent:true}));
  logo.position.set(cx,12.7,cz+Dp/2+.55);logo.scale.setScalar(.78);g.add(logo);
  frSign(g,'yard','#ffd23e',cx,6.1,cz+Dp/2+6.35,10,0); /* on balcony front, under logo */
@@ -9454,7 +9879,7 @@ function v63CounterCopy(g,cx,cz,Wd){
   /* v64: Meshy Mini Qu33ph machine = each brown table, front +z to
      player, marquee far north, lane surface aligned to ty */
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load('adventures3d/mini-field-machine.glb?v=76',gltf=>{
+  loader.load('adventures3d/mini-field-machine.glb?v=77',gltf=>{
    const m=gltf.scene;m.position.set(2*cx-tx,F2+1.84,1680-tz);m.rotation.y=Math.PI;m.scale.set(3.1,2.4,7.0);
    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    scene.add(m);V63['miniField'+ti]=m;
@@ -9518,7 +9943,7 @@ function v63CounterCopy(g,cx,cz,Wd){
 const MINI_COLS={green:0x5aa74c,pink:0xdd5c66,yellow:0xd3ba0c,blue:0x106094};
 function v63MiniMarker(col){
  const g=new THREE.Group();
- const tex=v63Tex('adventures3d/mini-'+col+'.png?v=76');
+ const tex=v63Tex('adventures3d/mini-'+col+'.png?v=77');
  const mat=new THREE.MeshStandardMaterial({color:MINI_COLS[col],roughness:.18,
   metalness:.05,transparent:true,opacity:.92});
  const body=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.5,16),mat);
@@ -9530,7 +9955,7 @@ function v63MiniMarker(col){
  label.rotation.x=-Math.PI/2;label.position.set(0,.088,.02);g.add(label);
  /* v64: Meshy textured mini marker replaces procedural when loaded */
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
- loader.load('adventures3d/mini-marker-'+col+'.glb?v=76',gltf=>{
+ loader.load('adventures3d/mini-marker-'+col+'.glb?v=77',gltf=>{
   const m=gltf.scene;m.scale.setScalar(.38);m.rotation.x=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh)o.castShadow=true});
   g.add(m);body.visible=false;cap.visible=false;label.visible=false;g.userData.glb=true;
@@ -9992,8 +10417,8 @@ function v66BuyStyle(key,val,price){
 
 
 /* ===== v67 buttons / joystick / skate expansion / RACE mode / menu tabs ===== */
-const V67={mode:'free',race:null,built:false,pts:[],cum:[],len:0,boosts:[],cpus:[],
- carSlots:{qu33phSport:{name:'QU33PH SPORT',file:'adventures3d/qu33ph-sport-red.glb?v=76'},qu33phGT:{name:'QU33PH GT',file:'adventures3d/qu33ph-gt-bluegreen.glb?v=76'}}};
+const V67={mode:(window.__v77Mode||'free'),race:null,built:false,pts:[],cum:[],len:0,boosts:[],cpus:[],
+ carSlots:{qu33phSport:{name:'QU33PH SPORT',file:'adventures3d/qu33ph-sport-red.glb?v=77'},qu33phGT:{name:'QU33PH GT',file:'adventures3d/qu33ph-gt-bluegreen.glb?v=77'}}};
 (function v67Css(){
  const st=document.createElement('style');st.id='v67css';st.textContent=`
  #gasBtn{display:none!important}
@@ -10079,7 +10504,7 @@ const V67={mode:'free',race:null,built:false,pts:[],cum:[],len:0,boosts:[],cpus:
  }
  /* green marker stick (marker-blue.png pictures the green marker) */
  const img=document.querySelector('#joyKnob img');
- if(img){img.src='adventures3d/marker-blue.png?v=76';img.alt='Green marker joystick'}
+ if(img){img.src='adventures3d/marker-blue.png?v=77';img.alt='Green marker joystick'}
  setInterval(()=>{if(!img)return;
   img.style.transform=`translate(-50%,-88%) rotateX(${8-joyVec.y*24}deg) rotateZ(${joyVec.x*24}deg)`;
  },50);
@@ -10253,7 +10678,7 @@ function raceCpuCar(i,charId){
  const src=cars[['qu33phSport','qu33phGT',selCar==='audi'?'fiat':'audi'][i]]||cars.audi;
  const body=src.body.clone(true);group.add(body);
  const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=76'),transparent:true}));
+  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=77'),transparent:true}));
  icon.scale.set(1.5,1.5,1);icon.position.set(0,2.05,0);group.add(icon);
  return{group,body,icon,char:charId,s:0,lat:[-6,-2,3][i],speed:0,
   top:[62,57,52][i],phase:i*2.1,finished:0};
@@ -10273,7 +10698,7 @@ function raceStart(){
  if(!V67.cpus.length)cpuChars.forEach((id,i)=>V67.cpus.push(raceCpuCar(i,id)));
  V67.cpus.forEach((c,i)=>{c.char=cpuChars[i];c.s=-14-i*11;c.speed=0;c.finished=0;
   c.group.visible=true;
-  c.icon.material.map=texLoader.load('adventures3d/charicon-'+c.char+'.png?v=76');
+  c.icon.material.map=texLoader.load('adventures3d/charicon-'+c.char+'.png?v=77');
   c.icon.material.needsUpdate=true;});
  const start=racePosAt(-8,5);
  FR.x=start.x;FR.z=start.z;FR.y=start.y;FR.heading=start.yaw;FR.vy=0;G.grounded=true;
@@ -10332,7 +10757,7 @@ function raceFinish(){
   medal.rotation.x=Math.PI/2;medal.position.set((i-1.5)*7,[3.2,2.3,1.5,.8][i]+1.15,3.9);
   pod.add(medal);e.medal=medal;
   const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-   map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=76'),transparent:true}));
+   map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=77'),transparent:true}));
   icon.scale.set(1.9,1.9,1);icon.position.set((i-1.5)*7,[3.2,2.3,1.5,.8][i]+1.15,3.75);
   pod.add(icon);e.podIcon=icon;
  });
@@ -10426,9 +10851,9 @@ function v67IntegrateCar(key,file,name){
 (function v67Cars(){
  document.querySelector('.credits')?.remove(); /* Audi license text gone */
  const defs={
-  qu33phSport:{file:'adventures3d/qu33ph-sport-red.glb?v=76',rotY:-Math.PI/2,
+  qu33phSport:{file:'adventures3d/qu33ph-sport-red.glb?v=77',rotY:-Math.PI/2,
    seat:{x:-.38,y:.34,z:.42},maxSpeed:62,accel:20,grip:1.05},
-  qu33phGT:{file:'adventures3d/qu33ph-gt-bluegreen.glb?v=76',rotY:-Math.PI/2,
+  qu33phGT:{file:'adventures3d/qu33ph-gt-bluegreen.glb?v=77',rotY:-Math.PI/2,
    seat:{x:-.38,y:.36,z:.42},maxSpeed:59,accel:19,grip:1}};
  for(const key in defs){
   CAR_DEFS[key]=defs[key];carLoad[key]='loading';
@@ -10447,7 +10872,7 @@ function v67IntegrateCar(key,file,name){
    wrap.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
    cars[key].body.add(wrap);
    /* Q-shield badge front + rear */
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=76');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=77');
    badgeTex.colorSpace=THREE.SRGBColorSpace;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -10464,19 +10889,24 @@ function v67IntegrateCar(key,file,name){
  if(defs[stored]){selCar=stored;car=cars[selCar];}
 })();
 
-/* menu tabs + race mode wiring */
+/* menu tabs + race mode wiring (v77: reuses the pre-paint menu
+   built by the inline script; creates it only if missing) */
 (function v67Menu(){
  const card=document.querySelector('#startOverlay .card');
  const charRow=$('charRow'),carRow=$('carRow'),modeRow=document.querySelector('#startOverlay .modeRow');
- const tabs=document.createElement('div');tabs.className='v67Tabs';
- tabs.innerHTML='<button data-tab="driver" class="sel">DRIVER</button><button data-tab="car">CAR</button><button data-tab="mode">MODE</button>';
+ let tabs=card.querySelector('.v67Tabs');
+ if(!tabs){tabs=document.createElement('div');tabs.className='v67Tabs';
+  tabs.innerHTML='<button data-tab="driver" class="sel">DRIVER</button><button data-tab="car">CAR</button><button data-tab="mode">MODE</button>';}
  const panels={};
  for(const id of['driver','car','mode']){
-  const p=document.createElement('div');p.className='v67Panel'+(id==='driver'?' sel':'');
-  p.dataset.panel=id;panels[id]=p;}
+  let p=card.querySelector('.v67Panel[data-panel="'+id+'"]');
+  if(!p){p=document.createElement('div');p.className='v67Panel'+(id==='driver'?' sel':'');
+   p.dataset.panel=id;}
+  panels[id]=p;}
  panels.driver.appendChild(charRow);
- /* future Meshy car slots */
+ /* future Meshy car slots (skip ones the pre-paint menu made) */
  for(const[key,slot]of Object.entries(V67.carSlots)){
+  if(carRow.querySelector('.carBtn[data-car="'+key+'"]'))continue;
   const b=document.createElement('button');b.className='carBtn';b.dataset.car=key;b.disabled=!slot.file;
   b.innerHTML='<div class="swatch" style="background:linear-gradient(90deg,#d62f26,#ffd23e,#2456d6)"></div>'+
    '<div class="nm">'+slot.name+'</div><div class="ds">Custom Meshy Qu33ph car. Super fast.</div>';
@@ -10484,11 +10914,14 @@ function v67IntegrateCar(key,file,name){
  panels.car.appendChild(carRow);
  carRow.querySelectorAll('.carBtn[data-car^="qu33ph"]').forEach(b=>b.onclick=()=>{
   if(b.disabled)return;selCar=b.dataset.car;store.set('qu33phAdv3dCar',selCar);applyCar();});
- const raceBtn=document.createElement('button');raceBtn.className='modeBtn';raceBtn.id='raceBtn';
- raceBtn.innerHTML='<span class="mt">🏁 QU33PH RACE</span><span class="md">3 laps around the whole map · 3 CPU racers · boost markers · up to 200 mph</span>';
+ let raceBtn=$('raceBtn');
+ if(!raceBtn){raceBtn=document.createElement('button');raceBtn.className='modeBtn';raceBtn.id='raceBtn';
+  raceBtn.innerHTML='<span class="mt">🏁 QU33PH RACE</span><span class="md">3 laps around the whole map · 3 CPU racers · boost markers · up to 200 mph</span>';}
  modeRow.appendChild(raceBtn);panels.mode.appendChild(modeRow);
- const summary=document.createElement('div');summary.id='v67Summary';
- const start=document.createElement('button');start.id='v67Start';start.textContent='▶ START';
+ let summary=$('v67Summary');
+ if(!summary){summary=document.createElement('div');summary.id='v67Summary';}
+ let start=$('v67Start');
+ if(!start){start=document.createElement('button');start.id='v67Start';start.textContent='▶ START';}
  const h1=card.querySelector('h1');
  h1.after(tabs);tabs.after(panels.driver,panels.car,panels.mode,summary,start);
  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -10499,8 +10932,9 @@ function v67IntegrateCar(key,file,name){
  const sync=()=>{
   for(const k in modeBtns)modeBtns[k].classList.toggle('sel',V67.mode===k);
   const ch=CHARS.find(c=>c.id===selChar)?.name||selChar;
-  summary.textContent=ch+' · '+selCar.toUpperCase()+' · '+modeNames[V67.mode];};
- for(const k in modeBtns)modeBtns[k].onclick=()=>{V67.mode=k;sync()};
+  const carName=document.querySelector('.carBtn[data-car="'+selCar+'"] .nm')?.textContent||selCar.toUpperCase();
+  summary.textContent=ch+' · '+carName+' · '+modeNames[V67.mode];};
+ for(const k in modeBtns)modeBtns[k].onclick=()=>{V67.mode=k;window.__v77Mode=k;sync()};
  card.addEventListener('click',()=>setTimeout(sync,0));sync();
  start.onclick=()=>startRun(V67.mode);
 })();
@@ -11788,13 +12222,13 @@ if(window.__qa)window.__qa.v72=window.__v72;
  document.head.appendChild(st);
  const defs={
   qu33phDream:{name:'QU33PH DREAMLINE',ds:'Psychedelic supercar. Trippy fast.',
-   file:'adventures3d/qu33ph-dreamline.glb?v=76',rotY:-Math.PI/2,
+   file:'adventures3d/qu33ph-dreamline.glb?v=77',rotY:-Math.PI/2,
    seat:{x:-.38,y:.34,z:.42},maxSpeed:64,accel:21,grip:1.06},
   qu33phBubble:{name:'QU33PH BUBBLE',ds:'Bubble hover van. Floaty smooth.',
-   file:'adventures3d/qu33ph-bubble.glb?v=76',rotY:-Math.PI/2,
+   file:'adventures3d/qu33ph-bubble.glb?v=77',rotY:-Math.PI/2,
    seat:{x:-.38,y:.48,z:.42},maxSpeed:56,accel:18,grip:.96},
   qu33phMonster:{name:'QU33PH MONSTER',ds:'Cyber monster truck. Crushes it.',
-   file:'adventures3d/qu33ph-monster.glb?v=76',rotY:-Math.PI/2,
+   file:'adventures3d/qu33ph-monster.glb?v=77',rotY:-Math.PI/2,
    seat:{x:-.38,y:.62,z:.42},maxSpeed:58,accel:20,grip:1.02}};
  const carRow=document.getElementById('carRow');
  for(const key in defs){
@@ -11815,7 +12249,7 @@ if(window.__qa)window.__qa.v72=window.__v72;
    const scale=4.45/Math.max(size.z,.001);wrap.scale.setScalar(scale);
    wrap.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
    cars[key].body.add(wrap);
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=76');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=77');
    badgeTex.colorSpace=THREE.SRGBColorSpace;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -11824,12 +12258,13 @@ if(window.__qa)window.__qa.v72=window.__v72;
    cars[key].loaded=true;carLoad[key]='ok';
    if(selCar===key)applyCar();
   },undefined,e=>{carLoad[key]='fail';console.warn('trippy car load failed',key,e)});
-  if(carRow&&!carRow.querySelector('.carBtn[data-car="'+key+'"]')){
-   const b=document.createElement('button');b.className='carBtn';b.dataset.car=key;
-   b.innerHTML='<div class="swatch"></div><div class="nm">'+def.name+
-    '</div><div class="ds">'+def.ds+'</div>';
+  if(carRow){
+   let b=carRow.querySelector('.carBtn[data-car="'+key+'"]');
+   if(!b){b=document.createElement('button');b.className='carBtn';b.dataset.car=key;
+    b.innerHTML='<div class="swatch"></div><div class="nm">'+def.name+
+     '</div><div class="ds">'+def.ds+'</div>';
+    carRow.appendChild(b);}
    b.onclick=()=>{selCar=key;store.set('qu33phAdv3dCar',selCar);applyCar();};
-   carRow.appendChild(b);
   }
  }
  const stored=store.get('qu33phAdv3dCar','audi');
@@ -11884,7 +12319,7 @@ V72.testJump=()=>{
   b.querySelector('.ds')?.remove();
   if(!b.querySelector('.carIcon')){
    const img=document.createElement('img');img.className='carIcon';
-   img.src='adventures3d/caricon-'+icon+'.png?v=76';img.alt='';
+   img.src='adventures3d/caricon-'+icon+'.png?v=77';img.alt='';
    b.prepend(img);
   }
  });
@@ -12148,7 +12583,7 @@ const V74={mounts:{},pending:new Set()};
     #v74MenuFull{height:34px!important;min-height:34px!important;top:6px;right:6px}
     #s2BackBtn{top:6px!important;left:6px!important}}`;
   document.head.appendChild(st);
-  const b=document.createElement('button');
+  const b=document.getElementById('v74MenuFull')||document.createElement('button');
   b.className='pill';b.id='v74MenuFull';
   b.setAttribute('aria-label','Toggle fullscreen');
   b.innerHTML='<div class="lab">&nbsp;</div><div class="val">⛶ FULL</div>';
@@ -12282,7 +12717,7 @@ const V74={mounts:{},pending:new Set()};
     const body=cars[carKey].body.clone(true);group.add(body);
     body.traverse(o=>{if(o.name==='v74CarButton')o.visible=false;});
     const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-     map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=76'),
+     map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=77'),
      transparent:true}));
     icon.scale.set(1.5,1.5,1);icon.position.set(0,2.05,0);group.add(icon);
     const cpu={group,body,icon,char:charId,carKey,s:grid[i][0],
@@ -12387,7 +12822,7 @@ const V74={mounts:{},pending:new Set()};
     medal.position.set((i-3)*7,POD_H[i]+1.15,3.9);
     pod.add(medal);e.medal=medal;
     const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-     map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=76'),
+     map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=77'),
      transparent:true}));
     icon.scale.set(1.9,1.9,1);
     icon.position.set((i-3)*7,POD_H[i]+1.15,3.75);
@@ -12577,6 +13012,44 @@ window.__v76={V76,joy:()=>{
   dot:d?{x:d.position.x,y:d.position.y,z:+d.position.z.toFixed(3),
    r:d.geometry.parameters.radius,parentScene:d.parent===j.scene}:null}}};
 if(window.__qa)window.__qa.v76=window.__v76;
+
+/* ===== v77: no old-menu flash. The new tabbed menu is built
+   pre-paint by an inline parser-blocking script + head CSS (see
+   patch.py); this module-side piece only honours a START tap that
+   landed before the module finished loading, and exposes QA. ===== */
+const V77={};
+(function v77MenuFlash(){
+ if(window.__v77Start){
+  window.__v77Start=false;
+  /* startRun here is the wrapped version (race-aware) */
+  setTimeout(()=>startRun(V67.mode),0);
+ }
+ window.__v77={menu:()=>{
+  const card=document.querySelector('#startOverlay .card');
+  return{
+   prepaint:!!window.__v77Prepaint,
+   tabs:document.querySelectorAll('.v67Tabs').length,
+   panels:document.querySelectorAll('.v67Panel').length,
+   charBtns:document.querySelectorAll('#charRow .charBtn').length,
+   carBtns:document.querySelectorAll('#carRow .carBtn').length,
+   carNames:[...document.querySelectorAll('#carRow .carBtn .nm')]
+    .map(e=>e.textContent),
+   modeBtns:document.querySelectorAll('#startOverlay .modeBtn').length,
+   raceBtns:document.querySelectorAll('#raceBtn').length,
+   starts:document.querySelectorAll('#v67Start').length,
+   fullBtns:document.querySelectorAll('#v74MenuFull').length,
+   oldPieces:card?card.querySelectorAll('.sub,.legend,.keys,.credits,.secLab').length:-1,
+   loadOverlayVisible:(()=>{const el=document.getElementById('loadOverlay');
+    return !!el&&getComputedStyle(el).display!=='none'&&
+     !el.classList.contains('hidden')})(),
+   summary:document.getElementById('v67Summary')?.textContent||null,
+   startText:document.getElementById('v67Start')?.textContent||null,
+   mode:V67.mode,
+   scrollH:card?.scrollHeight,clientH:card?.clientHeight,
+   menuVisible:!document.getElementById('startOverlay')
+    .classList.contains('hidden')};}};
+ if(window.__qa)window.__qa.v77=window.__v77;
+})();
 
 window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  groundH,wallAt,verticalPieces,endRun,
