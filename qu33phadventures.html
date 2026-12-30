@@ -993,7 +993,7 @@ body.road #envToast::before{content:"";position:absolute;left:0;top:0;bottom:0;w
 <button id="shopPlayBtn" aria-hidden="true">🛍️ CUSTOMIZE</button>
 <button id="marketPlayBtn" aria-hidden="true">🛒 SUPERMARKET</button>
 <button id="catnipBtn" aria-hidden="true">🌿 GIVE CATNIP</button>
-<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=88" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
+<div id="dreamOverlay"><div id="dreamHeadWrap"><div id="dreamRing"></div><img id="dreamHead" alt=""><img id="dreamSmokey" src="adventures3d/charicon-smok3y.png?v=89" alt=""><div id="dreamPaw">🐾</div></div><div id="dreamTalk"></div></div>
 <div id="dreamFx"></div>
 <button class="pill" id="dreamExit"><div class="val" style="font-size:16px">BACK</div></button>
 <button id="dozerPlayBtn" aria-hidden="true">🪙 PLAY QU33PH DOZER</button>
@@ -1094,18 +1094,18 @@ body.road #envToast::before{content:"";position:absolute;left:0;top:0;bottom:0;w
  charRow.innerHTML=CHARS.map(function(c){
   return '<button class="charBtn'+(c[0]===selChar?' sel':'')+
    '" data-char="'+c[0]+'"><img src="adventures3d/charicon-'+c[0]+
-   '.png?v=88" alt=""><span>'+c[1]+'</span></button>'}).join('');
+   '.png?v=89" alt=""><span>'+c[1]+'</span></button>'}).join('');
  carRow.innerHTML=CARS.map(function(c){
   return '<button class="carBtn'+(c[0]===selCar?' sel':'')+
    '" data-car="'+c[0]+'"><img class="carIcon" src="adventures3d/caricon-'+
-   c[1]+'.png?v=88" alt=""><div class="nm">'+c[2]+'</div></button>'}).join('');
+   c[1]+'.png?v=89" alt=""><div class="nm">'+c[2]+'</div></button>'}).join('');
  modeRow.innerHTML=
   [['roundBtn','round','mode-road.jpg','QU33PH ROAD'],
    ['freeBtn','free','mode-world.jpg','QU33PH WORLD'],
    ['raceBtn','race','mode-race.jpg','QU33PHCAR'],
    ['skateBtn','skate','mode-skate.jpg','QU33PH SKATE RACE']]
   .map(function(m){return '<button class="modeBtn modeIcon" id="'+m[0]+
-   '" data-mode="'+m[1]+'"><img src="adventures3d/'+m[2]+'?v=88" alt="">'+
+   '" data-mode="'+m[1]+'"><img src="adventures3d/'+m[2]+'?v=89" alt="">'+
    '<span class="mt">'+m[3]+'</span></button>'}).join('')+
   '<div id="roadToggle"><button data-road="round">⏱ 60 SECONDS</button>'+
   '<button data-road="infinite">∞ INFINITE ROAD</button></div>';
@@ -1781,10 +1781,10 @@ function shinyPaint(color,metalness,roughness){
   clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1.45,
   bumpMap:flakeTex,bumpScale:.12,specularIntensity:1});}
 const CAR_DEFS={
- audi:{file:'models/audi-tts.glb?v=88',rotY:-Math.PI/2,paintName:'__meshy__',
+ audi:{file:'models/audi-tts.glb?v=89',rotY:-Math.PI/2,paintName:'__meshy__',
   paint:()=>shinyPaint(0x3a3d43,.6,.3),seat:{x:-.38,y:.30,z:.42},
   maxSpeed:56,accel:17,grip:1},
- fiat:{file:'models/fiat-850.glb?v=88',rotY:0,paintName:'paint',
+ fiat:{file:'models/fiat-850.glb?v=89',rotY:0,paintName:'paint',
   paint:()=>shinyPaint(0x14532d,.45,.26),seat:{x:-.35,y:.60,z:.30},
   maxSpeed:47,accel:14,grip:.82}};
 const carLoad={audi:'loading',fiat:'loading'};
@@ -1835,7 +1835,7 @@ function loadCar(key){
   if(key==='audi'){
    /* 4 interlocked Qu33ph shields, total size of original Audi rings, front+rear */
    model.traverse(o=>{if(o.isMesh&&/Badges/i.test(o.name||''))o.visible=false});
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=88');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=89');
    badgeTex.colorSpace=THREE.SRGBColorSpace;badgeTex.anisotropy=8;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -1847,7 +1847,7 @@ function loadCar(key){
   }
   if(key==='fiat'){
    /* one exact Qu33ph logo on the rear */
-   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=88');
+   const logoTex=texLoader.load('adventures3d/qu33ph-logo-badge.png?v=89');
    logoTex.colorSpace=THREE.SRGBColorSpace;logoTex.anisotropy=8;
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(.78,.279),
     new THREE.MeshBasicMaterial({map:logoTex,transparent:true,
@@ -1938,13 +1938,13 @@ scene.add(charGroup);
    high-res sitting model in the driver seat and his standing model
    (quadruped walk cycle) on foot. */
 const PLAYER_MODELS={
- jump:{driver:'adventures3d/char-qu33ph.glb?v=88',walk:'adventures3d/char-qu33ph.glb?v=88',walkScale:.92,driverScale:.72,seatDrop:.25},
- coby:{driver:'adventures3d/char-coby.glb?v=88',walk:'adventures3d/char-coby.glb?v=88',walkScale:.92,driverScale:.72,seatDrop:.25},
- eph3:{driver:'adventures3d/char-ephe.glb?v=88',walk:'adventures3d/char-ephe.glb?v=88',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
- smok3y:{driver:'adventures3d/smokey-sitting.glb?v=88',walk:'adventures3d/smokey-standing.glb?v=88',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
- b3ll:{driver:'adventures3d/char-b3ll.glb?v=88',walk:'adventures3d/char-b3ll.glb?v=88',walkScale:.88,driverScale:.68,seatDrop:.2},
- bo:{driver:'adventures3d/char-bo.glb?v=88',walk:'adventures3d/char-bo.glb?v=88',walkScale:.88,driverScale:.68,seatDrop:.2},
- hem:{driver:'adventures3d/char-hem.glb?v=88',walk:'adventures3d/char-hem.glb?v=88',walkScale:.88,driverScale:.68,seatDrop:.2},
+ jump:{driver:'adventures3d/char-qu33ph.glb?v=89',walk:'adventures3d/char-qu33ph.glb?v=89',walkScale:.92,driverScale:.72,seatDrop:.25},
+ coby:{driver:'adventures3d/char-coby.glb?v=89',walk:'adventures3d/char-coby.glb?v=89',walkScale:.92,driverScale:.72,seatDrop:.25},
+ eph3:{driver:'adventures3d/char-ephe.glb?v=89',walk:'adventures3d/char-ephe.glb?v=89',quadruped:true,foot:.66,walkScale:1.1,driverScale:.82,seatDrop:.15},
+ smok3y:{driver:'adventures3d/smokey-sitting.glb?v=89',walk:'adventures3d/smokey-standing.glb?v=89',quadruped:true,foot:0,walkScale:1.15,driverScale:1,seatDrop:-.18},
+ b3ll:{driver:'adventures3d/char-b3ll.glb?v=89',walk:'adventures3d/char-b3ll.glb?v=89',walkScale:.88,driverScale:.68,seatDrop:.2},
+ bo:{driver:'adventures3d/char-bo.glb?v=89',walk:'adventures3d/char-bo.glb?v=89',walkScale:.88,driverScale:.68,seatDrop:.2},
+ hem:{driver:'adventures3d/char-hem.glb?v=89',walk:'adventures3d/char-hem.glb?v=89',walkScale:.88,driverScale:.68,seatDrop:.2},
 };
 const playerMixers=[];const playerCache={};
 function hideAllPlayers(){for(const id in playerCache){
@@ -2032,7 +2032,7 @@ for(const ch of CHARS){
  /* v77: reuse the pre-paint button if it is already there */
  let b=document.querySelector('#charRow .charBtn[data-char="'+ch.id+'"]');
  if(!b){b=document.createElement('button');b.className='charBtn';b.dataset.char=ch.id;
-  b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=88" alt=""><span>${ch.name}</span>`;
+  b.innerHTML=`<img src="adventures3d/charicon-${ch.id}.png?v=89" alt=""><span>${ch.name}</span>`;
   $('charRow').appendChild(b)}
  b.onclick=()=>{selChar=ch.id;store.set('qu33phAdv3dChar',selChar);applyCar()}}
 document.querySelectorAll('.carBtn').forEach(b=>b.onclick=()=>{
@@ -3829,19 +3829,19 @@ function cabModelsLoad(){
    (PEEF.dozerBars=PEEF.dozerBars||[])[+key.slice(8)]=bar;}
  },undefined,e=>console.warn('cabinet model load failed',url,e));
  /* pinball: local 0.982w x 1.901h x 1.561d -> 3.61 x 7.0 x 5.75 */
- place('adventures3d/pinball-machine.glb?v=88',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
+ place('adventures3d/pinball-machine.glb?v=89',36,3.5,821.45,3.68,3.68,3.68,'pinCabModel');
  /* bowling: local 0.852w x 1.111h x 1.904d -> 4.43 x 6.22 x 8.76,
     lane surface flat at local y=-0.421 (world y=0.75), lane inner
     width local x=+-0.30 (world +-1.57), marquee face local z~0.1 */
  /* v62: no stray bowling cabinet in the mall proper — mini machines
     live in the annex mini area, normal/mega are the lanes */
  /* v60: three MINI bowling machines, west wall, half size */
- for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=88',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
+ for(const mz of[1050,1062,1074])place('adventures3d/bowling-machine.glb?v=89',-88,19.56,mz,2.6,2.8,2.3,'miniCab'+mz,-Math.PI/2);
  /* v61 Meshy dozer: local .897d x 1.433h x 1.901w -> 3.05 x 4.87 x 6.46 */
  /* v65: model shelf (local y=-.30,z[-.48,.98]) IS the play bed: shelf top
     at MALL_Y+1.50, front edge z=1040.20; shelf+plate split into the
     animated dozerPusher node in the GLB, extending toward the player */
- [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=88',mx,20.47,1042.37,5.2,3.4,2.4,'dozerCab'+i,Math.PI));
+ [-12,-4,4].forEach((mx,i)=>place('adventures3d/dozer-machine.glb?v=89',mx,20.47,1042.37,5.2,3.4,2.4,'dozerCab'+i,Math.PI));
 }
 function cabTex(url){const t=new THREE.TextureLoader().load(url);
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -4520,7 +4520,7 @@ function bowlStep(dt){ if(dt>1/90){const n=Math.ceil(dt/(1/120));for(let i=0;i<n
 
 /* ---- QU33PH DOZER machines by the check-in desk (S1 arcade) ---- */
 function qu33phCoinMesh(){
- if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=88');
+ if(!PEEF._coinTex){PEEF._coinTex=new THREE.TextureLoader().load('coin.png?v=89');
   PEEF._coinTex.colorSpace=THREE.SRGBColorSpace;PEEF._coinTex.anisotropy=8}
  const side=new THREE.MeshStandardMaterial({color:0xc9971c,metalness:.9,roughness:.25});
  const face=new THREE.MeshStandardMaterial({map:PEEF._coinTex,metalness:.55,roughness:.3});
@@ -4678,7 +4678,7 @@ function mallDetailBuild(g,solid){
   const fr=new THREE.Group();fr.position.set(px,MY+6.4,pz);fr.rotation.y=ry;g.add(fr);
   frBox(fr,0,0,-.09,5.6,6.6,.18,0xc9971c,0,false);
   frBox(fr,0,0,-.02,5.1,6.1,.1,0x14101e,0,false);
-  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=88');
+  const tex=new THREE.TextureLoader().load('adventures3d/charicon-'+id+'.png?v=89');
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const art=new THREE.Mesh(new THREE.PlaneGeometry(4.7,4.7),
    new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.35}));
@@ -5002,7 +5002,7 @@ function jumpCabBuild(g,cx,cz,Wd,Dp,solid){
    Flap pipes and for platforms in every mode (game.html stackImages) */
 const JUMP_STACK={};
 for(const c of['red','green','blue']){const im=new Image();
- im.src='stack'+c+'.png?v=88';JUMP_STACK[c]=im}
+ im.src='stack'+c+'.png?v=89';JUMP_STACK[c]=im}
 const JUMP_MODES=[
  {id:'combo',name:'COMBO',blurb:'climb · run · chair flight · flap'},
  {id:'jump',name:'JUMP',blurb:'climb forever — dodge the markers'},
@@ -8277,7 +8277,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   wrap.add(model);parent.add(wrap);
   const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
   return{wrap,mixer,state:{cur:null}}};
- loader.load('adventures3d/smokey-sitting.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=89',gltf=>{
   const clips=gltf.animations;
   const tMat=new THREE.MeshStandardMaterial({color:0xf28ba0,roughness:.35,
    emissive:0x2a0a12});
@@ -8387,7 +8387,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   const ba=play(big.mixer,clips,'idle_sit',0);
   if(ba){ba.time=.6;ba.paused=true;big.mixer.update(0)}
  },undefined,e=>console.warn('Smokey sitting load failed',e));
- loader.load('adventures3d/smokey-standing.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-standing.glb?v=89',gltf=>{
   const clips=gltf.animations;
   /* small jumper: standing model, bone-animated real cat jump.
      Phases: crouch (hind flex, body low, head up) -> hind extension
@@ -8484,14 +8484,14 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
    });
   });
  },undefined,e=>console.warn('Smokey standing load failed',e));
- loader.load('adventures3d/smokey-loaf.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-loaf.glb?v=89',gltf=>{
   /* LEFT giant: static loaf statue, paws tucked, feet on plinth cap */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(-11.5,2.68,-.6);
   m.rotation.y=.10;m.name='smokeyStatueLeft';
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey loaf load failed',e));
- loader.load('adventures3d/smokey-fullboog.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-fullboog.glb?v=89',gltf=>{
   /* RIGHT giant: full boog statue, paws forward, eyes shut more
      (closed-eyelid shadow painted in shader, no added geometry) */
   const m=gltf.scene;m.scale.setScalar(5.3);m.position.set(11.5,2.68,-.1);
@@ -8513,7 +8513,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
       }`);};}});
   mg.add(m);
  },undefined,e=>console.warn('Smokey fullboog load failed',e));
- loader.load('adventures3d/smokey-bust.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-bust.glb?v=89',gltf=>{
   /* Meshy bust redo: head+chest, 1.89 tall in model units, chest bottom
      seated .32 into the pedestal cap (cap top y=2.29) for clean contact,
      turned toward the garden entrance */
@@ -8532,13 +8532,13 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
   glow:null,bolts:null,flashBall:null,active:false,start:0,phase:0};
  FR.ssCycle={setPhase:p=>{ssFx.freeze=p}};FR.ssFx=ssFx;FR.ssWorld={x:-7,y:14.5,z:164.8};
  /* normal sitting Smokey (before) */
- loader.load('adventures3d/smokey-sitting.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-sitting.glb?v=89',gltf=>{
   const n=mk(gltf,jumpD.group,7.0,12.5,-19.8,2.05,.25);
   n.wrap.name='smokeySSNormal';
   play(n.mixer,gltf.animations,'idle_sit',0);
   ssFx.normal=n.wrap;
  },undefined,e=>console.warn('SS normal load failed',e));
- loader.load('adventures3d/smokey-flying.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-flying.glb?v=89',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySSFlying';
   wrap.visible=false;jumpD.group.add(wrap);
   const m=gltf.scene;m.scale.setScalar(3.0); /* v50: original standing Smokey, baked flying pose, body/chest smoothed natural cat silhouette */
@@ -8610,7 +8610,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     m.add(cone);});}
   ssFx.flyer=wrap;ssFx.flyBones=bones;ssFx.flyRest={};for(const bn in bones)ssFx.flyRest[bn]={x:bones[bn].rotation.x,z:bones[bn].rotation.z};window.__ssRest=ssFx.flyRest;
  },undefined,e=>console.warn('SS flyer load failed',e));
- loader.load('adventures3d/smokey-supersaiyan.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-supersaiyan.glb?v=89',gltf=>{
   const wrap=new THREE.Group();wrap.name='smokeySuperSaiyan';
   wrap.position.set(7.0,12.5,-19.8);wrap.rotation.y=.25;
   wrap.visible=false;
@@ -8803,7 +8803,7 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
  },undefined,e=>console.warn('Super Saiyan Smokey load failed',e));
  /* RASTAFARIAN SMOKEY: sitting on the Music Stage by the drums */
  const musicD=FR_DISTRICTS.find(d=>d.id==='music');
- loader.load('adventures3d/smokey-rasta.glb?v=88',gltf=>{
+ loader.load('adventures3d/smokey-rasta.glb?v=89',gltf=>{
   const m=gltf.scene;m.scale.setScalar(1.9);
   m.position.set(3.2,2.0,-12.8);m.rotation.y=.18;
   m.name='smokeyRasta';
@@ -9642,7 +9642,7 @@ function giveCatnip(){
  SS.dreamLoad=0.0001;
  const ov=document.getElementById('dreamOverlay');
  document.getElementById('dreamHead').src=
-  'adventures3d/charicon-'+selChar+'.png?v=88';
+  'adventures3d/charicon-'+selChar+'.png?v=89';
  ov.classList.add('show');
  document.getElementById('catnipBtn').classList.remove('show');
  return true;}
@@ -9921,7 +9921,7 @@ function v63BoardCycle(){
   else if(kind===2){m=new THREE.Mesh(new THREE.TorusGeometry(1.1,.16,10,28),
    new THREE.MeshBasicMaterial({color:cols[i%6]}));}
   else{m=new THREE.Sprite(new THREE.SpriteMaterial({
-   map:v63Tex('adventures3d/charicon-smok3y.png?v=88'),transparent:true}));
+   map:v63Tex('adventures3d/charicon-smok3y.png?v=89'),transparent:true}));
    m.scale.set(2.6,2.6,1);}
   m.userData={a:i/26*Math.PI*2,r:7+(i%5)*2.4,h:2+(i%6)*1.1,sp:.25+(i%4)*.14,kind};
   g.add(m);V63.dreamObjs.push(m);
@@ -10074,7 +10074,7 @@ function v63CounterCopy(g,cx,cz,Wd){
  frBox(g,cx,H+.25,cz,Wd+1,.5,Dp+1,accent);v63Solid(cx,cz,Wd/2,Dp/2,H+.5,H-1.6);
  /* outside sign: Qu33ph logo with "yard" under it */
  const logo=new THREE.Mesh(new THREE.PlaneGeometry(9,9),
-  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=88'),
+  new THREE.MeshBasicMaterial({map:v63Tex('adventures3d/qu33ph-logo-badge.png?v=89'),
    transparent:true}));
  logo.position.set(cx,12.7,cz+Dp/2+.55);logo.scale.setScalar(.78);g.add(logo);
  frSign(g,'yard','#ffd23e',cx,6.1,cz+Dp/2+6.35,10,0); /* on balcony front, under logo */
@@ -10118,7 +10118,7 @@ function v63CounterCopy(g,cx,cz,Wd){
   /* v64: Meshy Mini Qu33ph machine = each brown table, front +z to
      player, marquee far north, lane surface aligned to ty */
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load('adventures3d/mini-field-machine.glb?v=88',gltf=>{
+  loader.load('adventures3d/mini-field-machine.glb?v=89',gltf=>{
    const m=gltf.scene;m.position.set(2*cx-tx,F2+1.84,1680-tz);m.rotation.y=Math.PI;m.scale.set(3.1,2.4,7.0);
    m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    scene.add(m);V63['miniField'+ti]=m;
@@ -10182,7 +10182,7 @@ function v63CounterCopy(g,cx,cz,Wd){
 const MINI_COLS={green:0x5aa74c,pink:0xdd5c66,yellow:0xd3ba0c,blue:0x106094};
 function v63MiniMarker(col){
  const g=new THREE.Group();
- const tex=v63Tex('adventures3d/mini-'+col+'.png?v=88');
+ const tex=v63Tex('adventures3d/mini-'+col+'.png?v=89');
  const mat=new THREE.MeshStandardMaterial({color:MINI_COLS[col],roughness:.18,
   metalness:.05,transparent:true,opacity:.92});
  const body=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.5,16),mat);
@@ -10194,7 +10194,7 @@ function v63MiniMarker(col){
  label.rotation.x=-Math.PI/2;label.position.set(0,.088,.02);g.add(label);
  /* v64: Meshy textured mini marker replaces procedural when loaded */
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
- loader.load('adventures3d/mini-marker-'+col+'.glb?v=88',gltf=>{
+ loader.load('adventures3d/mini-marker-'+col+'.glb?v=89',gltf=>{
   const m=gltf.scene;m.scale.setScalar(.38);m.rotation.x=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh)o.castShadow=true});
   g.add(m);body.visible=false;cap.visible=false;label.visible=false;g.userData.glb=true;
@@ -10657,7 +10657,7 @@ function v66BuyStyle(key,val,price){
 
 /* ===== v67 buttons / joystick / skate expansion / RACE mode / menu tabs ===== */
 const V67={mode:(window.__v77Mode||'free'),race:null,built:false,pts:[],cum:[],len:0,boosts:[],cpus:[],
- carSlots:{qu33phSport:{name:'QU33PH SPORT',file:'adventures3d/qu33ph-sport-red.glb?v=88'},qu33phGT:{name:'QU33PH GT',file:'adventures3d/qu33ph-gt-bluegreen.glb?v=88'}}};
+ carSlots:{qu33phSport:{name:'QU33PH SPORT',file:'adventures3d/qu33ph-sport-red.glb?v=89'},qu33phGT:{name:'QU33PH GT',file:'adventures3d/qu33ph-gt-bluegreen.glb?v=89'}}};
 (function v67Css(){
  const st=document.createElement('style');st.id='v67css';st.textContent=`
  #gasBtn{display:none!important}
@@ -10743,7 +10743,7 @@ const V67={mode:(window.__v77Mode||'free'),race:null,built:false,pts:[],cum:[],l
  }
  /* green marker stick (marker-blue.png pictures the green marker) */
  const img=document.querySelector('#joyKnob img');
- if(img){img.src='adventures3d/marker-blue.png?v=88';img.alt='Green marker joystick'}
+ if(img){img.src='adventures3d/marker-blue.png?v=89';img.alt='Green marker joystick'}
  setInterval(()=>{if(!img)return;
   img.style.transform=`translate(-50%,-88%) rotateX(${8-joyVec.y*24}deg) rotateZ(${joyVec.x*24}deg)`;
  },50);
@@ -10917,7 +10917,7 @@ function raceCpuCar(i,charId){
  const src=cars[['qu33phSport','qu33phGT',selCar==='audi'?'fiat':'audi'][i]]||cars.audi;
  const body=src.body.clone(true);group.add(body);
  const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=88'),transparent:true}));
+  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=89'),transparent:true}));
  icon.scale.set(1.5,1.5,1);icon.position.set(0,2.05,0);group.add(icon);
  return{group,body,icon,char:charId,s:0,lat:[-6,-2,3][i],speed:0,
   top:[62,57,52][i],phase:i*2.1,finished:0};
@@ -10937,7 +10937,7 @@ function raceStart(){
  if(!V67.cpus.length)cpuChars.forEach((id,i)=>V67.cpus.push(raceCpuCar(i,id)));
  V67.cpus.forEach((c,i)=>{c.char=cpuChars[i];c.s=-14-i*11;c.speed=0;c.finished=0;
   c.group.visible=true;
-  c.icon.material.map=texLoader.load('adventures3d/charicon-'+c.char+'.png?v=88');
+  c.icon.material.map=texLoader.load('adventures3d/charicon-'+c.char+'.png?v=89');
   c.icon.material.needsUpdate=true;});
  const start=racePosAt(-8,5);
  FR.x=start.x;FR.z=start.z;FR.y=start.y;FR.heading=start.yaw;FR.vy=0;G.grounded=true;
@@ -10996,7 +10996,7 @@ function raceFinish(){
   medal.rotation.x=Math.PI/2;medal.position.set((i-1.5)*7,[3.2,2.3,1.5,.8][i]+1.15,3.9);
   pod.add(medal);e.medal=medal;
   const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-   map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=88'),transparent:true}));
+   map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=89'),transparent:true}));
   icon.scale.set(1.9,1.9,1);icon.position.set((i-1.5)*7,[3.2,2.3,1.5,.8][i]+1.15,3.75);
   pod.add(icon);e.podIcon=icon;
  });
@@ -11090,9 +11090,9 @@ function v67IntegrateCar(key,file,name){
 (function v67Cars(){
  document.querySelector('.credits')?.remove(); /* Audi license text gone */
  const defs={
-  qu33phSport:{file:'adventures3d/qu33ph-sport-red.glb?v=88',rotY:-Math.PI/2,
+  qu33phSport:{file:'adventures3d/qu33ph-sport-red.glb?v=89',rotY:-Math.PI/2,
    seat:{x:-.38,y:.34,z:.42},maxSpeed:62,accel:20,grip:1.05},
-  qu33phGT:{file:'adventures3d/qu33ph-gt-bluegreen.glb?v=88',rotY:-Math.PI/2,
+  qu33phGT:{file:'adventures3d/qu33ph-gt-bluegreen.glb?v=89',rotY:-Math.PI/2,
    seat:{x:-.38,y:.36,z:.42},maxSpeed:59,accel:19,grip:1}};
  for(const key in defs){
   CAR_DEFS[key]=defs[key];carLoad[key]='loading';
@@ -11111,7 +11111,7 @@ function v67IntegrateCar(key,file,name){
    wrap.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
    cars[key].body.add(wrap);
    /* Q-shield badge front + rear */
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=88');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=89');
    badgeTex.colorSpace=THREE.SRGBColorSpace;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -12461,13 +12461,13 @@ if(window.__qa)window.__qa.v72=window.__v72;
  document.head.appendChild(st);
  const defs={
   qu33phDream:{name:'QU33PH DREAMLINE',ds:'Psychedelic supercar. Trippy fast.',
-   file:'adventures3d/qu33ph-dreamline.glb?v=88',rotY:-Math.PI/2,
+   file:'adventures3d/qu33ph-dreamline.glb?v=89',rotY:-Math.PI/2,
    seat:{x:-.38,y:.34,z:.42},maxSpeed:64,accel:21,grip:1.06},
   qu33phBubble:{name:'QU33PH BUBBLE',ds:'Bubble hover van. Floaty smooth.',
-   file:'adventures3d/qu33ph-bubble.glb?v=88',rotY:-Math.PI/2,
+   file:'adventures3d/qu33ph-bubble.glb?v=89',rotY:-Math.PI/2,
    seat:{x:-.38,y:.48,z:.42},maxSpeed:56,accel:18,grip:.96},
   qu33phMonster:{name:'QU33PH MONSTER',ds:'Cyber monster truck. Crushes it.',
-   file:'adventures3d/qu33ph-monster.glb?v=88',rotY:-Math.PI/2,
+   file:'adventures3d/qu33ph-monster.glb?v=89',rotY:-Math.PI/2,
    seat:{x:-.38,y:.62,z:.42},maxSpeed:58,accel:20,grip:1.02}};
  const carRow=document.getElementById('carRow');
  for(const key in defs){
@@ -12488,7 +12488,7 @@ if(window.__qa)window.__qa.v72=window.__v72;
    const scale=4.45/Math.max(size.z,.001);wrap.scale.setScalar(scale);
    wrap.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
    cars[key].body.add(wrap);
-   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=88');
+   const badgeTex=texLoader.load('adventures3d/qu33ph-q-badge.png?v=89');
    badgeTex.colorSpace=THREE.SRGBColorSpace;
    const badgeMat=new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -12558,7 +12558,7 @@ V72.testJump=()=>{
   b.querySelector('.ds')?.remove();
   if(!b.querySelector('.carIcon')){
    const img=document.createElement('img');img.className='carIcon';
-   img.src='adventures3d/caricon-'+icon+'.png?v=88';img.alt='';
+   img.src='adventures3d/caricon-'+icon+'.png?v=89';img.alt='';
    b.prepend(img);
   }
  });
@@ -12956,7 +12956,7 @@ const V74={mounts:{},pending:new Set()};
     const body=cars[carKey].body.clone(true);group.add(body);
     body.traverse(o=>{if(o.name==='v74CarButton')o.visible=false;});
     const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-     map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=88'),
+     map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=89'),
      transparent:true}));
     icon.scale.set(1.5,1.5,1);icon.position.set(0,2.05,0);group.add(icon);
     const cpu={group,body,icon,char:charId,carKey,s:grid[i][0],
@@ -13062,7 +13062,7 @@ const V74={mounts:{},pending:new Set()};
     medal.position.set((i-3)*7,POD_H[i]+1.15,3.9);
     pod.add(medal);e.medal=medal;
     const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-     map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=88'),
+     map:texLoader.load('adventures3d/charicon-'+e.char+'.png?v=89'),
      transparent:true}));
     icon.scale.set(1.9,1.9,1);
     icon.position.set((i-3)*7,POD_H[i]+1.15,3.75);
@@ -13595,7 +13595,7 @@ function v78Skater(charId,boardCol){
  const board=makeMarkerBoard(boardCol); /* same board as skate park */
  group.add(board);
  const icon=new THREE.Sprite(new THREE.SpriteMaterial({
-  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=88'),
+  map:texLoader.load('adventures3d/charicon-'+charId+'.png?v=89'),
   transparent:true}));
  icon.scale.set(1.5,1.5,1);icon.position.y=3.4;group.add(icon);
  return{group,board,icon,char:charId,model:null,attached:false};
@@ -13632,7 +13632,7 @@ function v78BoardSelect(cb){
    [['BLUE',0x2456d6,'board-blue.png'],['RED',0xd62f26,'board-red.png'],
     ['GREEN',0x1fae4e,'board-green.png']].map(([n,c,img])=>
     '<button data-col="'+c+'"><img class="v78BoardImg" src="adventures3d/'+
-    img+'?v=88" alt=""><b>'+n+'</b></button>').join('')+
+    img+'?v=89" alt=""><b>'+n+'</b></button>').join('')+
    '</div><div class="v78Sub">QU33PH SKATE RACE · 1 lap · '+
    'stay in the centre sweet spot to fly</div></div>';
   document.body.appendChild(ov);
@@ -14360,7 +14360,7 @@ if(window.__qa)window.__qa.v85=window.__v85;
   const health=Math.max(0,Math.min(4,V81.health));
   if(shownCar!==selCar){
    shownCar=selCar;
-   const src='adventures3d/caricon-'+(ICON[selCar]||'audi')+'.png?v=88';
+   const src='adventures3d/caricon-'+(ICON[selCar]||'audi')+'.png?v=89';
    quarters.forEach(q=>{q.querySelector('img').src=src});
    circle.dataset.car=selCar;
   }
@@ -15848,6 +15848,581 @@ function v87StyleAudit(){
    doorSolid:FR.solids.includes(doorSolid)};
  }
  const boot=()=>{if(window.__v87&&PEEF.dozerMachines)build();
+  else setTimeout(boot,250);};
+ boot();
+})();
+
+/* ===== v89: underground unblocked + relit, whole skatepark audit,
+   open entrances + board pick screen, Uptown further north behind a
+   mountain (tunnel under it), holo/RGB boards buyable underground AND
+   in the Uptown skate shop. ===== */
+(function(){
+ const B=SKATE.base; /* 18.2 */
+ const V89={built:false,audit:{}};
+ window.__v89=V89;
+ const DZ=-170; /* Uptown shift north */
+ const CAV={x0:-302,x1:-238,z0:1124,z1:1196,y:2};
+ const TOWN={x0:-330,x1:-220,z0:770+DZ,z1:905+DZ,y:12};
+ const ITEMS=[
+  {id:'avenue',name:'AVENUE SUSPENSION TRUCKS',price:120,slot:'trucks'},
+  {id:'golden',name:'GOLDEN SPRING TRUCKS',price:400,slot:'trucks',rare:true},
+  {id:'fastwheels',name:'FASTER WHEELS',price:80,slot:'wheels'},
+  {id:'diamond',name:'DIAMOND WHEELS',price:350,slot:'wheels',rare:true},
+  {id:'rgbboard',name:'FUSED RGB HOLO BOARD',price:250,slot:'board',holo:true},
+  {id:'galaxy',name:'GALAXY HOLO BOARD',price:600,slot:'board',holo:'dark',rare:true}];
+
+ function build(){
+  if(V89.built)return;V89.built=true;
+  const g=new THREE.Group();scene.add(g);
+  const audit={};
+  scene.updateMatrixWorld(true);
+
+  /* ---------- 1. DIG the south terrain sheet out of the underground.
+     The sheet (900x1020, z260..1280) was built from frTerrain, so its
+     surface slopes straight through the cavern/tunnels/town pad —
+     the gray walls + floating platforms blocking the park. Push its
+     vertices below the floors everywhere underground. ---------- */
+  let dug=0;
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;
+   const pos=o.geometry.attributes.position;
+   if(pos.count<30000)return; /* only the big terrain sheet */
+   let changed=false;
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i);
+    let target=null;
+    if(x>=CAV.x0-4&&x<=CAV.x1+4&&z>=CAV.z0-4&&z<=CAV.z1+4)target=-6;
+    else if(x>=-258&&x<=-198&&z>=1142&&z<=1165)target=-6;      /* west tunnel */
+    else if(x>=-280&&x<=-260&&z>=TOWN.z1-6&&z<=CAV.z0+4)target=-6; /* north tunnel */
+    else if(x>=TOWN.x0-10&&x<=TOWN.x1+10&&z>=TOWN.z0-10&&z<=TOWN.z1+10)target=9.5;
+    if(target!==null&&pos.getY(i)>target){pos.setY(i,target);changed=true;dug++;}}
+   if(changed){pos.needsUpdate=true;o.geometry.computeVertexNormals();
+    o.geometry.computeBoundingBox();o.geometry.computeBoundingSphere();}});
+  audit.terrainDug=dug;
+
+  /* ---------- 2. HIDE surface intruders standing through the cavern,
+     the skatepark, and the new town site (skyline towers, cones,
+     lookout pads). Underground/town architecture tops out <=15.5 /
+     town buildings are shifted first (below) and excluded. ---------- */
+  const shifted=new Set();
+  /* --- shift Uptown north by DZ (known construction coordinates) --- */
+  const townKeys=new Set();
+  const key=(x,z)=>Math.round(x*2)+','+Math.round(z*2);
+  const addKey=(x,z)=>townKeys.add(key(x,z));
+  addKey(-275,837);addKey(-331,837);addKey(-219,837);addKey(-275,768);
+  addKey(-275,840);addKey(-270,837);
+  for(let x=-322;x<=-228;x+=10)addKey(x,840);
+  for(const bx of[-312,-292,-248,-228])for(const bz of[812,868,820.4,859.6,819.7,860.3])addKey(bx,bz);
+  addKey(-291,839.5);addKey(-253,839.5);addKey(-287,845);
+  for(const t of[.06,.5,.94])addKey(-296+18*t,845);
+  for(const[x,z]of[[-318,832],[-232,832],[-318,850],[-232,850],[-275,782],
+                    [-322,790],[-228,790],[-322,892],[-228,892],[-275,778],
+                    [-277.5,904],[-262.5,904],[-270,904],[-275,902],[-270,904.4]])
+   addKey(x,z);
+  const toShift=[];
+  scene.traverse(o=>{
+   if(o===scene||!o.position)return;
+   const p=o.position;
+   if(p.y<6)return; /* town sits on y12 pad; doors/trees groups y=12 */
+   if(!townKeys.has(key(p.x,p.z)))return;
+   /* skip if an ancestor is already shifting */
+   let a=o.parent,skip=false;
+   while(a){if(toShift.includes(a)){skip=true;break;}a=a.parent;}
+   if(!skip)toShift.push(o);});
+  for(const o of toShift){o.position.z+=DZ;shifted.add(o);}
+  audit.townShifted=toShift.length;
+  /* solids / markers / rails / door exits / chunk centers follow */
+  let solidsMoved=0;
+  for(const arr of[FR.solids,SKATE.solids])
+   for(const s of arr)
+    if(s.top>=13&&townKeys.has(key(s.x,s.z))){s.z+=DZ;solidsMoved++;}
+  audit.townSolids=solidsMoved;
+  for(const m of FR.markers)if(m.id==='town_0'||m.id==='town_1')m.z+=DZ;
+  for(const r of SKATE.rails)if(r.name==='UPTOWN RAIL'){r.z1+=DZ;r.z2+=DZ;}
+  if(window.__v87&&__v87.V87&&__v87.V87.buildings)
+   for(const d of __v87.V87.buildings.doors)
+    if(d.out&&d.out[0]<=-220&&d.out[1]>812&&d.out[1]<862)d.out[1]+=DZ;
+  for(const c of LIFE.chunks){
+   if(Math.abs(c.x+275)<2&&Math.abs(c.z-837)<2)c.z+=DZ;          /* town */
+   if(Math.abs(c.x+270)<2&&Math.abs(c.z-1000)<2){c.z=930;c.r=430;} /* north tunnel */
+  }
+  scene.updateMatrixWorld(true);
+  const inRect=(bb,x0,x1,z0,z1)=>bb.max.x>x0&&bb.min.x<x1&&bb.max.z>z0&&bb.min.z<z1;
+  let intruders=0;
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.visible||shifted.has(o))return;
+   let a=o.parent;while(a){if(shifted.has(a))return;a=a.parent;}
+   if(!o.geometry||o.geometry.attributes.position.count>30000)return;
+   const bb=new THREE.Box3().setFromObject(o);
+   if(bb.isEmpty())return;
+   const cavern=inRect(bb,CAV.x0+2,CAV.x1-2,CAV.z0+2,CAV.z1-2)&&bb.min.y<13&&bb.max.y>16;
+   const park=inRect(bb,-203,-3,1109,1197)&&bb.min.y<B+2&&bb.max.y>B+16;
+   const town=inRect(bb,TOWN.x0+2,TOWN.x1-2,TOWN.z0+2,TOWN.z1-2)&&
+     bb.min.y<TOWN.y+1&&bb.max.y>TOWN.y+16&&o.position.y<TOWN.y+2;
+   if(cavern||park||town){o.visible=false;intruders++;}});
+  audit.intrudersHidden=intruders;
+  /* vegetation instances inside the park / cavern / town: zero them */
+  let veg=0;const _m4=new THREE.Matrix4(),_v=new THREE.Vector3(),
+   _q=new THREE.Quaternion(),_s=new THREE.Vector3();
+  scene.traverse(o=>{
+   if(!o.isInstancedMesh)return;let dirty=false;
+   for(let i=0;i<o.count;i++){
+    o.getMatrixAt(i,_m4);_v.setFromMatrixPosition(_m4).applyMatrix4(o.matrixWorld);
+    const bad=(_v.x>-206&&_v.x<0&&_v.z>1106&&_v.z<1200&&_v.y<B+3)||
+              (_v.x>CAV.x0&&_v.x<CAV.x1&&_v.z>CAV.z0&&_v.z<CAV.z1&&_v.y<14)||
+              (_v.x>TOWN.x0&&_v.x<TOWN.x1&&_v.z>TOWN.z0&&_v.z<TOWN.z1&&_v.y<TOWN.y+3);
+    if(bad){_m4.decompose(_v,_q,_s);_s.set(0,0,0);_m4.compose(_v,_q,_s);
+     o.setMatrixAt(i,_m4);dirty=true;veg++;}}
+   if(dirty)o.instanceMatrix.needsUpdate=true;});
+  audit.vegCleared=veg;
+
+  /* ---------- 3. UNDERGROUND RELIGHT + lining: bright concrete shell
+     inset from the rock, neon strips, real lights, big signs, so the
+     whole park reads at a glance. ---------- */
+  const shellMat=new THREE.MeshStandardMaterial({color:0x9aa6b2,roughness:.7});
+  const floor2=frBox(g,-270,CAV.y+.03,1160,62,.06,70,0x646e78,0,false);
+  floor2.receiveShadow=true;
+  /* ceiling light panels + neon edge strips */
+  for(let x=-294;x<=-246;x+=12)for(let z=1132;z<=1188;z+=14){
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(6,.14,3),
+    new THREE.MeshBasicMaterial({color:0xeaf6ff}));
+   panel.position.set(x,13.4,z);g.add(panel);}
+  const neon=(x,y,z,sx,sz,col)=>{
+   const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.18,sz),
+    new THREE.MeshBasicMaterial({color:col}));
+   m.position.set(x,y,z);g.add(m);return m;};
+  neon(-270,12.9,CAV.z0+.8,62,.3,0x3ec9b8);
+  neon(-270,12.9,CAV.z1-.8,62,.3,0xff2e88);
+  neon(CAV.x0+.8,12.9,1160,.3,70,0x5ec8ff);
+  neon(CAV.x1-.8,12.9,1160,.3,70,0xffd23e);
+  for(const[x,z,col]of[[-292,1140,0x9fe8ff],[-248,1140,0xffd9ec],
+                        [-292,1182,0xd9ffe8],[-248,1182,0xfff3c4],[-270,1160,0xffffff]]){
+   const pl=new THREE.PointLight(col,190,85,1.5);
+   pl.position.set(x,11.5,z);g.add(pl);}
+  frSign(g,'UNDERGROUND SKATE PARK','#3ec9b8',-270,10.6,CAV.z0+1.1,40,0);
+  frSign(g,'⬆ UPTOWN · SKATE SHOP','#ffd23e',-270,8.2,CAV.z0+1.1,30,0);
+  frSign(g,'SKATE SHOP →','#ff2e88',-252,8.6,1188,22,-Math.PI/2);
+  /* keep underground/town chunks loaded while inside (no LOD vanish) */
+  setInterval(()=>{
+   const w=FR.walk;if(!w||!w.on)return;
+   for(const c of LIFE.chunks){
+    const nearCavern=Math.abs(c.x+250)<3&&Math.abs(c.z-1160)<3;
+    const nearShop=Math.abs(c.x+245)<3&&Math.abs(c.z-1140)<3;
+    if((nearCavern||nearShop)&&w.x<-195&&w.z>1100)c.g.visible=true;
+    if(Math.abs(c.x+270)<3&&c.r>400&&w.x<-230&&w.z<1130)c.g.visible=true;
+    if(Math.abs(c.x+275)<3&&Math.abs(c.z-(837+DZ))<3&&w.z<TOWN.z1+60&&w.x<-200)
+     c.g.visible=true;}
+  },600);
+
+  /* ---------- 4. SHOP WALL builder: flush marker signs on a wall,
+     3D model above each, coin price, BUY/EQUIP marker button.
+     Used underground (east wall, south section) and in Uptown on the
+     SKATE SHOP building front. ---------- */
+  function shopWall(cx,cy,cz,yaw,spacing,title){
+   const wall=new THREE.Group();wall.position.set(cx,cy,cz);wall.rotation.y=yaw;
+   scene.add(wall);
+   frSign(wall,title,'#ff2e88',0,6.6,.35,spacing*4.4,0);
+   ITEMS.forEach((it,i)=>{
+    const lx=(i-2.5)*spacing;
+    const sign=new THREE.Group();sign.position.set(lx,3.1,.3);wall.add(sign);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,spacing*.92,18),
+     new THREE.MeshStandardMaterial({color:0x08080c,roughness:.22,metalness:.25}));
+    body.rotation.z=Math.PI/2;body.scale.z=.3;sign.add(body);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.54,.54,spacing*.24,18),
+     new THREE.MeshStandardMaterial({color:it.rare?0xffc92e:0x1a1a22,
+      roughness:.25,metalness:.4}));
+    cap.rotation.z=Math.PI/2;cap.scale.z=.3;cap.position.x=-spacing*.34;sign.add(cap);
+    const line=new THREE.Mesh(new THREE.BoxGeometry(.1,.95,.07),
+     new THREE.MeshBasicMaterial({color:0xffffff}));
+    line.position.set(-spacing*.2,0,.16);sign.add(line);
+    const cleanText=(word,col,w2,x,y)=>{
+     const tex=canvasTex(1024,128,(gg,w,h)=>{gg.clearRect(0,0,w,h);
+      gg.fillStyle=col;gg.textAlign='center';gg.textBaseline='middle';
+      let fs=72;gg.font=`900 ${fs}px system-ui,sans-serif`;
+      while(gg.measureText(word).width>w-24&&fs>18){fs-=4;
+       gg.font=`900 ${fs}px system-ui,sans-serif`}
+      gg.shadowColor='rgba(0,0,0,.85)';gg.shadowBlur=6;
+      gg.fillText(word,w/2,h/2)});
+     const m=new THREE.Mesh(new THREE.PlaneGeometry(w2,w2/8),
+      new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+     m.position.set(x,y,.18);sign.add(m);return m;};
+    cleanText((it.rare?'★ ':'')+it.name,it.rare?'#ffd23e':'#ffffff',
+     spacing*.78,spacing*.06,.12);
+    const coin=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.08,20),
+     new THREE.MeshStandardMaterial({color:0xffc92e,metalness:.9,roughness:.2}));
+    coin.rotation.x=Math.PI/2;coin.position.set(-spacing*.18,-.78,.12);sign.add(coin);
+    cleanText(it.price+' COINS','#ffd23e',spacing*.55,spacing*.14,-.78);
+    /* 3D model above the sign */
+    const model=new THREE.Group();model.position.set(0,1.35,.45);sign.add(model);
+    if(it.slot==='trucks'){
+     const axle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2,8),
+      new THREE.MeshStandardMaterial({color:0xd8dee6,metalness:.9,roughness:.25}));
+     axle.rotation.z=Math.PI/2;model.add(axle);
+     for(const wx of[-.95,.95]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.28,16),
+       new THREE.MeshStandardMaterial({color:0x111318,roughness:.4}));
+      wheel.rotation.z=Math.PI/2;wheel.position.x=wx;model.add(wheel);}
+     for(let k=0;k<4;k++){const coil=new THREE.Mesh(
+       new THREE.TorusGeometry(.24,.05,6,16),
+       new THREE.MeshStandardMaterial({color:it.rare?0xffc92e:0x5ec8ff,
+        metalness:.85,roughness:.25}));
+      coil.rotation.x=Math.PI/2;coil.position.y=-.3+k*.19;model.add(coil);}
+    }else if(it.slot==='wheels'){
+     for(const wx of[-.55,.55]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.34,20),
+       new THREE.MeshStandardMaterial({color:it.rare?0xbfe8ff:0xffd23e,
+        roughness:.15,metalness:.6}));
+      wheel.rotation.x=Math.PI/2;wheel.position.x=wx;model.add(wheel);}
+    }else{
+     const bd=makeMarkerBoard(it.id==='rgbboard'?0xd62f26:0x2456d6);
+     bd.scale.setScalar(.95);bd.rotation.y=Math.PI/2;model.add(bd);
+     bd.traverse(o=>{if(o.isMesh&&o.material&&o.material.roughness!==undefined&&
+      o.material.roughness<.2)o.material=peefHoloMat(it.holo==='dark');});
+     if(it.id==='rgbboard'){ /* fused red/green/blue stripes over holo */
+      const cols=[0xd62f26,0x1fae4e,0x2456d6];
+      cols.forEach((c,k)=>{
+       const stripe=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.62),
+        new THREE.MeshStandardMaterial({color:c,roughness:.2,metalness:.3,
+         emissive:c,emissiveIntensity:.35}));
+       stripe.position.set(0,.68,-.7+k*.7);model.add(stripe);});}}
+    const owned=window.__v87&&__v87.session().owned.includes(it.id);
+    const btn=v66MarkerButton(owned?'EQUIP':'BUY '+it.price,lx,1.15,.75,0,
+     ()=>{if(window.__v87)__v87.buy(it.id);},.62,wall,16);
+    btn.children.forEach(c=>{if(c.position.y<-0.5)c.visible=false;});});
+   return wall;}
+  /* underground: east wall south section (x-238), facing west */
+  shopWall(-238.6,CAV.y,1179,-Math.PI/2,5.2,'UNDERGROUND SKATE SHOP');
+  /* hide the old cramped shop signs/buttons behind the counter */
+  let oldShopHidden=0;
+  scene.traverse(o=>{
+   if(o.isGroup&&Math.abs(o.position.x+244.85)<.4&&o.position.z>1132&&o.position.z<1148){
+    o.visible=false;oldShopHidden++;}
+   if(o.isGroup&&Math.abs(o.position.x+245.6)<.4&&o.position.z>1132&&o.position.z<1148){
+    o.visible=false;oldShopHidden++;}});
+  if(window.V66)for(const b of V66.buttons)
+   if(Math.abs(b.position.x+245.6)<.4&&b.position.z>1132&&b.position.z<1148)
+    b.visible=false;
+  audit.oldShopHidden=oldShopHidden;
+  /* Uptown: on the SKATE SHOP building front (bx-292, bz812+DZ, faces
+     south +z), wall plane just off the facade */
+  shopWall(-292,TOWN.y+2.4,820.9+DZ,0,2.9,'SKATE SHOP · HOLO BOARDS');
+  frSign(g,'HOLO + RGB BOARDS HERE','#ff2e88',-292,TOWN.y+11.6,821.2+DZ,26,0);
+
+  /* ---------- 5. MOUNTAIN between Sintow and Uptown + longer tunnel.
+     Ridge of snowcap cones across the old town site / north tunnel,
+     tunnel passes under it. ---------- */
+  const rockMat=new THREE.MeshStandardMaterial({color:0x5a6a52,roughness:1,flatShading:true});
+  const snowMat=new THREE.MeshStandardMaterial({color:0xf4f8ff,roughness:.85,flatShading:true});
+  const ridge=[[-338,772,34,52],[-312,762,40,64],[-284,770,36,56],
+               [-258,760,30,46],[-236,772,24,36],[-326,792,28,40],
+               [-296,788,32,48],[-266,792,26,38]];
+  for(const[x,z,r,h]of ridge){
+   const cone=new THREE.Mesh(new THREE.ConeGeometry(r,h,9),rockMat);
+   cone.position.set(x,h/2-2,z);cone.castShadow=true;cone.receiveShadow=true;
+   g.add(cone);
+   const cap=new THREE.Mesh(new THREE.ConeGeometry(r*.36,h*.36,9),snowMat);
+   cap.position.set(x,h-2-h*.18,z);g.add(cap);
+   const so={x,z,hw:r*.55,hd:r*.55,top:h-2,minY:-1e9,yaw:0,
+    r2:(Math.hypot(r*.55,r*.55)+3)**2};
+   FR.solids.push(so);}
+  frSign(g,'UPTOWN TUNNEL ↓','#5ec8ff',-270,26,800,30,Math.PI);
+  /* north tunnel extension: segmented floor/walls/ceiling cavern->town */
+  const tunnelY=z=>CAV.y+(TOWN.y-CAV.y)*smooth(clamp((CAV.z0-z)/(CAV.z0-760),0,1));
+  {const segs=26,zA=TOWN.z1,zB=CAV.z0;
+   for(let i=0;i<segs;i++){
+    const z0=zA+(zB-zA)*i/segs,z1=zA+(zB-zA)*(i+1)/segs,zm=(z0+z1)/2;
+    const y0=tunnelY(z0),y1=tunnelY(z1),ym=(y0+y1)/2;
+    const len=Math.hypot(z1-z0,y1-y0)+.8,ang=Math.atan2(y1-y0,z1-z0);
+    const floor=frBox(g,-270,ym-.15,zm,13,.3,len,0x8a949e,0,false);
+    floor.rotation.x=-ang;floor.receiveShadow=true;
+    const ceil=frBox(g,-270,ym+7.4,zm,14,.6,len,0x35302a,0,false);
+    ceil.rotation.x=-ang;
+    for(const xx of[-276.8,-263.2]){
+     const wall=frBox(g,xx,ym+3.4,zm,1.2,8.4,len,0x4a4238,0,false);
+     wall.rotation.x=-ang;}
+    if(i%2===0){const bulb=new THREE.Mesh(new THREE.BoxGeometry(8,.16,.4),
+      new THREE.MeshBasicMaterial({color:0xffe8a8}));
+     bulb.position.set(-270,ym+6.9,zm);g.add(bulb);}}}
+  /* town apron so the pad edge reads as built land at the new site */
+  frBox(g,-275,TOWN.y-.5,667,124,.5,150,0x67914c,0,false);
+
+  /* ground / in-park / fence for the moved town + longer tunnel */
+  const prevUnder=window.__v87UnderY;
+  const newUnder=(x,z)=>{
+   if(x>=-277&&x<=-263&&z>=TOWN.z1-2&&z<=CAV.z0)return tunnelY(z);
+   if(x>=TOWN.x0&&x<=TOWN.x1&&z>=TOWN.z0&&z<=TOWN.z1){
+    let y=TOWN.y;
+    if(x>=-300&&x<=-282&&z>=838+DZ&&z<=841+DZ)y=Math.max(y,TOWN.y+1);
+    if(x>=-262&&x<=-244&&z>=838+DZ&&z<=841+DZ)y=Math.max(y,TOWN.y+1);
+    return y;}
+   if(x>=-330&&x<=-220&&z>TOWN.z1&&z<=905&&!(x>=-277&&x<=-263))return null;
+   return prevUnder?prevUnder(x,z):null;};
+  window.__v87UnderY=newUnder;
+  const prevInPark=skateInPark;
+  skateInPark=function(x,z,pad=0){
+   return prevInPark(x,z,pad)||newUnder(x,z)!==null;};
+  const prevFence=window.__v87Fence;
+  window.__v87Fence=function(w){
+   const bounceX=(lo,hi)=>{if(w.x<lo){w.x=lo;SKATE.vx=Math.abs(SKATE.vx)*.35}
+    if(w.x>hi){w.x=hi;SKATE.vx=-Math.abs(SKATE.vx)*.35}};
+   const bounceZ=(lo,hi)=>{if(w.z<lo){w.z=lo;SKATE.vz=Math.abs(SKATE.vz)*.35}
+    if(w.z>hi){w.z=hi;SKATE.vz=-Math.abs(SKATE.vz)*.35}};
+   if(w.x<-240&&w.z<=CAV.z0&&w.z>TOWN.z1){bounceX(-276,-264);return;}
+   if(w.z<=TOWN.z1&&w.x<-210&&w.z>TOWN.z0-40){
+    bounceX(TOWN.x0+1,TOWN.x1-1);
+    if(w.z>TOWN.z1-1&&!(w.x>-276&&w.x<-264))bounceZ(-1e9,TOWN.z1-1);
+    bounceZ(TOWN.z0+1,1e9);return;}
+   if(prevFence)prevFence(w);};
+
+  /* ---------- 6. MAIN SKATEPARK ENTRANCES OPEN: flat clear corridors
+     north (from mall, through the mini quarter) and south (through
+     the mega ramp), no ramp blocking the walk-in. ---------- */
+  let cut=0;
+  const hideBox=(x,y,z,sx,sz)=>{
+   scene.traverse(o=>{
+    if(!o.isMesh||!o.visible)return;
+    const p=o.position;
+    if(Math.abs(p.x-x)<.7&&Math.abs(p.y-y)<.7&&Math.abs(p.z-z)<.7&&
+       Math.abs(o.scale.x-sx)<1.2&&Math.abs(o.scale.z-sz)<1.2){
+     o.visible=false;cut++;}});};
+  const hideTransition=(x0,x1,z0,z1)=>{
+   scene.traverse(o=>{
+    if(!o.isMesh||!o.visible||!o.geometry||!o.geometry.boundingBox&&
+       o.geometry.attributes.position.count>=400)return;
+    if(o.position.lengthSq()>1)return;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    const bb=o.geometry.boundingBox;
+    if(Math.abs(bb.min.x-x0)<1.2&&Math.abs(bb.max.x-x1)<1.2&&
+       Math.abs(bb.min.z-z0)<1.2&&Math.abs(bb.max.z-z1)<1.2){
+     o.visible=false;cut++;}});};
+  const hideTube=(x,y,z)=>{
+   scene.traverse(o=>{
+    if(!o.isMesh||!o.visible||!o.geometry||o.geometry.type!=='CylinderGeometry')return;
+    const p=o.position;
+    if(Math.abs(p.x-x)<.8&&Math.abs(p.y-y)<.8&&Math.abs(p.z-z)<.8){
+     o.visible=false;cut++;}});};
+  /* north: mini quarter deck + transition + coping + fence rails + curb */
+  hideBox(-57,B+1.6,1109.25,38,2.5);
+  hideTransition(-76,-38,1110.5,1118);
+  hideTube(-57,B+3.25,1110.42);
+  for(const y of[B+.65,B+1.45,B+2.35])hideTube(-57,y,1108);
+  hideBox(-103,B+.28,1108.4,202,.7); /* v88 north curb */
+  /* tree in the north walkway */
+  scene.traverse(o=>{
+   if(!o.isMesh)return;const p=o.position;
+   if(Math.abs(p.x+57)<1&&Math.abs(p.z-1105.8)<1&&p.y<B+6){o.visible=false;cut++;}});
+  /* fence posts in the north corridor: zero those instances */
+  scene.traverse(o=>{
+   if(!o.isInstancedMesh)return;let dirty=false;
+   for(let i=0;i<o.count;i++){
+    o.getMatrixAt(i,_m4);_v.setFromMatrixPosition(_m4).applyMatrix4(o.matrixWorld);
+    if(Math.abs(_v.z-1108)<.6&&_v.x>-63&&_v.x<-51&&Math.abs(_v.y-(B+1.25))<.6){
+     _m4.decompose(_v,_q,_s);_s.set(0,0,0);_m4.compose(_v,_q,_s);
+     o.setMatrixAt(i,_m4);dirty=true;cut++;}}
+   if(dirty)o.instanceMatrix.needsUpdate=true;});
+  /* rebuilt north mini segments either side of the corridor */
+  for(const[x0,x1]of[[-76,-63],[-51,-38]]){
+   frBox(g,(x0+x1)/2,B+1.6,1109.25,x1-x0,3.2,2.5,0x7a8896);
+   transitionMesh(g,'z',1118,1110.5,x0,x1,3.2,0xc4ccd2,0x5ec8ff);
+   tubeBetween(g,[x0,B+3.25,1110.42],[x1,B+3.25,1110.42],.12,0xd8dee6,10);}
+  for(const y of[B+.65,B+1.45,B+2.35]){
+   tubeBetween(g,[-112,y,1108],[-63,y,1108],.035,0x8a949e,6);
+   tubeBetween(g,[-51,y,1108],[-2,y,1108],.035,0x8a949e,6);}
+  frBox(g,-153,B+.28,1108.4,102,.7,.7,0x39434e,0,false);
+  frBox(g,-26.5,B+.28,1108.4,49,.7,.7,0x39434e,0,false);
+  /* corridor side walls + flat path + arch */
+  for(const xx of[-63.4,-50.6]){
+   frBox(g,xx,B+1.6,1113,.7,3.2,11,0x5a6a78);
+   const so={x:xx,z:1113,hw:.45,hd:5.5,top:B+3.2,minY:-1e9,yaw:0,
+    r2:(Math.hypot(.45,5.5)+3)**2};
+   FR.solids.push(so);SKATE.solids.push(so);}
+  const pathN=frBox(g,-57,B+.05,1110,12,.1,22,0x8a949e,0,false);
+  pathN.receiveShadow=true;
+  for(const xx of[-63,-51])frCyl(g,xx,B+3.4,1106.5,.22,6.8,0xff6a2e,10);
+  frBox(g,-57,B+6.9,1106.5,13.5,.6,.6,0x2b2f36,0,false);
+  frSign(g,'SKATE PARK ENTRANCE','#3ec9b8',-57,B+8.1,1106.5,24,Math.PI);
+  frSign(g,'PICK YOUR BOARD ↓','#ffd23e',-57,B+5.6,1106.5,18,Math.PI);
+  /* drop the old north deck solid, add segment solids */
+  for(const arr of[FR.solids,SKATE.solids])
+   for(let i=arr.length-1;i>=0;i--){
+    const s=arr[i];
+    if(Math.abs(s.x+57)<.6&&Math.abs(s.z-1109.25)<.6&&Math.abs(s.hw-19)<.6)
+     arr.splice(i,1);}
+  for(const[x0,x1]of[[-76,-63],[-51,-38]]){
+   const so={x:(x0+x1)/2,z:1109.25,hw:(x1-x0)/2,hd:1.25,top:B+3.2,minY:-1e9,
+    yaw:0,r2:(Math.hypot((x1-x0)/2,1.25)+3)**2};
+   FR.solids.push(so);}
+  /* south: mega ramp roll-in + deck cut for a flat corridor */
+  scene.traverse(o=>{ /* roll-in ramp box (-57,B+4.35,1157) rotated */
+   if(!o.isMesh||!o.visible)return;const p=o.position;
+   if(Math.abs(p.x+57)<.7&&Math.abs(p.y-(B+4.35))<.7&&Math.abs(p.z-1157)<.7){
+    o.visible=false;cut++;}});
+  hideBox(-57,B+4.5,1169.5,104,7);
+  hideBox(-57,B+9.08,1169.5,104.3,7.3);
+  for(const[x0,x1]of[[-109,-63],[-51,-5]]){
+   frBox(g,(x0+x1)/2,B+4.5,1169.5,x1-x0,9,7,0x7a8896);
+   frBox(g,(x0+x1)/2,B+9.08,1169.5,x1-x0+.3,.18,7.3,0x3a4652,0,false);}
+  for(const xx of[-63.4,-50.6]){
+   frBox(g,xx,B+4.5,1160,.7,9,26,0x5a6a78);
+   const so={x:xx,z:1160,hw:.45,hd:13,top:B+9,minY:-1e9,yaw:0,
+    r2:(Math.hypot(.45,13)+3)**2};
+   FR.solids.push(so);SKATE.solids.push(so);}
+  const pathS=frBox(g,-57,B+.05,1161,12,.1,36,0x8a949e,0,false);
+  pathS.receiveShadow=true;
+  frSign(g,'ENTRANCE','#ffd23e',-57,B+7.6,1174.5,16,0);
+  for(const arr of[FR.solids,SKATE.solids])
+   for(let i=arr.length-1;i>=0;i--){
+    const s=arr[i];
+    if(Math.abs(s.x+57)<.6&&Math.abs(s.z-1169.5)<.6&&Math.abs(s.hw-52)<.6)
+     arr.splice(i,1);}
+  for(const[x0,x1]of[[-109,-63],[-51,-5]]){
+   const so={x:(x0+x1)/2,z:1169.5,hw:(x1-x0)/2,hd:3.5,top:B+9,minY:-1e9,
+    yaw:0,r2:(Math.hypot((x1-x0)/2,3.5)+3)**2};
+   FR.solids.push(so);}
+  audit.entranceCut=cut;
+  /* flat ground in both corridors (overrides ramp heights) */
+  const prevGround=skateGroundAt;
+  skateGroundAt=function(x,z){
+   if(x>=-62.5&&x<=-51.5&&z>=1100&&z<=1122)return B;
+   if(x>=-62.5&&x<=-51.5&&z>=1142&&z<=1182)return B;
+   return prevGround(x,z);};
+  if(window.__v87)__v87.ground=(x,z)=>skateGroundAt(x,z);
+
+  /* ---------- 7. BOARD PICK SCREEN at the entrances ---------- */
+  const BOARDS=[
+   ['BLUE',0x2456d6,'season2-green.png','#2456d6'],
+   ['RED',0xd62f26,'season2-red.png','#d62f26'],
+   ['GREEN',0x1fae4e,'season2-blue.png','#1fae4e'],
+   ['PINK',0xff2e88,'season2-pink.png','#ff2e88'],
+   ['YELLOW',0xffd23e,'season2-yellow.png','#ffd23e'],
+   ['BLACK',0x111318,'season2-black.png','#222']];
+  const pickEl=document.createElement('div');
+  pickEl.id='v89BoardPick';
+  pickEl.style.cssText='position:fixed;inset:0;z-index:120;display:none;'+
+   'align-items:center;justify-content:center;background:rgba(4,6,12,.72)';
+  pickEl.innerHTML='<div style="background:rgba(8,10,18,.96);border:3px solid #ffd23e;'+
+   'border-radius:18px;padding:20px 22px;max-width:min(560px,92vw);color:#fff;'+
+   'font-family:inherit;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.7)">'+
+   '<div style="font-size:26px;font-weight:1000;color:#ffd23e;letter-spacing:.04em">PICK YOUR BOARD</div>'+
+   '<div style="font-size:13px;font-weight:800;color:#cfe8ff;margin:4px 0 14px">marker boards · holo boards from the skate shop</div>'+
+   '<div id="v89BoardGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div>'+
+   '<button id="v89BoardClose" style="margin-top:16px;background:#161616;color:#fff;'+
+   'border:2.5px solid #fff;border-radius:8px;padding:10px 26px;font-weight:1000;'+
+   'font-size:15px;cursor:pointer">CLOSE</button></div>';
+  document.body.appendChild(pickEl);
+  const grid=pickEl.querySelector('#v89BoardGrid');
+  function setBoardColor(name,col,file){
+   try{localStorage.setItem('qu33phSkateBoard',file)}catch(e){}
+   if(SKATE.board){scene.remove(SKATE.board);SKATE.board=null;SKATE.boardInner=null;}
+   const b=skateEnsureBoard();
+   b.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&
+     o.material.roughness<.2&&!o.material.isShaderMaterial)
+    o.material=o.material.clone(),o.material.color.setHex(col);});
+   popup(name+' BOARD','#ffd23e',50,38);}
+  function renderPick(){
+   grid.innerHTML='';
+   const owned=window.__v87?__v87.session().owned:[];
+   const wallet=ssWallet();
+   const mk=(label,bg,sub,fn)=>{
+    const btn=document.createElement('button');
+    btn.style.cssText='background:'+bg+';border:2.5px solid rgba(255,255,255,.85);'+
+     'border-radius:12px;padding:14px 4px 10px;color:#fff;font-weight:1000;'+
+     'font-size:14px;cursor:pointer;text-shadow:0 2px 6px rgba(0,0,0,.8)';
+    btn.innerHTML=label+'<div style="font-size:11px;font-weight:800;opacity:.92">'+sub+'</div>';
+    btn.onclick=()=>{fn();renderPick();};
+    grid.appendChild(btn);};
+   for(const[name,col,file,css]of BOARDS)
+    mk(name,css,'marker board',()=>setBoardColor(name,col,file));
+   mk('FUSED RGB','linear-gradient(135deg,#d62f26,#1fae4e,#2456d6)',
+    owned.includes('rgbboard')?'holo · EQUIP':'holo · 250 🪙',
+    ()=>{if(window.__v87)__v87.buy('rgbboard');});
+   mk('GALAXY','linear-gradient(135deg,#1a1033,#6a3ec9,#ff2e88)',
+    owned.includes('galaxy')?'★ holo · EQUIP':'★ holo · 600 🪙',
+    ()=>{if(window.__v87)__v87.buy('galaxy');});
+   const note=document.createElement('div');
+   note.style.cssText='grid-column:1/-1;font-size:12px;font-weight:800;color:#ffd23e';
+   note.textContent='🪙 '+wallet+' coins · holo boards also on the shop walls underground + Uptown';
+   grid.appendChild(note);}
+  V89.openBoardPick=()=>{renderPick();pickEl.style.display='flex';};
+  pickEl.querySelector('#v89BoardClose').onclick=()=>{
+   pickEl.style.display='none';};
+  pickEl.addEventListener('pointerdown',e=>{
+   if(e.target===pickEl)pickEl.style.display='none';});
+  v66MarkerButton('PICK BOARD',-49.2,B+2.2,1106.5,Math.PI,
+   ()=>V89.openBoardPick(),.8,scene,18);
+  v66MarkerButton('PICK BOARD',-49.2,B+2.2,1176,0,
+   ()=>V89.openBoardPick(),.8,scene,18);
+  /* board rack beside the north entrance */
+  BOARDS.forEach(([name,col],i)=>{
+   const b=makeMarkerBoard(col);b.scale.setScalar(.85);
+   b.position.set(-66.5,B+.1,1103.5+i*2.2);b.rotation.y=Math.PI/2;g.add(b);});
+  const holoRack=makeMarkerBoard(0xd62f26);holoRack.scale.setScalar(.95);
+  holoRack.position.set(-47.5,B+.1,1103.5);holoRack.rotation.y=Math.PI/2;g.add(holoRack);
+  holoRack.traverse(o=>{if(o.isMesh&&o.material&&o.material.roughness!==undefined&&
+   o.material.roughness<.2)o.material=peefHoloMat(false);});
+  frSign(g,'HOLO BOARD','#ff2e88',-47.5,B+3.6,1103.5,9,Math.PI);
+
+  /* ---------- 8. CAMERA: bbox-aware occluders + hard underground clamp
+     (v88 filtered by mesh centre, so big walls/ceiling were skipped
+     and the camera left the cavern). ---------- */
+  const ray=new THREE.Raycaster();
+  let occluders=[];
+  const collect=()=>{
+   const list=[];
+   scene.traverse(o=>{
+    if(!o.isMesh||o.isInstancedMesh||!o.visible)return;
+    if(o.geometry&&o.geometry.attributes.position.count>30000)return;
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    if(mats.every(m=>!m||m.transparent))return;
+    const bb=new THREE.Box3().setFromObject(o);
+    if(bb.isEmpty())return;
+    const inPark=inRect(bb,-320,20,1090,1215);
+    const inCavern=inRect(bb,-320,-230,1115,1210);
+    if(inPark||inCavern){o.userData.v89bb=bb;list.push(o);}});
+   occluders=list;};
+  collect();setInterval(collect,5000);
+  window.__v88Cam=function(desired,w){
+   /* hard clamp inside the cavern / tunnels */
+   if(w.x<-195&&w.z>1100&&w.z<1210){
+    if(w.x<CAV.x1+4&&w.z>CAV.z0-2){ /* cavern */
+     desired.x=clamp(desired.x,CAV.x0+1.2,CAV.x1-1.2);
+     desired.z=clamp(desired.z,CAV.z0+1.2,CAV.z1-1.2);
+     desired.y=clamp(desired.y,CAV.y+1,12.4);
+     return desired;}
+    desired.z=clamp(desired.z,1146.5,1161.5); /* west tunnel */
+    desired.y=Math.min(desired.y,w.y+5.2);
+    return desired;}
+   if(w.x<-240&&w.z<=CAV.z0&&w.z>TOWN.z1-4){ /* north tunnel */
+    desired.x=clamp(desired.x,-275.8,-264.2);
+    desired.y=Math.min(desired.y,w.y+5.6);
+    return desired;}
+   if(w.x>=-64&&w.x<=-50&&w.z>=1098&&w.z<=1124)
+    desired.z=Math.max(desired.z,1100.6); /* north entrance: not into mall wall */
+   if(w.x>=-64&&w.x<=-50&&w.z>=1140&&w.z<=1200)
+    desired.z=Math.min(desired.z,1197.4); /* south entrance corridor */
+   if(!(w.x>=-330&&w.x<=30&&w.z>=1080&&w.z<=1220))return desired;
+   const from=new THREE.Vector3(w.x,w.y+1.7,w.z);
+   const dir=desired.clone().sub(from),len=dir.length();
+   if(len<.5)return desired;
+   dir.normalize();ray.set(from,dir);ray.far=len;
+   const near=occluders.filter(o=>{
+    const bb=o.userData.v89bb;if(!bb)return false;
+    return bb.max.x>w.x-24&&bb.min.x<w.x+24&&bb.max.z>w.z-24&&bb.min.z<w.z+24;});
+   const hits=ray.intersectObjects(near,false);
+   if(hits.length&&hits[0].distance<len-.35){
+    const d=Math.max(1.6,hits[0].distance-.45);
+    desired.copy(from).addScaledVector(dir,d);}
+   return desired;};
+  audit.occluders=occluders.length;
+  audit.townZ=[TOWN.z0,TOWN.z1];
+  audit.groundNorthEntrance=+skateGroundAt(-57,1112).toFixed(2);
+  audit.groundSouthEntrance=+skateGroundAt(-57,1160).toFixed(2);
+  audit.groundTown=+skateGroundAt(-275,680).toFixed(2);
+  audit.groundTunnelMid=+skateGroundAt(-270,900).toFixed(2);
+  audit.groundCavern=+skateGroundAt(-278,1168).toFixed(2);
+  V89.audit=audit;
+ }
+ const boot=()=>{if(window.__v87&&window.__v88&&__v88.built)build();
   else setTimeout(boot,250);};
  boot();
 })();
