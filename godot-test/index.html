@@ -117,7 +117,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9220160,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9502672,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -218,8 +218,19 @@ const engine = new Engine(GODOT_CONFIG);
 <script>
 (function(){var p=document.getElementById('status-progress'),
 c=document.getElementById('marker-clip'),t=document.getElementById('marker-pct');
-function sync(){var pct=(p&&p.max>0)?Math.min(100,Math.round(100*p.value/p.max)):0;
-if(c)c.style.width=pct+'%';if(t)t.textContent=pct>0?('LOADING '+pct+'%'):'LOADING…';}
+var doneAt=0,shown=0;
+/* Accurate: Godot's progress element reports real downloaded bytes
+   (wasm+pck). Map that to 0-90%; the last 10% is engine start +
+   world build, which has no byte counter, so creep 90->99 and NEVER
+   sit frozen at 100 — the screen only leaves when the game is up. */
+function sync(){var raw=(p&&p.max>0)?Math.min(1,p.value/p.max):0;
+var pct;
+if(raw<1){pct=Math.floor(raw*90);doneAt=0;}
+else{if(!doneAt)doneAt=Date.now();
+pct=90+Math.min(9,Math.floor((Date.now()-doneAt)/900));}
+if(pct<shown)pct=shown;shown=pct;
+if(c)c.style.width=pct+'%';
+if(t)t.textContent=raw>=1?('BUILDING WORLD '+pct+'%'):(pct>0?('LOADING '+pct+'%'):'LOADING…');}
 setInterval(sync,120);sync();})();
 </script>
 </body>
