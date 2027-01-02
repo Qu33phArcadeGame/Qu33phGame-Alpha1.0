@@ -631,6 +631,7 @@ body.peefgame #joy,body.cine #joy{display:none!important}
  #joy3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
  #joyKnob{z-index:3}
  #joyKnob span{top:auto!important;bottom:-16px}
+ body.inroom #frMap,body.inroom #frHint,body.inroom #frNear{display:none!important}
  body.race #frHint,body.race #envToast,body.race #frNear,
  body.race #frSaved,body.race #carToggle{display:none!important}
  body.race #speedo{right:6px!important}
@@ -4914,14 +4915,14 @@ function mallNpcStep(t){
 const MALL_STYLE_KEY='qu33phMallStyle';
 let mallStyle={hat:'none',glasses:false,chain:'none',bow:false,outfit:'none'};
 try{Object.assign(mallStyle,JSON.parse(store.get(MALL_STYLE_KEY,'{}')))}catch(e){}
-const STYLE_ANCHOR={ /* model-local, origin near body center */
- jump:{head:[0,.86,.02],neck:[0,.48,.16],torso:[0,.08,0],face:.30,hatR:.34,torsoR:.35,torsoH:.72},
- coby:{head:[0,.90,.02],neck:[0,.52,.16],torso:[0,.10,0],face:.30,hatR:.35,torsoR:.36,torsoH:.74},
- eph3:{head:[0,.28,.72],neck:[0,.08,.48],torso:[0,-.02,.05],face:.30,hatR:.30,torsoR:.42,torsoH:.62},
- smok3y:{head:[0,.35,.78],neck:[0,.15,.52],torso:[0,.02,.05],face:.32,hatR:.32,torsoR:.45,torsoH:.66},
- b3ll:{head:[0,.50,.28],neck:[0,.18,.22],torso:[0,-.10,0],face:.26,hatR:.28,torsoR:.44,torsoH:.8},
- bo:{head:[0,.50,.28],neck:[0,.18,.22],torso:[0,-.10,0],face:.26,hatR:.28,torsoR:.44,torsoH:.8},
- hem:{head:[0,.42,.24],neck:[0,.12,.2],torso:[0,-.14,0],face:.24,hatR:.30,torsoR:.46,torsoH:.76}};
+const STYLE_ANCHOR={ /* v109 model-local, fitted per body type */
+ jump:{head:[0,.92,.02],neck:[0,.52,.14],torso:[0,.10,0],face:.30,hatR:.32,torsoR:.36,torsoH:.7},
+ coby:{head:[0,.96,.02],neck:[0,.56,.14],torso:[0,.12,0],face:.30,hatR:.33,torsoR:.37,torsoH:.72},
+ eph3:{quad:1,head:[0,.52,.60],neck:[0,.30,.42],torso:[0,.12,-.02],face:.26,hatR:.24,torsoR:.34,torsoH:.95},
+ smok3y:{quad:1,head:[0,.58,.62],neck:[0,.34,.44],torso:[0,.14,-.02],face:.28,hatR:.25,torsoR:.37,torsoH:1.0},
+ b3ll:{head:[0,.62,.22],neck:[0,.30,.18],torso:[0,-.02,0],face:.24,hatR:.26,torsoR:.36,torsoH:.6},
+ bo:{head:[0,.62,.22],neck:[0,.30,.18],torso:[0,-.02,0],face:.24,hatR:.26,torsoR:.36,torsoH:.6},
+ hem:{head:[0,.54,.20],neck:[0,.24,.16],torso:[0,-.06,0],face:.22,hatR:.28,torsoR:.38,torsoH:.58}};
 const OUTFIT_COLS={red:0xd62f26,blue:0x2456d6,green:0x1fae4e,gold:0xd9a406,pink:0xff2e88,purple:0x6a3ec9};
 function styleGroup(id){
  const a=STYLE_ANCHOR[id]||STYLE_ANCHOR.jump,g=new THREE.Group();g.name='mallStyle';
@@ -4929,13 +4930,25 @@ function styleGroup(id){
  const gold=new THREE.MeshStandardMaterial({color:0xffc92e,metalness:.9,roughness:.25});
  const silver=new THREE.MeshStandardMaterial({color:0xd8dee6,metalness:.9,roughness:.25});
  if(mallStyle.outfit!=='none'&&OUTFIT_COLS[mallStyle.outfit]){
-  const shell=new THREE.Mesh(new THREE.CylinderGeometry(a.torsoR,a.torsoR*1.08,a.torsoH,18,1,true),
-   new THREE.MeshStandardMaterial({color:OUTFIT_COLS[mallStyle.outfit],roughness:.7,side:THREE.DoubleSide}));
-  shell.position.set(...a.torso);g.add(shell);
-  const collar=new THREE.Mesh(new THREE.TorusGeometry(a.torsoR*.72,.07,8,20),
-   mat(0xf2f0e8));
-  collar.position.set(a.torso[0],a.torso[1]+a.torsoH/2,a.torso[2]);
-  collar.rotation.x=Math.PI/2;g.add(collar);
+  const om=new THREE.MeshStandardMaterial({color:OUTFIT_COLS[mallStyle.outfit],
+   roughness:.7,side:THREE.DoubleSide});
+  if(a.quad){ /* v109 cat vest: ellipsoid along the body, legs/head/tail free */
+   const shell=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),om);
+   shell.scale.set(a.torsoR,a.torsoR*.92,a.torsoH/2);
+   shell.position.set(...a.torso);g.add(shell);
+   const collar=new THREE.Mesh(new THREE.TorusGeometry(a.torsoR*.8,.06,8,20),
+    mat(0xf2f0e8));
+   collar.position.set(a.neck[0],a.neck[1],a.neck[2]-.06);g.add(collar);
+  }else{ /* fitted torso shell + shoulder cap, no mug cylinder */
+   const shell=new THREE.Mesh(new THREE.CylinderGeometry(a.torsoR*.92,a.torsoR*1.05,a.torsoH,18,1,true),om);
+   shell.position.set(...a.torso);g.add(shell);
+   const cap=new THREE.Mesh(new THREE.SphereGeometry(a.torsoR*.94,18,10,0,Math.PI*2,0,Math.PI/2),om);
+   cap.position.set(a.torso[0],a.torso[1]+a.torsoH/2,a.torso[2]);g.add(cap);
+   const collar=new THREE.Mesh(new THREE.TorusGeometry(a.torsoR*.6,.06,8,20),
+    mat(0xf2f0e8));
+   collar.position.set(a.neck[0],a.neck[1]+.02,a.neck[2]-.04);
+   collar.rotation.x=Math.PI/2;g.add(collar);
+  }
  }
  if(mallStyle.hat==='cap'||mallStyle.hat==='beanie'){
   const col=mallStyle.hat==='cap'?0x2456d6:0xe0641e;
@@ -4953,17 +4966,17 @@ function styleGroup(id){
   }
  }
  if(mallStyle.hat==='crown'){
-  const band=new THREE.Mesh(new THREE.CylinderGeometry(a.hatR*.92,a.hatR*.98,.24,18,1,true),
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(a.hatR*.8,a.hatR*.86,.2,18,1,true),
    new THREE.MeshStandardMaterial({color:0xffc92e,metalness:.9,roughness:.25,side:THREE.DoubleSide}));
-  band.position.set(a.head[0],a.head[1]+.16,a.head[2]);g.add(band);
+  band.position.set(a.head[0],a.head[1]+.1,a.head[2]);g.add(band);
   for(let i=0;i<6;i++){const ang=i/6*Math.PI*2;
    const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,6),gold);
-   spike.position.set(a.head[0]+Math.cos(ang)*a.hatR*.9,a.head[1]+.42,
-    a.head[2]+Math.sin(ang)*a.hatR*.9);g.add(spike);
+   spike.position.set(a.head[0]+Math.cos(ang)*a.hatR*.78,a.head[1]+.32,
+    a.head[2]+Math.sin(ang)*a.hatR*.78);g.add(spike);
    const gem=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),
     mat([0xff2e88,0x3ec9b8,0xd62f26][i%3]));
-   gem.position.set(a.head[0]+Math.cos(ang)*a.hatR*.97,a.head[1]+.16,
-    a.head[2]+Math.sin(ang)*a.hatR*.97);g.add(gem);}
+   gem.position.set(a.head[0]+Math.cos(ang)*a.hatR*.85,a.head[1]+.1,
+    a.head[2]+Math.sin(ang)*a.hatR*.85);g.add(gem);}
  }
  if(mallStyle.glasses){
   for(const sx of[-1,1]){
@@ -4977,8 +4990,8 @@ function styleGroup(id){
  if(mallStyle.chain!=='none'){
   const cm=mallStyle.chain==='gold'?gold:silver;
   const chain=new THREE.Mesh(new THREE.TorusGeometry(.30,.045,8,24),cm);
-  chain.position.set(a.neck[0],a.neck[1]-.08,a.neck[2]);
-  chain.rotation.x=Math.PI/2.6;g.add(chain);
+  chain.position.set(a.neck[0],a.neck[1]-(a.quad?.16:.08),a.neck[2]);
+  chain.rotation.x=a.quad?Math.PI/3.2:Math.PI/2.6;g.add(chain);
   const pendant=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.05,6),
    mallStyle.chain==='gold'?mat(0xd62f26):mat(0x2456d6));
   pendant.rotation.x=Math.PI/2.6;
@@ -7831,10 +7844,12 @@ function frWalkStep(dt,jumpHeld){
  }}
  /* third-person camera */
  const cfx=Math.sin(w.camHeading),cfz=-Math.cos(w.camHeading);
- const camDist=skating?15.5:7.2,camH=skating?7.6:3.1; /* v90 skate cam */
+ const _room=window.__v87Room?__v87Room():null; /* v109 indoor cam */
+ const camDist=_room?4.2:skating?15.5:7.2,camH=_room?2.4:skating?7.6:3.1;
  const desired=new THREE.Vector3(w.x-cfx*camDist,w.y+camH,w.z-cfz*camDist);
  if(window.__v88Cam)window.__v88Cam(desired,w); /* v88: no camera through stuff */
- const camGround=frTerrain(desired.x,desired.z)+1.2;
+ if(_room){desired.x=clamp(desired.x,_room.x-11.5,_room.x+11.5);desired.z=clamp(desired.z,_room.z-8,_room.z+8);desired.y=clamp(desired.y,1,6.4)}
+ const camGround=_room?0:frTerrain(desired.x,desired.z)+1.2;
  if(desired.y<camGround)desired.y=camGround;
  camPos.lerp(desired,Math.min(1,dt*4.5));
  camera.position.copy(camPos);
@@ -7874,10 +7889,10 @@ function frWalkStep(dt,jumpHeld){
   }else if(nd>58)FR.districtNow=null;
   FR.nearest=nearest;FR.nearestDist=nd;
   frCullUpdate(w.x,w.z);peefPromptUpdate(w.x,w.z);
-  if(w.z>700&&!FR._sintowSeen){FR._sintowSeen=true;
+  if(w.z>700&&w.x<600&&!FR._sintowSeen){FR._sintowSeen=true;
    showEnvToast('SINTOW');
    showHint('Sintow strip — one long avenue! CLUB PEEF west, PEEF ROOM + PEEFER east. Road through the center climbs to the QU33PH MALL!')}
-  if(w.z>950&&!FR._mallSeen){FR._mallSeen=true;showEnvToast('QU33PH MALL');
+  if(w.z>950&&w.x<600&&!FR._mallSeen){FR._mallSeen=true;showEnvToast('QU33PH MALL');
    showHint('QU33PH MALL — bowling alley bottom-west, customization shops east!')}
  }
  peefAmbient();
@@ -15253,6 +15268,7 @@ function v87Build(){
     rooms load ONLY on enter, behind a loading screen, fully loaded
     (built + shader-compiled) before the screen lifts ---- */
  const V87B={doors:[],roomsBuilt:0,loading:false,inside:null};
+ window.__v87Inside=()=>V87B.inside?V87B.inside.name:null;window.__v87Room=()=>V87B.inside&&V87B.inside.room?V87B.inside.room:null;
  const loadEl=document.createElement('div');
  loadEl.id='v87Loading';
  loadEl.style.cssText='position:fixed;inset:0;z-index:200;background:#05070c;'+
@@ -15389,25 +15405,27 @@ function v87Build(){
    steps.push(['OPENING THE DOOR…',null],
     ['LOADING THE ROOM…',()=>renderer.compile(scene,camera)]);}
   await v87Loading(b.name,steps);
-  V87B.inside=b;
+  V87B.inside=b;document.body.classList.add('inroom');
   const w=FR.walk;w.on=true;document.body.classList.add('walking');
   if(b.existing){w.x=b.existing[0];w.z=b.existing[1];w.y=b.existing[2];
    w.heading=b.existing[3];w.camHeading=b.existing[3];}
-  else{w.x=b.room.x;w.z=b.room.z+6.4;w.y=0;w.heading=Math.PI;w.camHeading=Math.PI;}
+  else{w.x=b.room.x;w.z=b.room.z+2;w.y=0;w.heading=0;w.camHeading=0;} /* v109 spawn clear of south wall */
   w.vy=0;w.grounded=true;SKATE.active=false;
-  camPos.set(w.x-Math.sin(w.heading)*7,w.y+3.2,w.z+Math.cos(w.heading)*7);
+  camPos.set(w.x-Math.sin(w.heading)*(b.existing?7:4.6),w.y+(b.existing?3.2:2.6),
+   w.z+Math.cos(w.heading)*(b.existing?7:4.6)); /* v109 camera inside the room */
+  SKATE.active=false;SKATE.vx=0;SKATE.vz=0;
   if(SKATE.board)SKATE.board.visible=false;
-  FR.x=w.x;FR.z=w.z;
+  FR.x=w.x;FR.z=w.z;camera.position.copy(camPos);camLook.set(w.x,w.y+1.3,w.z);camera.lookAt(camLook); /* v109 snap, no lerp across map */
   popup(b.name,'#ffd23e',50,30);}
  async function v87Exit(b){
   if(V87B.loading)return;
   await v87Loading('QU33PH WORLD',[['HEADING OUT…',null],
    ['LOADING THE WORLD…',()=>renderer.compile(scene,camera)]]);
-  V87B.inside=null;
+  V87B.inside=null;document.body.classList.remove('inroom');
   const w=FR.walk;
   w.x=b.out[0];w.z=b.out[1];w.y=b.out[2];w.heading=b.out[3];w.camHeading=b.out[3];
   w.vy=0;w.grounded=true;FR.x=w.x;FR.z=w.z;
-  camPos.set(w.x-Math.sin(w.heading)*7,w.y+3.2,w.z+Math.cos(w.heading)*7);}
+  camPos.set(w.x-Math.sin(w.heading)*7,w.y+3.2,w.z+Math.cos(w.heading)*7);camera.position.copy(camPos);camLook.set(w.x,w.y+1.3,w.z);camera.lookAt(camLook);}
  /* registry: Sintow strip, Uptown, mall, Peef Room, Yard, districts */
  const doorGroups={sintow:new THREE.Group(),town:new THREE.Group(),
   mall:new THREE.Group(),district:new THREE.Group()};
@@ -15627,7 +15645,8 @@ function v87Build(){
   v87ApplyBoard();
   if(t-sessT<.12)return;const dt=t-sessT;sessT=t;
   const w=FR.walk;
-  const skating=w.on&&skateInPark(w.x,w.z,1.5)&&!(SS.on&&SS.flying);
+  const skating=w.on&&!V87B.inside&&skateInPark(w.x,w.z,1.5)&&!(SS.on&&SS.flying); /* v109 no skate HUD in rooms */
+ if(V87B.inside&&SKATE.board)SKATE.board.visible=false;
   if(skating){
    if(!V87S.active){V87S.active=true;V87S.points=0;
     popup('SKATE SESSION — tricks + air = points','#5ec8ff',50,30);}
@@ -16149,6 +16168,9 @@ function v87StyleAudit(){
   let intruders=0;
   scene.traverse(o=>{
    if(!o.isMesh||!o.visible||shifted.has(o))return;
+   {let a=o,prot=false;while(a){if(a===V67.group||a===window.__v78Pipe||
+     a===V70.stadium||a===(window.V72&&V72.river)){prot=true;break}a=a.parent}
+    if(prot)return;} /* v109: race ribbons + halfpipe span the map, never intruders */
    let a=o.parent;while(a){if(shifted.has(a))return;a=a.parent;}
    if(!o.geometry||o.geometry.attributes.position.count>30000)return;
    const bb=new THREE.Box3().setFromObject(o);
@@ -17692,7 +17714,11 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
   try{
    const m=G.mode;
    if(V72.river){const want=m!=='skate';if(V72.river.visible!==want){V72.river.visible=want;fixes++}}
-   if(V78.pipe){const want=m==='skate';if(V78.pipe.visible!==want){V78.pipe.visible=want;fixes++}}
+   if(V78.pipe){const want=m==='skate';if(V78.pipe.visible!==want){V78.pipe.visible=want;fixes++}
+    if(want)for(const c of V78.pipe.children)if(c.isMesh&&!c.visible){c.visible=true;fixes++}}
+   if(V67.group&&(m==='race'||m==='free'))
+    for(const c of V67.group.children)
+     if(c.isMesh&&c.geometry.attributes.position.count>3000&&!c.visible){c.visible=true;fixes++}
    if(V67.group){const want=m==='race'||m==='free';if(V67.group.visible!==want){V67.group.visible=want;fixes++}}
    if(V70.stadium&&(m==='race'||m==='skate')&&!V70.stadium.visible){
     V70.stadium.visible=true;fixes++}
