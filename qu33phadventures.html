@@ -17500,6 +17500,40 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v100={state:()=>({added,scans,solids:FR.solids.length})};
 })();
 
+
+/* v101 pass 5/10 clipping: dynamic near/far for depth precision, camera pulled
+   out of solid geometry in world/skate/mall (throttled ray, no per-frame cost). */
+(function v101Clipping(){
+ let pulls=0,frame=0;const ray=new THREE.Raycaster();ray.far=18;
+ const _step=step;
+ step=function(dt){_step(dt);frame++;
+  const mode=G.mode;
+  const near=(mode==='race'||mode==='skate')?.55:.3;
+  const far=(mode==='race'||mode==='skate')?2600:(mode==='road'?900:1500);
+  if(Math.abs(camera.near-near)>.01||Math.abs(camera.far-far)>1){
+   camera.near=near;camera.far=far;camera.updateProjectionMatrix()}
+  if(frame%6||mode==='race'||mode==='road'||G.state!=='playing')return;
+  try{
+   const target=new THREE.Vector3(FR.walk.on?FR.walk.x:FR.x,
+    (FR.walk.on?FR.walk.y:FR.y)+1.5,FR.walk.on?FR.walk.z:FR.z);
+   const dir=camera.position.clone().sub(target),dist=dir.length();
+   if(dist<2||dist>24)return;dir.normalize();
+   ray.set(target,dir);ray.far=dist;
+   let hitD=0;
+   for(let t=1.4;t<dist;t+=.55){const px=target.x+dir.x*t,py=target.y+dir.y*t,pz=target.z+dir.z*t;
+    for(const s of FR.solids){if(Math.abs(px-s.x)>s.hw+2||Math.abs(pz-s.z)>s.hd+2)continue;
+     const c=Math.cos(s.yaw),sn=Math.sin(s.yaw),dx=px-s.x,dz=pz-s.z;
+     const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+     if(Math.abs(lx)<s.hw&&Math.abs(lz)<s.hd&&py<s.top&&py>(s.minY??-1e9)){hitD=t;break}}
+    if(hitD)break}
+   if(hitD&&hitD<dist-.6){
+    camera.position.copy(target).addScaledVector(dir,Math.max(1.6,hitD-.55));pulls++;}
+  }catch(e){}
+ };
+ if(window.__qa)window.__qa.step=step;
+ window.__v101={state:()=>({pulls,near:camera.near,far:camera.far})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
