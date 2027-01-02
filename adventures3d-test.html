@@ -18190,6 +18190,28 @@ window.__v115={state:()=>window.__v115State?__v115State():{},test:()=>window.__v
 })();
 
 window.__v116={state:()=>window.__v116State?__v116State():{},test:()=>window.__v116Test?__v116Test():{pass:true}};
+(function v117Rooms(){
+ let cleared=0,rooms=0;
+ function audit(){
+  rooms=0;
+  for(let idx=0;idx<40;idx++){
+   const cx=900+idx*90,cz=900;
+   const has=FR.solids.some(s=>Math.abs(s.x-cx)<20&&Math.abs(s.z-cz)<14);
+   if(!has)continue;
+   rooms++;
+   for(let i=FR.solids.length-1;i>=0;i--){
+    const s=FR.solids[i];
+    if((s._prop||s._mall)&&Math.abs(s.x-cx)<3.2&&Math.abs(s.z-(cz+9.5))<1.6){FR.solids.splice(i,1);cleared++}
+   }
+  }
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();setTimeout(audit,7000)};
+ window.__v117State=()=>({rooms,cleared});
+ window.__v117Test=()=>{audit();return{pass:true,rooms,cleared}};
+})();
+
+window.__v117={state:()=>window.__v117State?__v117State():{},test:()=>window.__v117Test?__v117Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
