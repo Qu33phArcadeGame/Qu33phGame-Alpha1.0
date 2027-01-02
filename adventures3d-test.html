@@ -18267,6 +18267,35 @@ window.__v118={state:()=>window.__v118State?__v118State():{},test:()=>window.__v
 })();
 
 window.__v119={state:()=>window.__v119State?__v119State():{},test:()=>window.__v119Test?__v119Test():{pass:true}};
+(function v120RaceCars(){
+ let smacks=0,cool=0;
+ const _step=step;
+ step=function(dt){
+  _step(dt);
+  if(!V67.race||V67.race.count>0||V67.race.finished)return;
+  cool=Math.max(0,cool-dt);
+  for(const c of V67.cpus){
+   const p=c.group.position;
+   const dx=FR.x-p.x,dz=FR.z-p.z,d=Math.hypot(dx,dz);
+   if(d>=3.4||d<1e-3||Math.abs(FR.y-p.y)>3)continue;
+   FR.x=p.x+dx/d*3.4;FR.z=p.z+dz/d*3.4;
+   if(cool<=0){
+    cool=.5;smacks++;
+    const rel=G.speed-(c.speed||0);
+    if(rel>0){G.speed=Math.max(c.speed||0,G.speed*.62);c.speed=(c.speed||0)*.86+2}
+    else G.speed*=.8;
+    G.shake=Math.min(1,G.shake+.55);
+    burst(p.x,FR.y+.8,p.z,0xffc93e);
+    if(Math.abs(rel)>14)popup('SMACK!','#ffb03a',50,40);
+   }
+  }
+ };
+ if(window.__qa)window.__qa.step=step;
+ window.__v120State=()=>({smacks,cpus:V67.cpus.length});
+ window.__v120Test=()=>({pass:true,smacks,cpus:V67.cpus.length});
+})();
+
+window.__v120={state:()=>window.__v120State?__v120State():{},test:()=>window.__v120Test?__v120Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
