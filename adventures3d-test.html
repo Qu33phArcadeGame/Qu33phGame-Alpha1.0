@@ -12400,7 +12400,7 @@ function v72FansBuild(){
    if(s.done)continue;
    const e=playerCache[s.char],def=PLAYER_MODELS[s.char];
    if(!e||!e.walkerReady||!e.walkerGroup.children.length)continue;
-   const srcM=e.walkerGroup.children.find(c=>c.name==='playerModel')||children.find(c=>{let f=false;c.traverse(o=>{if(o.isSkinnedMesh)f=true});return f});if(!srcM)continue;const model=frCloneSkinned(srcM);model.visible=true;model.traverse(o=>o.visible=true);
+   const srcM=e.walkerGroup.children.find(c=>c.name==='playerModel')||e.walkerGroup.children.find(c=>{let f=false;c.traverse(o=>{if(o.isSkinnedMesh)f=true});return f});if(!srcM)continue;const model=frCloneSkinned(srcM);model.visible=true;model.traverse(o=>o.visible=true);
    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=true}});
    const wrap=new THREE.Group();wrap.add(model);
    const sc=def.walkScale*1.25;wrap.scale.setScalar(sc);
@@ -13029,7 +13029,7 @@ const V74={mounts:{},pending:new Set()};
    if(cpu.driverAttached)return;
    const e=playerCache[cpu.char],def=PLAYER_MODELS[cpu.char];
    if(!e||!e.driverReady||!e.driverGroup.children.length)return;
-   const srcM=e.driverGroup.children.find(c=>c.name==='playerModel')||children.find(c=>{let f=false;c.traverse(o=>{if(o.isSkinnedMesh)f=true});return f});if(!srcM)return;const model=frCloneSkinned(srcM);model.visible=true;model.traverse(o=>o.visible=true);
+   const srcM=e.driverGroup.children.find(c=>c.name==='playerModel')||e.driverGroup.children.find(c=>{let f=false;c.traverse(o=>{if(o.isSkinnedMesh)f=true});return f});if(!srcM)return;const model=frCloneSkinned(srcM);model.visible=true;model.traverse(o=>o.visible=true);
    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=true}});
    const wrap=new THREE.Group();wrap.name='v74CpuDriver';wrap.add(model);
    const seat=(CAR_DEFS[cpu.carKey]||{}).seat||{x:-.38,y:.34,z:.42};
@@ -13702,7 +13702,7 @@ function v78AttachModel(sk){
  ensurePlayer(sk.char);
  const e=playerCache[sk.char],def=PLAYER_MODELS[sk.char];
  if(!e||!e.walkerReady||!e.walkerGroup.children.length)return;
- const srcM=e.walkerGroup.children.find(c=>c.name==='playerModel')||children.find(c=>{let f=false;c.traverse(o=>{if(o.isSkinnedMesh)f=true});return f});if(!srcM)return;const model=frCloneSkinned(srcM);model.visible=true;model.traverse(o=>o.visible=true);
+ const srcM=e.walkerGroup.children.find(c=>c.name==='playerModel')||e.walkerGroup.children.find(c=>{let f=false;c.traverse(o=>{if(o.isSkinnedMesh)f=true});return f});if(!srcM)return;const model=frCloneSkinned(srcM);model.visible=true;model.traverse(o=>o.visible=true);
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=true}});
  const wrap=new THREE.Group();wrap.add(model);
  wrap.position.y=(def.foot===undefined?.95:def.foot)*def.walkScale+.55;
@@ -17668,6 +17668,12 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
    v105:window.__v105&&__v105.state()},
   perf:window.__qa?__qa.perf():null})};
 })();
+
+
+/* v107 hotfix: sky dome must not write depth (global opaque scan flipped it);
+   fan/skater fallback lookup fixed above. */
+(function v107Hotfix(){try{sky.material.depthWrite=false;sky.material.needsUpdate=true}catch(e){}
+ window.__v107={state:()=>({skyDepthWrite:sky.material.depthWrite})};})();
 
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
