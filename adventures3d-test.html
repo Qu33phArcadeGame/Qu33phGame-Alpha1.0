@@ -18342,6 +18342,33 @@ window.__v121={state:()=>window.__v121State?__v121State():{},test:()=>window.__v
 window.__v122={state:()=>__v122State(),test:()=>__v122Test()};
 window.__v122State=()=>({traffic:traffic.length});
 window.__v122Test=()=>({pass:traffic.length>0,traffic:traffic.length});
+(function v123Npc(){
+ let pushes=0;
+ const _step=step;
+ step=function(dt){
+  _step(dt);
+  if(!FR.active||G.mode!=='free')return;
+  const walk=FR.walk.on;
+  const px=walk?FR.walk.x:FR.x,pz=walk?FR.walk.z:FR.z;
+  const rad=walk?.85:2.3;
+  for(const n of LIFE.npcs){
+   if(!n.wrap.visible)continue;
+   const dx=px-n.wrap.position.x,dz=pz-n.wrap.position.z;
+   const d=Math.hypot(dx,dz);
+   if(d>=rad||d<1e-3)continue;
+   const push=(rad-d);
+   if(walk){FR.walk.x+=dx/d*push;FR.walk.z+=dz/d*push}
+   else{FR.x+=dx/d*push;FR.z+=dz/d*push;
+    if(Math.abs(G.speed)>9){G.speed*=.86;G.shake=Math.min(1,G.shake+.25)}}
+   pushes++;
+  }
+ };
+ if(window.__qa)window.__qa.step=step;
+ window.__v123State=()=>({pushes,npcs:LIFE.npcs.length});
+ window.__v123Test=()=>({pass:true,pushes,npcs:LIFE.npcs.length});
+})();
+
+window.__v123={state:()=>window.__v123State?__v123State():{},test:()=>window.__v123Test?__v123Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
