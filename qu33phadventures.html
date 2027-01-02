@@ -128,12 +128,6 @@ h1 .q{color:#ffd23e} h1 .a{color:#5ec8ff}
 #markerClip{clip-path:inset(0 100% 0 0)}
 
 #loadMsg{margin-top:14px;font-weight:900;letter-spacing:.22em;color:#fff;text-shadow:0 2px 0 #000;font-size:16px;text-align:center}
-#assetBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
- width:min(72vw,420px);aspect-ratio:730/109;z-index:85;display:none;pointer-events:none;
- filter:drop-shadow(0 8px 14px rgba(0,0,0,.65))}
-#assetBar>div{position:absolute;inset:0;background-image:var(--qmarker);background-size:100% 100%}
-#assetDim{opacity:.3;filter:grayscale(.55) brightness(.75)}
-#assetClip{clip-path:inset(0 100% 0 0)}
 
 #loadCard{text-align:center}
 #loadBarWrap{height:14px;background:rgba(255,255,255,.18);border-radius:7px;overflow:hidden;margin:14px 0 8px}
@@ -1215,17 +1209,15 @@ body.road #envToast::before{content:"";position:absolute;left:0;top:0;bottom:0;w
  <div id="markerLoad" aria-label="Blue Qu33ph marker"><div id="markerDim"></div><div id="markerClip"></div></div>
  <div id="loadMsg">LOADING…</div>
 </div>
-<div id="assetBar" aria-hidden="true"><div id="assetDim"></div><div id="assetClip"></div></div>
 <script>
 /* Accurate loading: car bytes 55% + DefaultLoadingManager items 30% +
    milestones 15%. Cap 99 while building/first frame; never frozen 100 —
-   overlay hides the moment ready. Asset bar reuses marker for lazy
-   game/room/cabinet loads in every mode. */
+   overlay hides the moment ready. The blue marker is loading-screen
+   only; lazy in-game loads show no marker bar. */
 window.__qLoad=(function(){
- var shown=0,car=0,items=0,mile=0,ready=false,buildAt=0,assetShown=0;
+ var shown=0,car=0,items=0,mile=0,ready=false,buildAt=0;
  var clip=document.getElementById('markerClip'),msg=document.getElementById('loadMsg'),
-     ov=document.getElementById('loadOverlay'),bar=document.getElementById('assetBar'),
-     aclip=document.getElementById('assetClip');
+     ov=document.getElementById('loadOverlay');
  function render(){
   if(ready)return;
   var pct=Math.floor(car*.55+items*.30+mile*.15);
@@ -1246,11 +1238,8 @@ window.__qLoad=(function(){
   items:function(p){items=Math.max(items,Math.min(100,p));render()},
   mile:function(p){mile=Math.max(mile,Math.min(100,p));render()},
   finish:finish,state:function(){return{shown:shown,car:car,items:items,mile:mile,ready:ready}} ,
-  asset:function(p){if(!bar)return;
-   if(p===null){bar.style.display='none';assetShown=0;return}
-   bar.style.display='block';
-   assetShown=Math.min(99,Math.max(assetShown,Math.floor(p)));
-   if(aclip)aclip.style.clipPath='inset(0 '+(100-assetShown)+'% 0 0)';}
+  /* Compatibility no-op: lazy loads must not show the blue marker in game. */
+  asset:function(p){}
  };
 })();
 </script>
@@ -17887,14 +17876,11 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
     GLTF/Texture/File loaders that use the default manager */
  let _itemsDone=0,_itemsTotal=0,_idleT=0,_firstFrame=false;
  const _mgr=THREE.DefaultLoadingManager;
- _mgr.onStart=(url,loaded,total)=>{_itemsTotal=Math.max(_itemsTotal,total);
-  if(window.__qLoad&&__qLoad.state().ready)__qLoad.asset(5)};
+ _mgr.onStart=(url,loaded,total)=>{_itemsTotal=Math.max(_itemsTotal,total)};
  _mgr.onProgress=(url,loaded,total)=>{_itemsDone=loaded;_itemsTotal=Math.max(total,loaded);
   const p=total?loaded/total*100:0;
-  if(window.__qLoad){__qLoad.items(p);
-   if(__qLoad.state().ready)__qLoad.asset(p)}};
- _mgr.onLoad=()=>{if(window.__qLoad){__qLoad.items(100);
-   if(__qLoad.state().ready)setTimeout(()=>__qLoad.asset(null),250)}};
+  if(window.__qLoad)__qLoad.items(p)};
+ _mgr.onLoad=()=>{if(window.__qLoad)__qLoad.items(100)};
  _mgr.onError=()=>{if(window.__qLoad)__qLoad.items(100)};
  /* --- world car collision: centre circle (.85) let the nose/tail
     (car ~4.2 long) clip walls. Two circles at +/-1.3 along heading,
@@ -18511,6 +18497,22 @@ window.__v128={state:()=>window.__v128State?__v128State():{},test:()=>window.__v
 })();
 
 window.__v129={state:()=>window.__v129State?__v129State():{},test:()=>window.__v129Test?__v129Test():{pass:true}};
+(function v130LoadingMarkerOnly(){
+ window.__v130State=()=>({
+  assetBar:!!document.getElementById('assetBar'),
+  markerLoad:!!document.getElementById('markerLoad'),
+  loadOverlay:!!document.getElementById('loadOverlay'),
+  loadReady:!!(window.__qLoad&&__qLoad.state().ready),
+  loadOverlayDisplay:document.getElementById('loadOverlay')?.style.display||''
+ });
+ window.__v130Test=()=>{
+  if(window.__qLoad){__qLoad.asset(5);__qLoad.asset(50);__qLoad.asset(null)}
+  const st=window.__v130State();
+  return{pass:!st.assetBar&&st.markerLoad&&st.loadOverlay,...st};
+ };
+})();
+
+window.__v130={state:()=>window.__v130State?__v130State():{},test:()=>window.__v130Test?__v130Test():{pass:false}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
