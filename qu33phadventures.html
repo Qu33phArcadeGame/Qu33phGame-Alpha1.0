@@ -4932,8 +4932,12 @@ const STYLE_ANCHOR={ /* v109 model-local, fitted per body type */
  bo:{head:[0,.62,.22],neck:[0,.30,.18],torso:[0,-.02,0],face:.24,hatR:.26,torsoR:.36,torsoH:.6},
  hem:{head:[0,.54,.20],neck:[0,.24,.16],torso:[0,-.06,0],face:.22,hatR:.28,torsoR:.38,torsoH:.58}};
 const OUTFIT_COLS={red:0xd62f26,blue:0x2456d6,green:0x1fae4e,gold:0xd9a406,pink:0xff2e88,purple:0x6a3ec9};
-function styleGroup(id){
- const a=STYLE_ANCHOR[id]||STYLE_ANCHOR.jump,g=new THREE.Group();g.name='mallStyle';
+function styleGroup(id,which){
+ const base=STYLE_ANCHOR[id]||STYLE_ANCHOR.jump;
+ const a=which==='driver'?{...base,
+  head:[base.head[0],base.head[1]*(base.quad?.82:.86),base.head[2]+.04],
+  neck:[base.neck[0],base.neck[1]*(base.quad?.8:.84),base.neck[2]+.03],
+  torso:[base.torso[0],base.torso[1]*(base.quad?.78:.82),base.torso[2]+.02]}:base,g=new THREE.Group();g.name='mallStyle';
  const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.45});
  const gold=new THREE.MeshStandardMaterial({color:0xffc92e,metalness:.9,roughness:.25});
  const silver=new THREE.MeshStandardMaterial({color:0xd8dee6,metalness:.9,roughness:.25});
@@ -5030,7 +5034,7 @@ function applyMallStyle(){
   for(const grp of[e.walkerGroup,e.driverGroup]){
    const old=grp.getObjectByName('mallStyle');
    if(old)grp.remove(old);
-   grp.add(styleGroup(id));
+   grp.add(styleGroup(id,grp===e.driverGroup?'driver':'walker'));
   }
  }
 }
@@ -18442,6 +18446,15 @@ window.__v126Test=()=>{
  const offEdge=frGroundAt(6003.3,6000,25);
  FR.solids.pop();
  return{pass:onEdge>=25&&offEdge<25,onEdge,offEdge:+offEdge.toFixed(2)};
+};
+window.__v127={state:()=>__v127State(),test:()=>__v127Test()};
+window.__v127State=()=>({anchors:Object.keys(STYLE_ANCHOR).length});
+window.__v127Test=()=>{
+ const _o=mallStyle.outfit;mallStyle.outfit='purple';
+ const w=styleGroup('smok3y','walker'),d=styleGroup('smok3y','driver');
+ const wv=w.getObjectByName('quadVest'),dv=d.getObjectByName('quadVest');mallStyle.outfit=_o;
+ return{pass:!!(wv&&dv)&&dv.position.y<wv.position.y,
+  walkerVestY:wv?wv.position.y:null,driverVestY:dv?+dv.position.y.toFixed(2):null};
 };
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
