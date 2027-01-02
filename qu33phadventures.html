@@ -4873,8 +4873,11 @@ function npcCostume(entry,id,idx){
  const A=STYLE_ANCHOR[id];if(!A)return;
  const cols=[0xff2e88,0x2456d6,0x1fae4e,0xffd23e,0x6a3ec9,0xff6a2e,0xd62f26];
  const grp=new THREE.Group();grp.name='npcCostume';
- const outfit=new THREE.Mesh(new THREE.CylinderGeometry(A.torsoR,A.torsoR*1.12,A.torsoH,16,1,true),
+ const outfit=new THREE.Mesh(new THREE.CylinderGeometry(
+   A.quad?1:A.torsoR,A.quad?1:A.torsoR*1.12,A.quad?1:A.torsoH,20,1,true),
   new THREE.MeshStandardMaterial({color:cols[idx%7],roughness:.55,side:THREE.DoubleSide}));
+ if(A.quad){outfit.rotation.x=Math.PI/2;
+  outfit.scale.set(A.torsoR,A.torsoH,A.torsoR*1.08);}
  outfit.position.set(A.torso[0],A.torso[1],A.torso[2]);grp.add(outfit);
  const hat=new THREE.Mesh(new THREE.CylinderGeometry(A.hatR,A.hatR*1.08,.22,16),
   new THREE.MeshStandardMaterial({color:cols[(idx+3)%7],roughness:.4}));
@@ -4918,8 +4921,8 @@ try{Object.assign(mallStyle,JSON.parse(store.get(MALL_STYLE_KEY,'{}')))}catch(e)
 const STYLE_ANCHOR={ /* v109 model-local, fitted per body type */
  jump:{head:[0,.92,.02],neck:[0,.52,.14],torso:[0,.10,0],face:.30,hatR:.32,torsoR:.36,torsoH:.7},
  coby:{head:[0,.96,.02],neck:[0,.56,.14],torso:[0,.12,0],face:.30,hatR:.33,torsoR:.37,torsoH:.72},
- eph3:{quad:1,head:[0,.52,.60],neck:[0,.30,.42],torso:[0,.12,-.02],face:.26,hatR:.24,torsoR:.34,torsoH:.95},
- smok3y:{quad:1,head:[0,.58,.62],neck:[0,.34,.44],torso:[0,.14,-.02],face:.28,hatR:.25,torsoR:.37,torsoH:1.0},
+ eph3:{quad:1,head:[0,.29,.62],neck:[0,.18,.42],torso:[0,.12,-.02],face:.26,hatR:.22,torsoR:.27,torsoH:.82},
+ smok3y:{quad:1,head:[0,1.22,.78],neck:[0,1.05,.52],torso:[0,.86,-.08],face:.30,hatR:.24,torsoR:.29,torsoH:.95},
  b3ll:{head:[0,.62,.22],neck:[0,.30,.18],torso:[0,-.02,0],face:.24,hatR:.26,torsoR:.36,torsoH:.6},
  bo:{head:[0,.62,.22],neck:[0,.30,.18],torso:[0,-.02,0],face:.24,hatR:.26,torsoR:.36,torsoH:.6},
  hem:{head:[0,.54,.20],neck:[0,.24,.16],torso:[0,-.06,0],face:.22,hatR:.28,torsoR:.38,torsoH:.58}};
@@ -4932,13 +4935,21 @@ function styleGroup(id){
  if(mallStyle.outfit!=='none'&&OUTFIT_COLS[mallStyle.outfit]){
   const om=new THREE.MeshStandardMaterial({color:OUTFIT_COLS[mallStyle.outfit],
    roughness:.7,side:THREE.DoubleSide});
-  if(a.quad){ /* v109 cat vest: ellipsoid along the body, legs/head/tail free */
-   const shell=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),om);
-   shell.scale.set(a.torsoR,a.torsoR*.92,a.torsoH/2);
-   shell.position.set(...a.torso);g.add(shell);
-   const collar=new THREE.Mesh(new THREE.TorusGeometry(a.torsoR*.8,.06,8,20),
+  if(a.quad){ /* v110 cat vest: open shell hugging torso, no solid ball */
+   const shell=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,24,1,true),om);
+   shell.rotation.x=Math.PI/2; /* cylinder axis -> body length (z) */
+   shell.scale.set(a.torsoR,a.torsoH,a.torsoR*1.08);
+   shell.position.set(...a.torso);shell.name='quadVest';g.add(shell);
+   for(const dz of[-a.torsoH/2,a.torsoH/2]){
+    const trim=new THREE.Mesh(new THREE.TorusGeometry(a.torsoR,.032,8,24),
+     mat(0xf2f0e8));
+    trim.scale.y=1.08;
+    trim.position.set(a.torso[0],a.torso[1],a.torso[2]+dz);g.add(trim);}
+   const collar=new THREE.Mesh(new THREE.TorusGeometry(a.torsoR*.92,.05,8,20),
     mat(0xf2f0e8));
-   collar.position.set(a.neck[0],a.neck[1],a.neck[2]-.06);g.add(collar);
+   collar.scale.y=1.08;
+   collar.position.set(a.torso[0],a.torso[1]+.03,a.torso[2]+a.torsoH/2+.03);
+   g.add(collar);
   }else{ /* fitted torso shell + shoulder cap, no mug cylinder */
    const shell=new THREE.Mesh(new THREE.CylinderGeometry(a.torsoR*.92,a.torsoR*1.05,a.torsoH,18,1,true),om);
    shell.position.set(...a.torso);g.add(shell);
@@ -13806,6 +13817,7 @@ function v78PlaceSkater(sk,s,lat,airY,lean){
  const y=p.y+v78PipeY(lat)-.02+(airY||0); /* wheels on the wood */
  sk.group.position.set(p.x,y,p.z);
  sk.group.rotation.order='YXZ';
+ sk.group.rotation.x=0; /* v110 baseline; knockdown sets absolute tilt */
  sk.group.rotation.y=Math.PI-p.yaw; /* board nose forward, like park */
  const slope=(v78PipeY(lat+.6)-v78PipeY(lat-.6))/1.2;
  sk.group.rotation.z=clamp(Math.atan(slope)*.42,-.36,.36)+(lean||0)*.5;
@@ -13866,6 +13878,7 @@ function v78SkateStart(){
   V78.cpus.push({sk,char:id,s:grid[i][0],lat:grid[i][1],
    speed:0,top:45-i*1.0,phase:i*1.73,finished:0,airY:0,latVel:0,boost:0,fallT:0});
  });
+ if(window.__v81)__v81.V81.fallT=0;
  V78.skate={t:0,count:3.6,intro:5.2,introT:0,lap:1,progress:-6,
   lat:0,latVel:0,speed:0,airY:0,vy:0,grounded:true,grind:null,
   boost:0,finished:false,sweetT:0};
@@ -13953,6 +13966,8 @@ function v78SkateFinish(){
  $('raceMenu').onclick=()=>toMenu();
 }
 function v78SkateCleanup(){
+ if(window.__v81)__v81.V81.fallT=0;
+ if(V78.board)V78.board.group.rotation.x=0;
  if(!V78.skate)return;
  V78.skate=null;
  document.body.classList.remove('skaterace','race');
@@ -14160,14 +14175,15 @@ function v78SkateStep(dt){
  FR.x=p.x;FR.z=p.z;FR.y=p.y+v78PipeY(r.lat);FR.heading=p.yaw;
  G.speed=r.speed;
  /* chase camera */
- const back=racePosAt(r.progress-10.5,r.lat*.55);
+ const _fall=(window.__v81&&__v81.V81.fallT>0)?1:0;
+ const back=racePosAt(r.progress-(_fall?13.5:10.5),r.lat*.55);
  const desired=new THREE.Vector3(back.x,
-  back.y+v78PipeY(r.lat*.55)+4.6,back.z);
- camPos.lerp(desired,Math.min(1,dt*4.2));
+  back.y+v78PipeY(r.lat*.55)+(_fall?6.2:4.6),back.z);
+ camPos.lerp(desired,Math.min(1,dt*(_fall?7.5:4.2)));
  camera.position.copy(camPos);
  const ahead=racePosAt(r.progress+15,r.lat*.8);
  camLook.lerp(new THREE.Vector3(ahead.x,
-  ahead.y+v78PipeY(r.lat*.8)+1.7,ahead.z),Math.min(1,dt*6));
+  ahead.y+v78PipeY(r.lat*.8)+1.7,ahead.z),Math.min(1,dt*(_fall?9:6)));
  camera.lookAt(camLook);sky.position.copy(camera.position);
  camera.fov=lerp(camera.fov,63+clamp(r.speed/54,0,1)*12,Math.min(1,dt*3));
  camera.updateProjectionMatrix();
@@ -14456,10 +14472,14 @@ const V81={health:4,maxHealth:4,runStartDist:0,points:0,distRun:0,
     const k=clamp(V81.fallT/1.25,0,1);
     const tip=Math.sin(Math.min(1,(1-k)*3)*Math.PI/2)*
      Math.sin(Math.min(1,k*2.2)*Math.PI/2);
-    V78.board.group.rotation.x+=tip*1.25;
-    V78.board.group.position.y+=tip*.35;
-    if(V81.fallT<=0)popup('BACK UP!','#4dff7d',50,42);
-   }
+    /* v110 absolute tilt, never +=: += accumulated every frame and
+       stayed tilted permanently, swinging the skater under the pipe */
+    V78.board.group.rotation.x=tip*1.12;
+    V78.board.group.position.y+=tip*.28;
+    if(V81.fallT<=0){V81.fallT=0;V78.board.group.rotation.x=0;
+     popup('BACK UP!','#4dff7d',50,42);}
+   }else if(V78.board.group.rotation.x!==0){
+    V78.board.group.rotation.x=0; /* recovery guarantee */}
   }
  };
 })();
@@ -17924,6 +17944,9 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
   markers:markers.length,npcs:LIFE.npcs.length})};
 })();
 
+window.__v110={state:()=>({fallT:window.__v81?+__v81.V81.fallT.toFixed(3):null,
+ boardRotX:window.__v78&&__v78.V78.board?+__v78.V78.board.group.rotation.x.toFixed(3):null,
+ anchors:{smok3y:STYLE_ANCHOR.smok3y,eph3:STYLE_ANCHOR.eph3}})};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
