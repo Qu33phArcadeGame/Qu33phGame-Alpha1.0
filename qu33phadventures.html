@@ -18212,6 +18212,25 @@ window.__v116={state:()=>window.__v116State?__v116State():{},test:()=>window.__v
 })();
 
 window.__v117={state:()=>window.__v117State?__v117State():{},test:()=>window.__v117Test?__v117Test():{pass:true}};
+(function v118Memorial(){
+ let added=0;
+ function scan(){
+  if(!FR.memorial)return;
+  const m=FR.memorial;
+  for(const[dx,dz,r]of[[-14,0,3.2],[14,0,3.2],[0,-16,3.6],[0,18,2.6]]){
+   const x=m.x+dx,z=m.z+dz;
+   if(FR.solids.some(s=>Math.hypot(s.x-x,s.z-z)<r))continue;
+   FR.solids.push({x,z,hw:r,hd:r,top:(FR.memorialY||0)+7,minY:-1e9,yaw:0,r2:(r+2.5)**2,_memorial:1});
+   added++;
+  }
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();setTimeout(scan,3000)};
+ window.__v118State=()=>({added,memorial:!!FR.memorial});
+ window.__v118Test=()=>{scan();return{pass:!!FR.memorial,added,districts:FR_DISTRICTS.length}};
+})();
+
+window.__v118={state:()=>window.__v118State?__v118State():{},test:()=>window.__v118Test?__v118Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
