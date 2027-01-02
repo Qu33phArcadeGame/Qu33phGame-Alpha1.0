@@ -4756,10 +4756,35 @@ function buyTreat(key){const d=TREATS.find(t=>t[0]===key);if(!d)return false;
  marketRender();return true}
 function feedTreat(key){const d=TREATS.find(t=>t[0]===key);if(!d||SS.feed)return false;
  const inv=treatInv();if(!inv[key])return false;
- const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z;
- if(Math.hypot(px+7,pz-164.8)>=24)return false;
+ const px0=FR.walk.on?FR.walk.x:FR.x,pz0=FR.walk.on?FR.walk.z:FR.z;
+ if(Math.hypot(px0+7,pz0-164.8)>=24)return false;
  inv[key]--;treatSave(inv);
- SS.feed={key,sec:d[3],icon:d[1],t:0,stage:'walk'};
+ /* v132: YOUR character stays put (step out of the car if driving);
+    rooftop Smokey comes to you */
+ if(!FR.walk.on){const fx=Math.sin(FR.heading),fz=-Math.cos(FR.heading);
+  FR.walk.on=true;FR.walk.heading=FR.heading;FR.walk.camHeading=FR.heading;
+  FR.walk.x=FR.x-fz*2.6;FR.walk.z=FR.z+fx*2.6;
+  FR.walk.y=frGroundAt(FR.walk.x,FR.walk.z,FR.y+2);FR.walk.vy=0;
+  FR.walk.grounded=true;document.body.classList.add('walking');frCarBtn();}
+ const px=FR.walk.x,pz=FR.walk.z,py=FR.walk.y;
+ /* landing spot: 2.7 in front of you, on the line toward his roof */
+ let dx=-7-px,dz=164.8-pz;const dd=Math.hypot(dx,dz)||1;dx/=dd;dz/=dd;
+ /* pick a landing spot in front of you that isn't inside a wall */
+ const clearAt=(x,z)=>!FR.solids.some(sd=>sd.top>py+1.15&&
+  py>=(sd.minY??-1e9)&&(()=>{const ox=x-sd.x,oz=z-sd.z,
+   c=Math.cos(sd.yaw||0),sn=Math.sin(sd.yaw||0);
+   const qx=clamp(ox*c-oz*sn,-sd.hw,sd.hw),
+         qz=clamp(ox*sn+oz*c,-sd.hd,sd.hd);
+   return Math.hypot(ox*c-oz*sn-qx,ox*sn+oz*c-qz)<1.1})());
+ let lx=px+dx*2.7,lz=pz+dz*2.7;
+ outer:for(const dist of[2.7,2.3,1.9,3.1])
+  for(const side of[0,1.4,-1.4,2.6,-2.6]){
+   const cx2=px+dx*dist-dz*side,cz2=pz+dz*dist+dx*side;
+   if(clearAt(cx2,cz2)){lx=cx2;lz=cz2;break outer}}
+ SS.feed={key,sec:d[3],icon:d[1],t:0,stage:'crouch',px,pz,py,lx,lz,
+  ly:clamp(frGroundAt(lx,lz,py+2),py-1.5,py+1.2),granted:false}; /* land at YOUR level, not on an awning */
+ FR.walk.heading=Math.atan2(dx,-dz); /* face him / the roof */
+ FR.walk.moving=0;
  if(SS.treatBar)SS.treatBar.style.display='none';
  return true}
 function mallDetailBuild(g,solid){
@@ -7779,7 +7804,7 @@ function frWalkStep(dt,jumpHeld){
  if(keys.KeyS||keys.ArrowDown)iz-=1;
  if(keys.KeyA||keys.ArrowLeft)ix-=1;
  if(keys.KeyD||keys.ArrowRight)ix+=1;
- const mag=Math.min(1,Math.hypot(ix,iz));
+ const mag=(typeof SS!=='undefined'&&SS.feed)?0:Math.min(1,Math.hypot(ix,iz)); /* v132: stand still, he comes to you */
  w.moving=mag;
  const skating=skateInPark(w.x,w.z,1.5)&&!(SS.on&&SS.flying);
  if(skating)skateStepPhysics(dt,jumpHeld,ix,iz,mag);
@@ -8949,6 +8974,31 @@ function frSmokeyBuild(mg,bg,mx,mz,mb){
     fxG.position.set(home.x,home.y,home.z);
     [wx,wy,wz]=toWorld(home.x,home.y+2,home.z);
    }
+   /* v132: treat jump — rooftop Smokey leaps down to the player.
+      Overrides the idle cycle / cinematic placement while feeding. */
+   if(typeof SS!=='undefined'&&SS.feed){
+    const pose=ssFeedPose(SS.feed);
+    const[flx2,flz2]=toLocal(pose.x,pose.z);
+    if(ssFx.normal)ssFx.normal.visible=false;
+    if(ssFx.flyer)ssFx.flyer.visible=false;
+    wrap.visible=true;
+    wrap.position.set(flx2,pose.y,flz2);
+    wrap.rotation.set(pose.tilt,pose.face-jumpD.yaw,0);
+    wrap.scale.set(1,pose.squash,1);
+    fxG.position.set(flx2,pose.y,flz2);
+    fxG.rotation.y=pose.face-jumpD.yaw;
+    shell.position.set(0,2.1,0);flashBall.position.set(0,2.1,0);
+    shell.scale.set(1,1.45,1);
+    shell.material.opacity=.10+.04*Math.sin(t*4);
+    flashBall.material.opacity=SS.feed.stage==='crouch'
+     ?.30*smooth(clamp(SS.feed.t/.7,0,1)):.06;
+    glow.intensity=110;bolts.material.opacity=.55;
+    pts.material.opacity=.95;pts.material.size=.19;
+    wx=pose.x;wy=pose.y+2;wz=pose.z;
+   }else if(FR._ssFeedReset){FR._ssFeedReset=0;
+    wrap.scale.set(1,1,1);wrap.rotation.x=0;
+    wrap.position.set(home.x,home.y,home.z);
+    fxG.position.set(home.x,home.y,home.z);fxG.rotation.y=.25;}
    FR.ssWorld={x:wx,y:wy,z:wz};
    FR._ssCineT=cineSS?ct:-1;
   });
@@ -9842,6 +9892,40 @@ function dreamStep(dt){
    renderer.toneMappingExposure=1.12+.1*Math.sin(t*1.3);}
  }
 }
+/* v132: world-space pose of rooftop Smokey during the treat jump.
+   Home = his roof (-7,12.5,164.8); lands at F.lx/ly/lz in front of
+   the player anchor F.px/py/pz. face = world yaw (atan2 dx,dz). */
+function ssFeedPose(F){
+ const sx=-7,sy=12.5,sz=164.8;
+ const faceP=Math.atan2(F.px-F.lx,F.pz-F.lz);
+ if(F.stage==='crouch'){const k=smooth(clamp(F.t/.7,0,1));
+  return{x:sx,y:sy-.38*k,z:sz,face:Math.atan2(F.px-sx,F.pz-sz),
+   tilt:.30*k,squash:1-.24*k};}
+ if(F.stage==='jump'){const k=clamp(F.t/1.15,0,1);
+  return{x:lerp(sx,F.lx,k),z:lerp(sz,F.lz,k),
+   y:lerp(sy-.38,F.ly,k)+4*4.6*k*(1-k),
+   face:Math.atan2(F.lx-sx,F.lz-sz),tilt:-.28+.55*k,
+   squash:1+.16*Math.sin(k*Math.PI)};}
+ if(F.stage==='land'){const k=clamp(F.t/.45,0,1);
+  return{x:F.lx,y:F.ly+.16*Math.sin(k*Math.PI),z:F.lz,face:faceP,
+   tilt:.12*(1-k),squash:1-.30*Math.sin(Math.min(1,k*1.2)*Math.PI)};}
+ if(F.stage==='give'){const k=smooth(clamp(F.t/.9,0,1));
+  const dx=F.px-F.lx,dz=F.pz-F.lz,dd=Math.hypot(dx,dz)||1;
+  return{x:F.lx+dx/dd*.55*k,y:F.ly+.10*k,z:F.lz+dz/dd*.55*k,
+   face:faceP,tilt:.42*k,squash:1};}
+ if(F.stage==='paw'){const k=smooth(clamp(F.t/1.0,0,1));
+  const dx=F.px-F.lx,dz=F.pz-F.lz,dd=Math.hypot(dx,dz)||1;
+  return{x:F.lx+dx/dd*(.55+.5*k),y:F.ly+.10+1.15*k,
+   z:F.lz+dz/dd*(.55+.5*k),face:faceP,tilt:.42+.18*k,squash:1};}
+ if(F.stage==='return'){const k=clamp(F.t/1.15,0,1);
+  const dx=F.px-F.lx,dz=F.pz-F.lz,dd=Math.hypot(dx,dz)||1;
+  const ax=F.lx+dx/dd*1.05,az=F.lz+dz/dd*1.05,ay=F.ly+1.25;
+  return{x:lerp(ax,sx,k),z:lerp(az,sz,k),
+   y:lerp(ay,sy,k)+4*5.2*k*(1-k),
+   face:Math.atan2(sx-ax,sz-az),tilt:-.30+.45*k,
+   squash:1+.16*Math.sin(k*Math.PI)};}
+ return{x:sx,y:sy,z:sz,face:.25,tilt:0,squash:1};
+}
 function ssStep(dt,jumpHeld){
  ssTreatsBuild();dreamStep(dt);
  const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z;
@@ -9856,21 +9940,29 @@ function ssStep(dt,jumpHeld){
    const d=TREATS.find(t=>t[0]===b.dataset.treat);
    b.querySelector('.cnt').textContent='×'+inv[d[0]];
    b.style.opacity=inv[d[0]]?1:.35;b.disabled=!inv[d[0]];}}
- /* feed cutscene: character walks to Smokey, gives the treat, then
-    Smokey floats down, paw on head — powers / +time */
+ /* v132 feed cutscene: rooftop SS Smokey jumps DOWN to YOUR
+    character, lands in front of you, takes the treat, paw on head
+    (+time / transform), then leaps back up to his roof. You never
+    move. Pose is applied in the SS anim (ssFeedPose). */
  if(SS.feed){
-  const F=SS.feed;F.t+=dt;
-  if(F.stage==='walk'){
-   const tx=-4.2,tz=162.2,dx=tx-FR.walk.x,dz=tz-FR.walk.z,d=Math.hypot(dx,dz);
-   FR.walk.on=true;document.body.classList.add('walking');
-   if(d>.6){const sp=Math.min(d,5.2*dt);
-    FR.walk.x+=dx/d*sp;FR.walk.z+=dz/d*sp;
-    FR.walk.heading=Math.atan2(dx,-dz);FR.walk.camHeading=FR.walk.heading;
-    FR.walk.moving=1;}
-   else{FR.walk.moving=0;F.stage='give';F.t=0;popup(F.icon,'#ffd23e',50,38);}
-  }else if(F.stage==='give'&&F.t>1.1){
-   F.stage='cine';frCineEnter('ss');FR.cine.t=24;}
-  if(F.stage==='cine'&&!FR.cine.on&&FR._ssGranted){SS.feed=null;}
+  const F=SS.feed;F.t+=dt;FR.walk.moving=0;
+  /* keep facing him, camera eases round behind you */
+  const pose=ssFeedPose(F);
+  FR.walk.heading=Math.atan2(pose.x-FR.walk.x,-(pose.z-FR.walk.z));
+  let dh=FR.walk.heading-FR.walk.camHeading;
+  while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
+  FR.walk.camHeading+=dh*Math.min(1,dt*2.4);
+  const next=(stage)=>{F.stage=stage;F.t=0};
+  if(F.stage==='crouch'&&F.t>.7)next('jump');
+  else if(F.stage==='jump'&&F.t>1.15){next('land');popup(F.icon,'#ffd23e',50,38);}
+  else if(F.stage==='land'&&F.t>.45)next('give');
+  else if(F.stage==='give'&&F.t>.9){next('paw');
+   if(!F.granted){F.granted=true;
+    if(!SS.on)ssTransform();
+    SS.t+=F.sec;SS.total=Math.max(SS.total,SS.t);
+    popup('+'+F.sec+'s','#ffd23e',50,36);ssGain(F.sec);}}
+  else if(F.stage==='paw'&&F.t>1.0)next('return');
+  else if(F.stage==='return'&&F.t>1.15){SS.feed=null;FR._ssFeedReset=1;}
  }
  if(!SS.on)return;
  if(!SS.feed){SS.t-=dt;ssGain(dt*.45)}
@@ -18595,6 +18687,39 @@ window.__v130={state:()=>window.__v130State?__v130State():{},test:()=>window.__v
   return{pass:a.proxy===0&&a.roundabout===0&&a.ring1===0,...a}};
 })();
 window.__v131={state:()=>window.__v131State?__v131State():{},test:()=>window.__v131Test?__v131Test():{pass:false}};
+
+
+/* ===== v132: treat jump-down-to-player ===== */
+(function v132TreatJump(){
+ window.__v132State=()=>({feed:SS.feed?{stage:SS.feed.stage,
+   pose:(()=>{const p=ssFeedPose(SS.feed);
+    return{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2)}})(),
+   px:SS.feed.px,pz:SS.feed.pz,lx:+SS.feed.lx.toFixed(2),
+   lz:+SS.feed.lz.toFixed(2),granted:SS.feed.granted}:null,
+  ssOn:SS.on,ssT:+SS.t.toFixed(2),cine:FR.cine.on,
+  walk:{x:+FR.walk.x.toFixed(2),z:+FR.walk.z.toFixed(2),
+   moving:FR.walk.moving},
+  ssWorld:FR.ssWorld?{x:+FR.ssWorld.x.toFixed(2),
+   y:+FR.ssWorld.y.toFixed(2),z:+FR.ssWorld.z.toFixed(2)}:null});
+ window.__v132Test=()=>{
+  const F={stage:'crouch',t:.7,px:-7,pz:150,py:0,lx:-7,lz:152.7,ly:0};
+  const crouch=ssFeedPose(F);
+  F.stage='jump';F.t=0;const j0=ssFeedPose(F);
+  F.t=.575;const jMid=ssFeedPose(F);
+  F.t=1.15;const jEnd=ssFeedPose(F);
+  F.stage='land';F.t=.45;const land=ssFeedPose(F);
+  F.stage='paw';F.t=1;const paw=ssFeedPose(F);
+  F.stage='return';F.t=1.15;const back=ssFeedPose(F);
+  const pass=Math.abs(j0.x+7)<.01&&Math.abs(j0.y-12.12)<.4&&
+   jMid.y>jEnd.y+3&&Math.abs(jEnd.x-F.lx)<.01&&
+   Math.abs(jEnd.z-F.lz)<.01&&Math.abs(jEnd.y-F.ly)<.01&&
+   Math.hypot(land.x-F.px,land.z-F.pz)<3.2&&
+   Math.hypot(paw.x-F.px,paw.z-F.pz)<2&&paw.y>land.y+.8&&
+   Math.abs(back.x+7)<.01&&Math.abs(back.y-12.5)<.01&&
+   Math.abs(back.z-164.8)<.01;
+  return{pass,crouch,j0,jMid,jEnd,land,paw,back}};
+})();
+window.__v132={state:()=>window.__v132State?__v132State():{},test:()=>window.__v132Test?__v132Test():{pass:false}};
 
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
