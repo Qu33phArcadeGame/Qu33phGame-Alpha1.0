@@ -18231,6 +18231,42 @@ window.__v117={state:()=>window.__v117State?__v117State():{},test:()=>window.__v
 })();
 
 window.__v118={state:()=>window.__v118State?__v118State():{},test:()=>window.__v118Test?__v118Test():{pass:true}};
+(function v119Skate(){
+ let hits=0;
+ const _step=step;
+ step=function(dt){
+  _step(dt);
+  if(!FR.active||!FR.walk.on||typeof SKATE==='undefined')return;
+  const w=FR.walk;
+  if(!skateInPark(w.x,w.z,2)||!SKATE.grounded)return;
+  for(const so of SKATE.solids||[]){
+   const dx=w.x-so.x,dz=w.z-so.z;
+   const qx=clamp(dx,-so.hw,so.hw),qz=clamp(dz,-so.hd,so.hd);
+   let ox=dx-qx,oz=dz-qz;const od=Math.hypot(ox,oz);
+   if(od>=.42||od<1e-4)continue;
+   ox/=od;oz/=od;
+   w.x=so.x+qx+ox*.42;w.z=so.z+qz+oz*.42;
+   const vn=SKATE.vx*ox+SKATE.vz*oz;
+   if(vn<0){SKATE.vx-=1.25*vn*ox;SKATE.vz-=1.25*vn*oz;hits++}
+  }
+ };
+ if(window.__qa)window.__qa.step=step;
+ window.__v119State=()=>({hits,skateSolids:(SKATE.solids||[]).length});
+ window.__v119Test=()=>{
+  const so=(SKATE.solids||[])[0];
+  if(!so)return{pass:false,why:'no skate solids'};
+  const save={x:FR.walk.x,z:FR.walk.z,on:FR.walk.on,vx:SKATE.vx,vz:SKATE.vz,g:SKATE.grounded};
+  FR.walk.on=true;SKATE.grounded=true;
+  FR.walk.x=so.x+so.hw+.2;FR.walk.z=so.z;SKATE.vx=-8;SKATE.vz=3;
+  step(1/60);
+  const out={x:+FR.walk.x.toFixed(2),vx:+SKATE.vx.toFixed(1),vz:+SKATE.vz.toFixed(1)};
+  Object.assign(FR.walk,{x:save.x,z:save.z,on:save.on});
+  SKATE.vx=save.vx;SKATE.vz=save.vz;SKATE.grounded=save.g;
+  return{pass:out.x>=so.x+so.hw+.35&&out.vx>-2,...out};
+ };
+})();
+
+window.__v119={state:()=>window.__v119State?__v119State():{},test:()=>window.__v119Test?__v119Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
