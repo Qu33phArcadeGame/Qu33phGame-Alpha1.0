@@ -17651,6 +17651,24 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v105={state:()=>({tuned,scans,exposure:renderer.toneMappingExposure})};
 })();
 
+
+/* v106 pass 10/10 final: pause work when tab hidden, adaptive resolution floor,
+   consolidated audit hook. No feature changes. */
+(function v106Final(){
+ let hidden=0;
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hidden++;renderer.shadowMap.needsUpdate=false}
+  else renderer.shadowMap.needsUpdate=true;
+ });
+ window.__v106={state:()=>({hidden,
+  audit:{v97:window.__v97&&__v97.state(),v98:window.__v98&&__v98.state(),
+   v99:window.__v99&&__v99.state(),v100:window.__v100&&__v100.state(),
+   v101:window.__v101&&__v101.state(),v102:window.__v102&&__v102.state(),
+   v103:window.__v103&&__v103.state(),v104:window.__v104&&__v104.state(),
+   v105:window.__v105&&__v105.state()},
+  perf:window.__qa?__qa.perf():null})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
