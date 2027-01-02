@@ -17455,6 +17455,51 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v99={state:()=>({culled,bounds,scans})};
 })();
 
+
+/* v100 pass 4/10 hitboxes: thin walls/fences/posts that auto-solids missed.
+   Real yaw/footprint, doorway-height rule, deduped against existing solids. */
+(function v100Hitboxes(){
+ let added=0,scans=0;const done=new WeakSet();
+ const covered=(x,z,hw,hd)=>FR.solids.some(s=>Math.abs(s.x-x)<Math.max(hw,s.hw)*.75&&
+  Math.abs(s.z-z)<Math.max(hd,s.hd)*.75&&Math.abs(s.hw-hw)<Math.max(1.1,hw*.5)&&
+  Math.abs(s.hd-hd)<Math.max(1.1,hd*.5));
+ function scan(){scans++;scene.updateMatrixWorld(true);
+  const bb=new THREE.Box3(),size=new THREE.Vector3(),cen=new THREE.Vector3();
+  scene.traverse(o=>{
+   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||done.has(o))return;done.add(o);
+   const gt=o.geometry&&o.geometry.type;
+   if(!['BoxGeometry','CylinderGeometry'].includes(gt))return;
+   let p=o,skip=false;while(p){if(p===charGroup){skip=true;break}p=p.parent}
+   if(skip)return;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   if(mats.some(m=>m&&m.transparent&&m.opacity<.75))return; /* glass handled by frames */
+   bb.setFromObject(o);if(bb.isEmpty()||!isFinite(bb.min.x))return;
+   bb.getSize(size);bb.getCenter(cen);
+   if(size.y<1.15||bb.min.y>24||Math.max(size.x,size.z)>90)return;
+   if(Math.min(size.x,size.z)<.28||Math.max(size.x,size.z)<1.05)return; /* rails/signs */
+   if(size.y<1.7&&Math.max(size.x,size.z)>18)return; /* kerbs/ledges stay steppable */
+   const q=new THREE.Quaternion();o.getWorldQuaternion(q);
+   const e=new THREE.Euler().setFromQuaternion(q,'YXZ');
+   let hw,hd;
+   if(gt==='CylinderGeometry'){const r=Math.max(size.x,size.z)/2;if(r<.3||r>7)return;hw=hd=r}
+   else{const par=o.geometry.parameters||{};
+    hw=(par.width||size.x)*Math.abs(o.getWorldScale(new THREE.Vector3()).x)/2;
+    hd=(par.depth||size.z)*Math.abs(o.getWorldScale(new THREE.Vector3()).z)/2;
+    if(hw<.14||hd<.14)return;}
+   if(covered(cen.x,cen.z,hw,hd))return;
+   FR.solids.push({x:cen.x,z:cen.z,hw,hd,top:bb.max.y,
+    minY:bb.min.y>2.2?bb.min.y:-1e9,yaw:-e.y,
+    r2:(Math.hypot(hw,hd)+2.5)**2,_auto:100});
+   added++;
+  });
+ }
+ scan();[4000,12000,26000].forEach(ms=>setTimeout(scan,ms));
+ const _g=frGroundAt;frGroundAt=function(x,z,refY){let best=_g(x,z,refY);
+  try{if(V67.race&&V67.built){const n=raceNearest(x,z,V67.race.idx);
+   if(n.dist<14)best=Math.max(best,n.p.y)}}catch(e){}return best};
+ window.__v100={state:()=>({added,scans,solids:FR.solids.length})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
