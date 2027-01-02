@@ -6990,6 +6990,7 @@ function vegetationBuild(W){
  for(let i=0;i<90;i++){
   const a=i/90*Math.PI*2,r=27+((i*37)%7);
   const x=lcx+Math.cos(a)*r,z=lcz+Math.sin(a)*r;
+  if(Math.abs(Math.hypot(x,z)-FR_RING2)<9.5)continue; /* v131: not on the road */
   lot.push([x,frTerrain(x,z),z,.8+((i*29)%10)/12]);}
  plantChunk(W,lot,9901);
 }
@@ -7212,7 +7213,7 @@ function oldSkateLotBuild(W){
  const path=frBox(g,cx,.13,cz+20,9,.06,22,0x8a7a5e,0,false);
  path.receiveShadow=true;
  for(const[x,z,s,p]of[[-26,12,1.15,true],[26,10,1,false],
-                      [-25,-20,1.25,false],[25,-21,1.1,true],[0,-28,1.2,true]])
+                      [-28,-2,1.25,false],[25,-21,1.1,true],[28,-6,1.2,true]])
   frTree(g,cx+x,cz+z,s,p);
  LIFE.chunks.push({g,x:cx,z:cz,r:155});
 }
@@ -15711,7 +15712,8 @@ function v87Build(){
   const sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
   const m=new THREE.Mesh(boxGeo,proxyMat);
   m.position.copy(ct);m.scale.set(Math.min(sz.x,64),Math.min(sz.y,26),Math.min(sz.z,64));
-  m.visible=false;scene.add(m);
+  m.visible=false;m.name='districtProxy';m.userData.noSolid=1; /* v131: LOD silhouette, never a hitbox */
+  scene.add(m);
   V87.proxies.push({m,d});}
  let proxyT=0;
  FR.anims.push(t=>{
@@ -17172,8 +17174,8 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
    }
    s._kind=kind;
   };
-  for(const s of FR.solids)add(s,'solid');
-  for(const s of FR.ramps)add(s,'ramp');
+  for(const s of FR.solids){s._c=Math.cos(s.yaw||0);s._sn=Math.sin(s.yaw||0);add(s,'solid')}
+  for(const s of FR.ramps){s._c=Math.cos(s.yaw||0);s._sn=Math.sin(s.yaw||0);add(s,'ramp')}
   gridKey=FR.solids.length+'/'+FR.ramps.length;
  }
  function near(x,z){
@@ -17186,7 +17188,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
   let best=frTerrain(x,z);
   for(const s of near(x,z)){
    const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>s.r2)continue;
-   const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
+   const c=s._c??Math.cos(s.yaw),sn=s._sn??Math.sin(s.yaw);
    const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
    if(Math.abs(lx)>s.hw+.12||Math.abs(lz)>s.hd+.12)continue;
    if(s._kind==='solid'){
@@ -17210,7 +17212,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
     if(s.top<=p.y+1.15||p.y<(s.minY??-1e9))continue;
     const dx=p.x-s.x,dz=p.z-s.z;
     if(dx*dx+dz*dz>s.r2+rad*rad+4)continue;
-    const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
+    const c=s._c??Math.cos(s.yaw),sn=s._sn??Math.sin(s.yaw);
     let lx=dx*c-dz*sn,lz=dx*sn+dz*c;
     /* v112 closest point on the box; push along the true normal */
     const qx=clamp(lx,-s.hw,s.hw),qz=clamp(lz,-s.hd,s.hd);
@@ -17233,7 +17235,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
   for(const s of near(FR.x,FR.z)){
    if(s._kind!=='ramp')continue;
    const dx=FR.x-s.x,dz=FR.z-s.z;if(dx*dx+dz*dz>s.r2)continue;
-   const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
+   const c=s._c??Math.cos(s.yaw),sn=s._sn??Math.sin(s.yaw);
    const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
    if(Math.abs(lx)<=s.hw+.35&&Math.abs(lz)<=s.hd+.35){
     const h=lerp(s.h0,s.h1,clamp((s.hd-lz)/(2*s.hd),0,1));
@@ -17319,6 +17321,8 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
     return;
    }
    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||inSkip(o))return;
+   if(o.visible===false)return; /* v131: invisible mesh, no hitbox */
+   {let p=o;while(p){if(p.userData&&p.userData.noSolid)return;p=p.parent}}
    const mats=Array.isArray(o.material)?o.material:[o.material];
    let glass=false;
    for(const m of mats){
@@ -17587,10 +17591,13 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  function scan(){scans++;scene.updateMatrixWorld(true);
   const bb=new THREE.Box3(),size=new THREE.Vector3(),cen=new THREE.Vector3();
   scene.traverse(o=>{
-   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||done.has(o))return;done.add(o);
+   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||done.has(o))return;
+   if(o.visible===false)return; /* v131: invisible mesh, no hitbox */
+   {let p=o;while(p){if(p.userData&&p.userData.noSolid)return;p=p.parent}}
+   done.add(o);
    const gt=o.geometry&&o.geometry.type;
    if(!['BoxGeometry','CylinderGeometry'].includes(gt))return;
-   let p=o,skip=false;while(p){if(p===charGroup){skip=true;break}p=p.parent}
+   let p=o,skip=false;while(p){if(p===charGroup||(window.V67&&p===V67.group)){skip=true;break}p=p.parent}
    if(skip)return;
    const mats=Array.isArray(o.material)?o.material:[o.material];
    if(mats.some(m=>m&&m.transparent&&m.opacity<.75))return; /* glass handled by frames */
@@ -17609,7 +17616,7 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
     if(hw<.14||hd<.14)return;}
    if(covered(cen.x,cen.z,hw,hd))return;
    FR.solids.push({x:cen.x,z:cen.z,hw,hd,top:bb.max.y,
-    minY:bb.min.y>2.2?bb.min.y:-1e9,yaw:-e.y,
+    minY:bb.min.y>2.2?bb.min.y:-1e9,yaw:e.y, /* v131: was -e.y, mirrored hitbox */
     r2:(Math.hypot(hw,hd)+2.5)**2,_auto:100});
    added++;
   });
@@ -18082,6 +18089,8 @@ window.__v113={state:()=>window.__v113State?__v113State():{},test:()=>window.__v
    __v87.V87.buildings.doors)||[];
   scene.traverse(o=>{
    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||inSkip(o))return;
+   if(o.visible===false)return; /* v131: invisible mesh, no hitbox */
+   {let p=o;while(p){if(p.userData&&p.userData.noSolid)return;p=p.parent}}
    if(!o.castShadow||!o.geometry)return;
    const mats=Array.isArray(o.material)?o.material:[o.material];
    if(mats.some(m=>m&&m.transparent&&m.opacity<.9))return;
@@ -18090,14 +18099,24 @@ window.__v113={state:()=>window.__v113State?__v113State():{},test:()=>window.__v
    if(size.y<1.3||size.y>9)return;
    if(size.x<.8||size.z<.8||size.x>9||size.z>9)return;
    if(bb.min.y>3.2)return; /* floating/high detail */
-   const hw=size.x/2*.86,hd=size.z/2*.86;
+   /* v131 oriented footprint: local bbox x world scale, real yaw;
+      tilted meshes keep the conservative AABB */
+   let hw=size.x/2*.86,hd=size.z/2*.86,yaw=0;
+   {const e=o.matrixWorld.elements;
+    const sx=Math.hypot(e[0],e[1],e[2]),sy=Math.hypot(e[4],e[5],e[6]),
+          sz=Math.hypot(e[8],e[9],e[10]);
+    if(sy&&e[5]/sy>=.85&&o.geometry.boundingBox!==undefined){
+     o.geometry.computeBoundingBox();const gb=o.geometry.boundingBox;
+     if(gb&&isFinite(gb.min.x)){
+      hw=(gb.max.x-gb.min.x)*sx/2*.86;hd=(gb.max.z-gb.min.z)*sz/2*.86;
+      yaw=Math.atan2(-e[2],e[0]);}}}
    for(const s of FR.solids){
     if(Math.abs(s.x-cen.x)<Math.max(hw,s.hw)*.75&&
        Math.abs(s.z-cen.z)<Math.max(hd,s.hd)*.75)return;}
    for(const d of doors){
     if(d.x!==undefined&&Math.hypot(d.x-cen.x,d.z-cen.z)<3.4)return;}
    FR.solids.push({x:cen.x,z:cen.z,hw,hd,top:bb.max.y,
-    minY:bb.min.y>2.2?bb.min.y:-1e9,yaw:0,
+    minY:bb.min.y>2.2?bb.min.y:-1e9,yaw,
     r2:(Math.hypot(hw,hd)+2.5)**2,_prop:1});
    added++;
   });
@@ -18160,6 +18179,8 @@ window.__v115={state:()=>window.__v115State?__v115State():{},test:()=>window.__v
   const bb=new THREE.Box3(),size=new THREE.Vector3(),cen=new THREE.Vector3();
   scene.traverse(o=>{
    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.geometry)return;
+   if(o.visible===false)return; /* v131: invisible mesh, no hitbox */
+   {let p=o;while(p){if(p.userData&&p.userData.noSolid)return;p=p.parent}}
    const gt=o.geometry.type;
    if(gt!=='BoxGeometry'&&gt!=='CylinderGeometry')return;
    bb.setFromObject(o);if(bb.isEmpty())return;
@@ -18168,11 +18189,19 @@ window.__v115={state:()=>window.__v115State?__v115State():{},test:()=>window.__v
    if(size.y<1.1||size.y>6||size.x<.9||size.z<.9||size.x>14||size.z>14)return;
    if(bb.min.y>20.5)return;
    if(Math.abs(cen.x)<7&&cen.z<1045)return;
-   const hw=size.x/2*.9,hd=size.z/2*.9;
+   let hw=size.x/2*.9,hd=size.z/2*.9,yaw=0; /* v131 oriented footprint */
+   {const e=o.matrixWorld.elements;
+    const sx=Math.hypot(e[0],e[1],e[2]),sy=Math.hypot(e[4],e[5],e[6]),
+          sz=Math.hypot(e[8],e[9],e[10]);
+    if(sy&&e[5]/sy>=.85){
+     o.geometry.computeBoundingBox();const gb=o.geometry.boundingBox;
+     if(gb&&isFinite(gb.min.x)){
+      hw=(gb.max.x-gb.min.x)*sx/2*.9;hd=(gb.max.z-gb.min.z)*sz/2*.9;
+      yaw=Math.atan2(-e[2],e[0]);}}}
    for(const s of FR.solids){
     if(Math.abs(s.x-cen.x)<Math.max(hw,s.hw)*.75&&Math.abs(s.z-cen.z)<Math.max(hd,s.hd)*.75)return;}
    FR.solids.push({x:cen.x,z:cen.z,hw,hd,top:bb.max.y,
-    minY:bb.min.y>20?bb.min.y:-1e9,yaw:0,r2:(Math.hypot(hw,hd)+2.5)**2,_mall:1});
+    minY:bb.min.y>20?bb.min.y:-1e9,yaw,r2:(Math.hypot(hw,hd)+2.5)**2,_mall:1});
    added++;
   });
  }
@@ -18513,6 +18542,60 @@ window.__v129={state:()=>window.__v129State?__v129State():{},test:()=>window.__v
 })();
 
 window.__v130={state:()=>window.__v130State?__v130State():{},test:()=>window.__v130Test?__v130Test():{pass:false}};
+/* ===== v131: plaza/road hitbox triple-check =====
+   District LOD proxy silhouettes no longer become giant invisible
+   solids (tagged noSolid + visibility guards in every auto scan),
+   v100 thin-wall yaw sign fixed, prop/mall solids use oriented
+   footprints. Belt-and-braces: purge any proxy-signature solid
+   (_auto with hw&hd > 24) if one ever slips through a scan, and
+   audit the road network for invisible overlaps. */
+(function v131Hitboxes(){
+ let purged=0,audits=0;
+ const isProxy=s=>s._auto&&s.hw>24&&s.hd>24&&
+  FR_DISTRICTS.some(d=>Math.hypot(s.x-d.cx,s.z-d.cz)<2);
+ function purge(){
+  for(let i=FR.solids.length-1;i>=0;i--){
+   if(isProxy(FR.solids[i])){FR.solids.splice(i,1);purged++}}
+ }
+ function roadAudit(){
+  audits++;purge();
+  const overlap=(s,x,z,y,rad)=>{
+   if(s.top<=y+1.15||y<(s.minY??-1e9))return false;
+   const dx=x-s.x,dz=z-s.z,c=Math.cos(s.yaw||0),sn=Math.sin(s.yaw||0);
+   const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+   const qx=clamp(lx,-s.hw,s.hw),qz=clamp(lz,-s.hd,s.hd);
+   return Math.hypot(lx-qx,lz-qz)<rad;};
+  const scan=pts=>{const found=new Set();
+   for(const [x,z] of pts){const y=frTerrain(x,z);
+    for(const s of FR.solids)if(overlap(s,x,z,y,.85))found.add(s)}
+   return found};
+  const ring=r=>{const p=[];for(let a=0;a<Math.PI*2;a+=1/r)
+   p.push([Math.cos(a)*r,Math.sin(a)*r]);return p};
+  const spokes=[];for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6;
+   for(let r=38;r<=236;r+=1)spokes.push([Math.cos(a)*r,Math.sin(a)*r])}
+  const paths=[];for(const d of FR_DISTRICTS){
+   const c=Math.cos(d.yaw),sn=Math.sin(d.yaw);
+   for(let lz=8;lz<=32;lz+=1)for(const lx of[-3,0,3])
+    paths.push([d.cx+lx*c+lz*sn,d.cz-lx*sn+lz*c])}
+  const proxy=FR.solids.filter(isProxy).length;
+  const ring2hits=[...scan(ring(228))].map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),
+   hw:+s.hw.toFixed(2),hd:+s.hd.toFixed(2),top:+s.top.toFixed(1),
+   f:Object.keys(s).filter(k=>k[0]==='_').join(' ')}));
+  return{proxy,purged,solids:FR.solids.length,ring2hits,
+   roundabout:scan(ring(32.25)).size,
+   ring1:scan(ring(118)).size,ring1in:scan(ring(114.5)).size,
+   ring2:scan(ring(228)).size,
+   spokes:scan(spokes).size,paths:scan(paths).size};
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();[800,5000,14000,30000].forEach(ms=>setTimeout(purge,ms))};
+ window.__v131State=()=>({purged,audits,solids:FR.solids.length,
+  proxySolids:FR.solids.filter(isProxy).length});
+ window.__v131Test=()=>{const a=roadAudit();
+  return{pass:a.proxy===0&&a.roundabout===0&&a.ring1===0,...a}};
+})();
+window.__v131={state:()=>window.__v131State?__v131State():{},test:()=>window.__v131Test?__v131Test():{pass:false}};
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
