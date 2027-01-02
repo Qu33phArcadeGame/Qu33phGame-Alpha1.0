@@ -18064,6 +18064,58 @@ window.__v112Test=()=>{
 })();
 
 window.__v113={state:()=>window.__v113State?__v113State():{},test:()=>window.__v113Test?__v113Test():{pass:true}};
+/* v114 sweep 5/20: model/prop solids. GLB machines, statues and big
+   props were walk-through (auto-solids only covered procedural
+   boxes/cylinders). Scan opaque castShadow meshes of prop size,
+   add a flush solid where none covers the spot; skip player/car/
+   race/NPC/traffic roots and anything near a door front. */
+(function v114Props(){
+ let added=0,scanned=false;
+ function scan(){
+  if(!FR.built)return;
+  scene.updateMatrixWorld(true);
+  const bb=new THREE.Box3(),size=new THREE.Vector3(),cen=new THREE.Vector3();
+  const skip=new Set();
+  try{for(const k in cars)skip.add(cars[k].group);
+   skip.add(charGroup);if(V67.group)skip.add(V67.group);
+   for(const t of traffic)skip.add(t.mesh);
+   for(const id in playerCache){skip.add(playerCache[id].driverGroup);
+    skip.add(playerCache[id].walkerGroup)}
+   for(const n of LIFE.npcs)skip.add(n.wrap);}catch(e){}
+  const inSkip=o=>{let p=o;while(p){if(skip.has(p))return true;p=p.parent}return false};
+  const doors=(window.__v87&&__v87.V87&&__v87.V87.buildings&&
+   __v87.V87.buildings.doors)||[];
+  scene.traverse(o=>{
+   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||inSkip(o))return;
+   if(!o.castShadow||!o.geometry)return;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   if(mats.some(m=>m&&m.transparent&&m.opacity<.9))return;
+   bb.setFromObject(o);if(bb.isEmpty()||!isFinite(bb.min.x))return;
+   bb.getSize(size);bb.getCenter(cen);
+   if(size.y<1.3||size.y>9)return;
+   if(size.x<.8||size.z<.8||size.x>9||size.z>9)return;
+   if(bb.min.y>3.2)return; /* floating/high detail */
+   const hw=size.x/2*.86,hd=size.z/2*.86;
+   for(const s of FR.solids){
+    if(Math.abs(s.x-cen.x)<Math.max(hw,s.hw)*.75&&
+       Math.abs(s.z-cen.z)<Math.max(hd,s.hd)*.75)return;}
+   for(const d of doors){
+    if(d.x!==undefined&&Math.hypot(d.x-cen.x,d.z-cen.z)<3.4)return;}
+   FR.solids.push({x:cen.x,z:cen.z,hw,hd,top:bb.max.y,
+    minY:bb.min.y>2.2?bb.min.y:-1e9,yaw:0,
+    r2:(Math.hypot(hw,hd)+2.5)**2,_prop:1});
+   added++;
+  });
+  scanned=true;
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();setTimeout(scan,2500);setTimeout(scan,9000)};
+ window.__v114State=()=>({added,scanned,solids:FR.solids.length});
+ window.__v114Test=()=>{scan();
+  return{pass:scanned&&FR.solids.length>900,added,solids:FR.solids.length}};
+})();
+
+window.__v114={state:()=>window.__v114State?__v114State():{},test:()=>window.__v114Test?__v114Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
