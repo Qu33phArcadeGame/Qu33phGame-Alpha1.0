@@ -18157,6 +18157,39 @@ window.__v114={state:()=>window.__v114State?__v114State():{},test:()=>window.__v
 })();
 
 window.__v115={state:()=>window.__v115State?__v115State():{},test:()=>window.__v115Test?__v115Test():{pass:true}};
+(function v116Mall(){
+ let added=0;
+ function scan(){
+  if(!FR.built)return;
+  scene.updateMatrixWorld(true);
+  const bb=new THREE.Box3(),size=new THREE.Vector3(),cen=new THREE.Vector3();
+  scene.traverse(o=>{
+   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.geometry)return;
+   const gt=o.geometry.type;
+   if(gt!=='BoxGeometry'&&gt!=='CylinderGeometry')return;
+   bb.setFromObject(o);if(bb.isEmpty())return;
+   bb.getSize(size);bb.getCenter(cen);
+   if(cen.z<1018||cen.z>1210||cen.x<-216||cen.x>132)return;
+   if(size.y<1.1||size.y>6||size.x<.9||size.z<.9||size.x>14||size.z>14)return;
+   if(bb.min.y>20.5)return;
+   if(Math.abs(cen.x)<7&&cen.z<1045)return;
+   const hw=size.x/2*.9,hd=size.z/2*.9;
+   for(const s of FR.solids){
+    if(Math.abs(s.x-cen.x)<Math.max(hw,s.hw)*.75&&Math.abs(s.z-cen.z)<Math.max(hd,s.hd)*.75)return;}
+   FR.solids.push({x:cen.x,z:cen.z,hw,hd,top:bb.max.y,
+    minY:bb.min.y>20?bb.min.y:-1e9,yaw:0,r2:(Math.hypot(hw,hd)+2.5)**2,_mall:1});
+   added++;
+  });
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();setTimeout(scan,3500);setTimeout(scan,10000)};
+ window.__v116State=()=>({added});
+ window.__v116Test=()=>{scan();
+  const blocked=FR.solids.some(s=>s._mall&&Math.abs(s.x)<7&&s.z<1045);
+  return{pass:!blocked,added,entranceClear:!blocked}};
+})();
+
+window.__v116={state:()=>window.__v116State?__v116State():{},test:()=>window.__v116Test?__v116Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
