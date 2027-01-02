@@ -17385,6 +17385,31 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
    chunks:V70.chunks?V70.chunks.length:0})};
 })();
 
+
+/* v97 pass 1/10 textures: colour maps sRGB, data maps linear, sane anisotropy/mips.
+   Lazy rooms/models are rescanned a few times; already-correct textures untouched. */
+(function v97Textures(){
+ const seen=new WeakSet();let fixed=0,scans=0;
+ const pot=n=>n>0&&(n&(n-1))===0;
+ function scan(){
+  scans++;const maxA=Math.min(4,renderer.capabilities.getMaxAnisotropy()||1);
+  scene.traverse(o=>{if(!o.isMesh)return;
+   for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;
+    for(const k of ['map','emissiveMap','normalMap','roughnessMap','metalnessMap','alphaMap','aoMap','bumpMap']){
+     const t=m[k];if(!t||seen.has(t))continue;seen.add(t);let dirty=false;
+     const want=(k==='map'||k==='emissiveMap')?THREE.SRGBColorSpace:THREE.NoColorSpace;
+     if(t.colorSpace!==want){t.colorSpace=want;dirty=true}
+     if(t.anisotropy!==maxA){t.anisotropy=maxA;dirty=true}
+     const im=t.image,w=im&&im.width,h=im&&im.height;
+     if(w&&h&&pot(w)&&pot(h)&&Math.min(w,h)>=64&&!t.generateMipmaps&&t.minFilter===THREE.LinearFilter){
+      t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;dirty=true}
+     if(dirty){t.needsUpdate=true;fixed++}
+    }}});
+ }
+ scan();[2500,7000,15000,30000].forEach(ms=>setTimeout(scan,ms));
+ window.__v97={state:()=>({fixed,scans})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
