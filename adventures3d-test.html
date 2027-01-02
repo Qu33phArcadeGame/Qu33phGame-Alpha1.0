@@ -17195,7 +17195,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
    const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>s.r2)continue;
    const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
    const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
-   if(Math.abs(lx)>s.hw+.35||Math.abs(lz)>s.hd+.35)continue;
+   if(Math.abs(lx)>s.hw+.12||Math.abs(lz)>s.hd+.12)continue;
    if(s._kind==='solid'){
     if(s.top<=refY+1.15&&refY>=(s.minY??-1e9)&&s.top>best)best=s.top;
    }else{
@@ -18433,6 +18433,16 @@ window.__v124={state:()=>window.__v124State?__v124State():{},test:()=>window.__v
 })();
 
 window.__v125={state:()=>window.__v125State?__v125State():{},test:()=>window.__v125Test?__v125Test():{pass:true}};
+window.__v126={state:()=>__v126State(),test:()=>__v126Test()};
+window.__v126State=()=>({solids:FR.solids.length,ramps:FR.ramps.length});
+window.__v126Test=()=>{
+ const s={x:6000,z:6000,hw:3,hd:3,top:25,minY:-1e9,yaw:0,r2:64,_kind:'solid'};
+ FR.solids.push(s);
+ const onEdge=frGroundAt(6003.05,6000,25);
+ const offEdge=frGroundAt(6003.3,6000,25);
+ FR.solids.pop();
+ return{pass:onEdge>=25&&offEdge<25,onEdge,offEdge:+offEdge.toFixed(2)};
+};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
