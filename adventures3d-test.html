@@ -17947,6 +17947,71 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
 window.__v110={state:()=>({fallT:window.__v81?+__v81.V81.fallT.toFixed(3):null,
  boardRotX:window.__v78&&__v78.V78.board?+__v78.V78.board.group.rotation.x.toFixed(3):null,
  anchors:{smok3y:STYLE_ANCHOR.smok3y,eph3:STYLE_ANCHOR.eph3}})};
+/* v111 sweep 2/20: car SMACK impact. Old collision drained speed .45
+   then .6 every frame while touching (grinding = repeated drain, no
+   bounce, no feedback). Now: positional resolve unchanged, speed
+   response from impact velocity into the wall normal: head-on smack
+   bounces back, glancing scrape keeps most speed, effects cooldown. */
+(function v111Smack(){
+ let smacks=0,lastImpact=0,cool=0,lastT=0;
+ const _collide=frCollide;
+ frCollide=function(){
+  const px=FR.x,pz=FR.z,sp=G.speed;
+  _collide();
+  const pushX=FR.x-px,pushZ=FR.z-pz,push=Math.hypot(pushX,pushZ);
+  if(push<.015||FR.walk.on)return;
+  const nx=pushX/push,nz=pushZ/push;
+  const fx=Math.sin(FR.heading),fz=-Math.cos(FR.heading);
+  const impact=-(fx*nx+fz*nz)*sp; /* velocity into the wall */
+  G.speed=sp;lastImpact=+impact.toFixed(1); /* undo old double-drain */
+  if(impact>2.5){
+   const headOn=impact>Math.abs(sp)*.55;
+   G.speed=headOn?-sp*clamp(.16+impact/110,.16,.42):sp*clamp(1-impact/46,.42,.9);
+   G.shake=Math.min(1,G.shake+clamp(impact/38,.12,.85));
+   G.squash=Math.min(1,(G.squash||0)+clamp(impact/60,.1,.6));
+   if(elapsed-cool>.45){
+    cool=elapsed;smacks++;lastImpact=+impact.toFixed(1);
+    burst(px+fx*1.7,FR.y+.7,pz+fz*1.7,0xffc93e);
+    burst(px+fx*1.7,FR.y+.5,pz+fz*1.7,0xff7a3e);
+    if(impact>15)popup('SMACK!','#ffb03a',50,40);
+    try{
+     const AC=window.AudioContext||window.webkitAudioContext;
+     if(AC&&window.__frAudioCtx){const ctx=window.__frAudioCtx;
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(90,ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(42,ctx.currentTime+.16);
+      g.gain.setValueAtTime(clamp(impact/70,.08,.5),ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);
+      o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.22);}
+    }catch(e){}
+   }
+  }else{
+   G.speed=sp*.94; /* scrape along wall: slight scrub, no repeated drain */
+  }
+ };
+ window.__v111State=()=>({smacks,lastImpact});
+ window.__v111Test=()=>{
+  const s=FR.solids.find(q=>q.top>6&&q.hw>2&&q.hd>2&&Math.abs(q.yaw||0)<.05&&Math.hypot(q.x,q.z)<200);
+  if(!s)return{pass:false,why:'no solid'};
+  const save={x:FR.x,z:FR.z,y:FR.y,h:FR.heading,sp:G.speed,walk:FR.walk.on};
+  FR.walk.on=false;
+  /* head-on: south of wall face, heading north (-z is heading 0) */
+  FR.x=s.x;FR.z=s.z+s.hd+1.2;FR.y=frTerrain(s.x,s.z+s.hd+2);FR.heading=0;
+  G.speed=30;const before=smacks;
+  FR.z-=1.6;frCollide();
+  const head={speed:+G.speed.toFixed(1),z:+FR.z.toFixed(2),wallZ:+(s.z+s.hd).toFixed(2),smacks:smacks-before};
+  /* scrape: parallel to wall, touching */
+  FR.x=s.x;FR.z=s.z+s.hd+.8;FR.heading=Math.PI/2;G.speed=24;
+  FR.x+=.4;frCollide();
+  const scrape={speed:+G.speed.toFixed(1)};
+  Object.assign(FR,{x:save.x,z:save.z,y:save.y,heading:save.h});
+  FR.walk.on=save.walk;G.speed=save.sp;
+  return{pass:head.speed<0&&head.speed>-14&&head.z>head.wallZ&&scrape.speed>17,
+   head,scrape};
+ };
+})();
+
+window.__v111={state:()=>window.__v111State?__v111State():{},test:()=>window.__v111Test?__v111Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
