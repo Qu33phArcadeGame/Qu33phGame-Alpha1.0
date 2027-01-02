@@ -17410,6 +17410,26 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v97={state:()=>({fixed,scans})};
 })();
 
+
+/* v98 pass 2/10 transparency: glass sorts/writes correctly, cutout art stops
+   halo-sorting, opaque surfaces always write depth. */
+(function v98Transparency(){
+ let glass=0,cutout=0,opaque=0,scans=0;const seen=new WeakSet();
+ function scan(){scans++;scene.traverse(o=>{if(!o.isMesh)return;
+  for(const m of (Array.isArray(o.material)?o.material:[o.material])){
+   if(!m||seen.has(m))continue;seen.add(m);
+   if(m.transparent&&m.opacity<.88){if(m.depthWrite){m.depthWrite=false;glass++}
+    if(m.side===THREE.FrontSide&&o.geometry&&o.geometry.type==='PlaneGeometry')m.side=THREE.DoubleSide;}
+   else if(m.transparent&&m.map&&m.opacity>=.98){
+    /* marker/sign/leaf cutouts: alpha-test is stable from every angle */
+    m.transparent=false;m.alphaTest=Math.max(m.alphaTest||0,.32);m.depthWrite=true;cutout++;}
+   else if(!m.transparent&&!m.depthWrite){m.depthWrite=true;opaque++}
+   m.needsUpdate=true;
+  }})}
+ scan();[3000,9000,20000].forEach(ms=>setTimeout(scan,ms));
+ window.__v98={state:()=>({glass,cutout,opaque,scans})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
