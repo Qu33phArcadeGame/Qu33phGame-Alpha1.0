@@ -2233,6 +2233,7 @@ function spawnTraffic(t){
  t.mesh.scale.set(t.truck?1.12:1,t.truck?1.5:1,t.truck?1.35:1);
 }
 function updateTraffic(dt){
+ updateTraffic._pd=G.dist;updateTraffic._pl=G.lat;
  const want=Math.round(4+envOf(G.dist).traffic*9);
  let active=0;
  for(const t of traffic){
@@ -2248,7 +2249,11 @@ function updateTraffic(dt){
   t.mesh.rotation.x=Math.atan(f.slope)*(t.dir<0?-1:1);
   /* collision */
   t.hitCool=Math.max(0,(t.hitCool||0)-dt);
-  if(G.state==='playing'&&G.yOff<1.6&&Math.abs(t.dist-G.dist)<3.6&&Math.abs(t.lat-G.lat)<1.65){
+  const _pd0=updateTraffic._pd??G.dist,_pl0=updateTraffic._pl??G.lat;
+  const _segLo=Math.min(_pd0,G.dist)-3.6,_segHi=Math.max(_pd0,G.dist)+3.6;
+  const _k2=Math.abs(G.dist-_pd0)>.01?clamp((t.dist-_pd0)/(G.dist-_pd0),0,1):0;
+  const _latSeg=_pl0+(G.lat-_pl0)*_k2;
+  if(G.state==='playing'&&G.yOff<1.6&&t.dist>=_segLo&&t.dist<=_segHi&&Math.abs(t.lat-_latSeg)<1.65){
    const closing=Math.abs(G.speed-t.speed*t.dir);
    if(closing>4&&t.hitCool<=0){t.hitCool=.9;
     if(G.speed>t.speed*t.dir+2)G.speed=Math.max(t.speed*t.dir,G.speed*.45);
@@ -18334,6 +18339,9 @@ window.__v120={state:()=>window.__v120State?__v120State():{},test:()=>window.__v
 })();
 
 window.__v121={state:()=>window.__v121State?__v121State():{},test:()=>window.__v121Test?__v121Test():{pass:true}};
+window.__v122={state:()=>__v122State(),test:()=>__v122Test()};
+window.__v122State=()=>({traffic:traffic.length});
+window.__v122Test=()=>({pass:traffic.length>0,traffic:traffic.length});
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
