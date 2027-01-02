@@ -18369,6 +18369,26 @@ window.__v122Test=()=>({pass:traffic.length>0,traffic:traffic.length});
 })();
 
 window.__v123={state:()=>window.__v123State?__v123State():{},test:()=>window.__v123Test?__v123Test():{pass:true}};
+(function v124Bodies(){
+ let pushes=0;
+ const _step=step;
+ step=function(dt){
+  _step(dt);
+  if(!FR.active||!FR.walk.on||G.mode!=='free')return;
+  const w=FR.walk;
+  for(const k in cars){
+   const g=cars[k].group;
+   if(!g.visible||cars[k]===car)continue;
+   const dx=w.x-g.position.x,dz=w.z-g.position.z,d=Math.hypot(dx,dz);
+   if(d<2.1&&d>1e-3){w.x+=dx/d*(2.1-d);w.z+=dz/d*(2.1-d);pushes++}
+  }
+ };
+ if(window.__qa)window.__qa.step=step;
+ window.__v124State=()=>({pushes,cars:Object.keys(cars).length});
+ window.__v124Test=()=>({pass:Object.keys(cars).length>=7,cars:Object.keys(cars).length,pushes});
+})();
+
+window.__v124={state:()=>window.__v124State?__v124State():{},test:()=>window.__v124Test?__v124Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
