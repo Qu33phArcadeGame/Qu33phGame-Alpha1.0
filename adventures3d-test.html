@@ -18389,6 +18389,50 @@ window.__v123={state:()=>window.__v123State?__v123State():{},test:()=>window.__v
 })();
 
 window.__v124={state:()=>window.__v124State?__v124State():{},test:()=>window.__v124Test?__v124Test():{pass:true}};
+(function v125Cam(){
+ let pulls=0;
+ function insideSolid(x,y,z){
+  for(const s of FR.solids){
+   if(s.top<y+.2||y<(s.minY??-1e9))continue;
+   const dx=x-s.x,dz=z-s.z;
+   if(dx*dx+dz*dz>s.r2)continue;
+   const c=Math.cos(s.yaw||0),sn=Math.sin(s.yaw||0);
+   const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+   if(Math.abs(lx)<s.hw+.25&&Math.abs(lz)<s.hd+.25)return true;
+  }
+  return false;
+ }
+ const _step=step;
+ step=function(dt){
+  _step(dt);
+  if(!FR.active||G.mode!=='free')return;
+  const cp=camera.position;
+  if(!insideSolid(cp.x,cp.y,cp.z))return;
+  const px=FR.walk.on?FR.walk.x:FR.x,pz=FR.walk.on?FR.walk.z:FR.z;
+  const py=(FR.walk.on?FR.walk.y:FR.y)+1.6;
+  for(let t=.85;t>=.15;t-=.1){
+   const x=px+(cp.x-px)*t,y=py+(cp.y-py)*t,z=pz+(cp.z-pz)*t;
+   if(!insideSolid(x,y,z)){cp.set(x,y,z);camPos.copy(cp);pulls++;return}
+  }
+  cp.set(px,py+2.2,pz);camPos.copy(cp);pulls++;
+ };
+ if(window.__qa)window.__qa.step=step;
+ window.__v125State=()=>({pulls});
+ window.__v125Test=()=>{
+  const s=FR.solids.find(q=>q.top>8&&q.hw>3);
+  if(!s)return{pass:false,why:'no solid'};
+  const save={x:FR.x,z:FR.z,y:FR.y,walk:FR.walk.on,cx:camera.position.x,cy:camera.position.y,cz:camera.position.z};
+  FR.walk.on=false;FR.x=s.x+s.hw+8;FR.z=s.z;FR.y=frTerrain(FR.x,FR.z);
+  camera.position.set(s.x,Math.min(s.top-1,FR.y+3),s.z);
+  step(1/60);
+  const out=insideSolid(camera.position.x,camera.position.y,camera.position.z);
+  Object.assign(FR,{x:save.x,z:save.z,y:save.y});FR.walk.on=save.walk;
+  camera.position.set(save.cx,save.cy,save.cz);camPos.copy(camera.position);
+  return{pass:!out,pulls,cameraInside:out};
+ };
+})();
+
+window.__v125={state:()=>window.__v125State?__v125State():{},test:()=>window.__v125Test?__v125Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
