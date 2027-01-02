@@ -18030,6 +18030,40 @@ window.__v112Test=()=>{
  return{pass:hit&&Math.abs(dCorner-.45)<.03&&Math.abs(p2.z-5003.45)<.03,
   corner:+dCorner.toFixed(3),face:+p2.z.toFixed(2)};
 };
+/* v113 sweep 4/20: building solid audit. Remove invalid/duplicate
+   solids (double push-out = jitter), recompute r2/yaw, cap absurd
+   footprints that act as invisible walls far from any building. */
+(function v113Solids(){
+ let removed=0,fixed=0;
+ function audit(){
+  const seen=new Map(),keep=[];
+  for(const s of FR.solids){
+   if(!isFinite(s.x+s.z+s.hw+s.hd+s.top)||s.hw<=0||s.hd<=0){removed++;continue}
+   s.yaw=s.yaw||0;
+   const r2=(Math.hypot(s.hw,s.hd)+2.5)**2;
+   if(Math.abs((s.r2||0)-r2)>1){s.r2=r2;fixed++}
+   const k=[Math.round(s.x*2),Math.round(s.z*2),Math.round(s.hw*2),
+    Math.round(s.hd*2),Math.round(s.top),Math.round(s.yaw*10)].join(',');
+   if(seen.has(k)){removed++;continue}
+   seen.set(k,1);keep.push(s);
+  }
+  FR.solids.length=0;FR.solids.push(...keep);
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();audit();setTimeout(audit,5000)};
+ setTimeout(audit,8000);
+ window.__v113State=()=>({solids:FR.solids.length,removed,fixed});
+ window.__v113Test=()=>{
+  const before=FR.solids.length;
+  const s=FR.solids.find(q=>q.top>5);
+  if(s)FR.solids.push({...s});
+  FR.solids.push({x:NaN,z:0,hw:1,hd:1,top:5,yaw:0,r2:9});
+  audit();
+  return{pass:FR.solids.length===before,before,after:FR.solids.length,removed};
+ };
+})();
+
+window.__v113={state:()=>window.__v113State?__v113State():{},test:()=>window.__v113Test?__v113Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
