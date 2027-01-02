@@ -18482,6 +18482,35 @@ window.__v127Test=()=>{
 })();
 
 window.__v128={state:()=>window.__v128State?__v128State():{},test:()=>window.__v128Test?__v128Test():{pass:true}};
+(function v129Final(){
+ let audits=0;
+ function audit(){
+  audits++;
+  for(let i=FR.solids.length-1;i>=0;i--){
+   const s=FR.solids[i];
+   if(!isFinite(s.x+s.z+s.hw+s.hd+s.top)||s.hw<=0||s.hd<=0)FR.solids.splice(i,1);
+  }
+  if(renderer.getPixelRatio()>1.5)renderer.setPixelRatio(1.5);
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();audit();setTimeout(audit,8000)};
+ setTimeout(audit,10000);
+ window.__v129State=()=>({audits,solids:FR.solids.length,ramps:FR.ramps.length,
+  npcs:LIFE.npcs.length,pixelRatio:+renderer.getPixelRatio().toFixed(2),
+  sweeps:{smack:window.__v111State?__v111State():null,
+   raceCars:window.__v120State?__v120State():null,
+   skateCpu:window.__v121State?__v121State():null,
+   cam:window.__v125State?__v125State():null}});
+ window.__v129Test=()=>{
+  audit();
+  const bad=FR.solids.filter(s=>!isFinite(s.x+s.z+s.hw+s.hd+s.top)).length;
+  return{pass:bad===0&&FR.solids.length>900&&renderer.getPixelRatio()<=1.5,
+   bad,solids:FR.solids.length,ramps:FR.ramps.length,
+   pixelRatio:+renderer.getPixelRatio().toFixed(2),audits};
+ };
+})();
+
+window.__v129={state:()=>window.__v129State?__v129State():{},test:()=>window.__v129Test?__v129Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
