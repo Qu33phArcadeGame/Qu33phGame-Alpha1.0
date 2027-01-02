@@ -17580,6 +17580,56 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v103={state:()=>({shared,trimmed,scans,geoms:renderer.info.memory.geometries})};
 })();
 
+
+/* v104 pass 8/10 mode hygiene: each mode shows only its set pieces; crowd stays
+   visible with LOD in races, river/pipe/stadium never bleed across modes. */
+(function v104Modes(){
+ let fixes=0,frame=0;const _step=step;
+ /* crowd LOD pairing: hats/ears were shuffled independently of bodies,
+    so thinning left floating hats. Reorder hat/ear instances to match
+    nearest body/head instance; count-thinning then removes whole people. */
+ try{
+  const m4=new THREE.Matrix4(),v=new THREE.Vector3(),v2=new THREE.Vector3();
+  const pos=(im,i,out)=>{im.getMatrixAt(i,m4);return out.setFromMatrixPosition(m4)};
+  for(const c of V70.chunks||[]){
+   const crowd=(c.g.userData.crowd||[]).map(e=>e.im);
+   if(crowd.length<4)continue;
+   const [body,head,hat,ear]=crowd;
+   const reorder=(im,ref,yOff)=>{
+    if(!im||!ref||im.userData.v104paired)return;im.userData.v104paired=1;
+    const n=Math.min(im.count,ref.count),used=new Set(),order=[];
+    const mats=[];for(let i=0;i<im.count;i++){const mm=new THREE.Matrix4();im.getMatrixAt(i,mm);mats.push(mm)}
+    for(let i=0;i<n;i++){pos(ref,i,v);let best=-1,bd=1e18;
+     for(let j=0;j<im.count;j++){if(used.has(j))continue;pos(im,j,v2);
+      const d=(v.x-v2.x)**2+(v.z-v2.z)**2+((v.y+yOff)-v2.y)**2*.25;
+      if(d<bd){bd=d;best=j}}
+     used.add(best);order.push(best)}
+    for(let j=0;j<im.count;j++)if(!used.has(j))order.push(j);
+    order.forEach((src,dst)=>im.setMatrixAt(dst,mats[src]));
+    im.instanceMatrix.needsUpdate=true;
+   };
+   reorder(hat,body,.85);reorder(ear,head,.25);
+  }
+ }catch(e){}
+
+ step=function(dt){_step(dt);if(++frame%20)return;
+  try{
+   const m=G.mode;
+   if(V72.river){const want=m!=='skate';if(V72.river.visible!==want){V72.river.visible=want;fixes++}}
+   if(V78.pipe){const want=m==='skate';if(V78.pipe.visible!==want){V78.pipe.visible=want;fixes++}}
+   if(V67.group){const want=m==='race'||m==='free';if(V67.group.visible!==want){V67.group.visible=want;fixes++}}
+   if(V70.stadium&&(m==='race'||m==='skate')&&!V70.stadium.visible){
+    V70.stadium.visible=true;fixes++}
+   if((m==='race'||m==='skate')&&window.__crowdLOD){
+    const intro=(V67.race&&V67.race.intro>0)||(V78.skate&&V78.skate.intro>0&&V78.skate.introT<=4.4);
+    const f=intro?.45:1;if(window.__v104Frac!==f){window.__v104Frac=f;window.__crowdLOD(f)} /* optimized, never removed */
+   }
+  }catch(e){}
+ };
+ if(window.__qa)window.__qa.step=step;
+ window.__v104={state:()=>({fixes,mode:G.mode})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
