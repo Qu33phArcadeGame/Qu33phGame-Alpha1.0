@@ -17214,10 +17214,15 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
     if(dx*dx+dz*dz>s.r2+rad*rad+4)continue;
     const c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
     let lx=dx*c-dz*sn,lz=dx*sn+dz*c;
-    const px=s.hw+rad-Math.abs(lx),pz=s.hd+rad-Math.abs(lz);
-    if(px<=0||pz<=0)continue;
-    if(px<pz)lx=Math.sign(lx||1)*(s.hw+rad);
-    else lz=Math.sign(lz||1)*(s.hd+rad);
+    /* v112 closest point on the box; push along the true normal */
+    const qx=clamp(lx,-s.hw,s.hw),qz=clamp(lz,-s.hd,s.hd);
+    let ox=lx-qx,oz=lz-qz;const od=Math.hypot(ox,oz);
+    if(od>=rad)continue;
+    if(od<1e-4){ /* centre inside box: exit via shallowest face */
+     const px=s.hw+rad-Math.abs(lx),pz=s.hd+rad-Math.abs(lz);
+     if(px<pz)lx=Math.sign(lx||1)*(s.hw+rad);
+     else lz=Math.sign(lz||1)*(s.hd+rad);
+    }else{lx=qx+ox/od*rad;lz=qz+oz/od*rad;}
     p.x=s.x+lx*c+lz*sn;p.z=s.z-lx*sn+lz*c;
     any=true;hit=true;
    }
@@ -18012,6 +18017,19 @@ window.__v110={state:()=>({fallT:window.__v81?+__v81.V81.fallT.toFixed(3):null,
 })();
 
 window.__v111={state:()=>window.__v111State?__v111State():{},test:()=>window.__v111Test?__v111Test():{pass:true}};
+window.__v112={state:()=>__v112State(),test:()=>__v112Test()};
+window.__v112State=()=>({solids:FR.solids.length});
+window.__v112Test=()=>{
+ const s={x:5000,z:5000,hw:3,hd:3,top:9,minY:-1e9,yaw:0,r2:64};
+ FR.solids.push(s);
+ const p={x:5003.3,z:5003.3,y:0};
+ const hit=window.__v94.resolve(p,.45);
+ const dCorner=Math.hypot(p.x-5003,p.z-5003);
+ const p2={x:5000,z:5003.2,y:0};window.__v94.resolve(p2,.45);
+ FR.solids.pop();
+ return{pass:hit&&Math.abs(dCorner-.45)<.03&&Math.abs(p2.z-5003.45)<.03,
+  corner:+dCorner.toFixed(3),face:+p2.z.toFixed(2)};
+};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
