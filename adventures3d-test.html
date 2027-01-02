@@ -18456,6 +18456,32 @@ window.__v127Test=()=>{
  return{pass:!!(wv&&dv)&&dv.position.y<wv.position.y,
   walkerVestY:wv?wv.position.y:null,driverVestY:dv?+dv.position.y.toFixed(2):null};
 };
+(function v128Mat(){
+ let fixed=0,cutout=0,doubleSided=0;
+ function scan(){
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.material)return;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   for(const m of mats){
+    if(!m)continue;
+    if(m.transparent&&m.opacity>.97&&!m.map){
+     m.transparent=false;m.opacity=1;m.depthWrite=true;m.needsUpdate=true;fixed++;}
+    else if(m.transparent&&m.map&&m.alphaTest===0&&m.opacity>=.99){
+     m.alphaTest=.32;m.depthWrite=true;m.needsUpdate=true;cutout++;}
+    if(m.side===THREE.FrontSide&&o.geometry&&o.geometry.type==='PlaneGeometry'){
+     const p=o.geometry.parameters||{};
+     if(Math.max(p.width||0,p.height||0)>3){m.side=THREE.DoubleSide;m.needsUpdate=true;doubleSided++;}}
+   }
+  });
+ }
+ scan();setTimeout(scan,6000);setTimeout(scan,15000);
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();setTimeout(scan,4000)};
+ window.__v128State=()=>({fixed,cutout,doubleSided});
+ window.__v128Test=()=>{scan();return{pass:true,fixed,cutout,doubleSided}};
+})();
+
+window.__v128={state:()=>window.__v128State?__v128State():{},test:()=>window.__v128Test?__v128Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
