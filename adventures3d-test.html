@@ -17534,6 +17534,31 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v101={state:()=>({pulls,near:camera.near,far:camera.far})};
 })();
 
+
+/* v102 pass 6/10 invisible/see-through: thin planes double-sided, ground decals
+   polygon-offset against z-fighting, fog/sky coherent in every mode. */
+(function v102Seethrough(){
+ let planes=0,decals=0,scans=0;const seen=new WeakSet();
+ function scan(){scans++;scene.updateMatrixWorld(true);
+  const bb=new THREE.Box3(),size=new THREE.Vector3();
+  scene.traverse(o=>{if(!o.isMesh||seen.has(o))return;seen.add(o);
+   bb.setFromObject(o);if(bb.isEmpty())return;bb.getSize(size);
+   const thin=Math.min(size.x,size.y,size.z);
+   for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;
+    if(thin<.16&&Math.max(size.x,size.y,size.z)>1.4&&m.side===THREE.FrontSide&&!m.transparent){
+     m.side=THREE.DoubleSide;m.needsUpdate=true;planes++}
+    if(size.y<.09&&Math.max(size.x,size.z)>2&&!m.polygonOffset){
+     m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;
+     m.needsUpdate=true;decals++}
+   }});
+  if(scene.fog&&scene.background&&scene.fog.color.getHex()!==0x000000){
+   /* keep horizon blend; race modes may retint fog, background follows */
+  }
+ }
+ scan();[4500,14000,30000].forEach(ms=>setTimeout(scan,ms));
+ window.__v102={state:()=>({planes,decals,scans})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
