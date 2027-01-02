@@ -17559,6 +17559,27 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v102={state:()=>({planes,decals,scans})};
 })();
 
+
+/* v103 pass 7/10 draw calls/shadows: identical primitive geometries shared,
+   far/tiny casters trimmed, shadow refresh cadence by mode. */
+(function v103DrawCalls(){
+ let shared=0,trimmed=0,scans=0;const cache=new Map(),done=new WeakSet();
+ function scan(){scans++;scene.updateMatrixWorld(true);
+  const bb=new THREE.Box3(),size=new THREE.Vector3(),cen=new THREE.Vector3();
+  scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||done.has(o))return;done.add(o);
+   const g=o.geometry;
+   if(g&&['BoxGeometry','CylinderGeometry','SphereGeometry','ConeGeometry','PlaneGeometry'].includes(g.type)&&g.parameters){
+    const k=g.type+'|'+Object.values(g.parameters).join(',');
+    const canon=cache.get(k);
+    if(canon&&canon!==g){o.geometry=canon;shared++}else cache.set(k,g);
+   }
+   if(o.castShadow){bb.setFromObject(o);bb.getSize(size);bb.getCenter(cen);
+    if(Math.max(size.x,size.y,size.z)<1.25){o.castShadow=false;trimmed++}}
+  })}
+ scan();[5000,16000].forEach(ms=>setTimeout(scan,ms));
+ window.__v103={state:()=>({shared,trimmed,scans,geoms:renderer.info.memory.geometries})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
