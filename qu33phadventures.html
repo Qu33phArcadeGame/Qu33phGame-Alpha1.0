@@ -17430,6 +17430,31 @@ window.__v95={state:()=>({...state,prCapped,crowdHidden,
  window.__v98={state:()=>({glass,cutout,opaque,scans})};
 })();
 
+
+/* v99 pass 3/10 model bounds/culling: valid bounds for skinned/instanced/GLB
+   meshes, culling on except sky/player-critical roots, no edge popping. */
+(function v99Bounds(){
+ let culled=0,bounds=0,scans=0;const done=new WeakSet();
+ function scan(){scans++;scene.updateMatrixWorld(true);scene.traverse(o=>{
+  if(!o.isMesh||done.has(o))return;done.add(o);
+  if(o.isInstancedMesh){o.frustumCulled=false;return} /* dynamic pools rewrite instances; stale sphere vanishes scenery */
+  const g=o.geometry;if(!g)return;
+  try{
+   if(o.isInstancedMesh&&o.computeBoundingSphere){o.computeBoundingSphere();bounds++}
+   if(!g.boundingSphere)g.computeBoundingSphere();
+   if(g.boundingSphere&&(!isFinite(g.boundingSphere.radius)||g.boundingSphere.radius<=0)){
+    g.boundingSphere.center.set(0,0,0);g.boundingSphere.radius=2;bounds++}
+   else if(o.isSkinnedMesh&&g.boundingSphere&&!g.userData.v99){
+    g.userData.v99=1;g.boundingSphere.radius*=1.8;bounds++}
+  }catch(e){}
+  let p=o,critical=false;
+  while(p){if(p===charGroup||p.name==='sky'){critical=true;break}p=p.parent}
+  if(!critical&&!o.frustumCulled){o.frustumCulled=true;culled++}
+ })}
+ scan();[3500,10000,22000].forEach(ms=>setTimeout(scan,ms));
+ window.__v99={state:()=>({culled,bounds,scans})};
+})();
+
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
