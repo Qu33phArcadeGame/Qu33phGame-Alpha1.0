@@ -1253,6 +1253,7 @@ renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;
 $('gl').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xa8d4f0,60,340);
+scene.background=new THREE.Color(0x8ec9ee); /* v96: intro orbit past terrain edge showed black clear colour */
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.35,860);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -1291,6 +1292,7 @@ const skyTex=canvasTex(16,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h)
  g.fillStyle=gr;g.fillRect(0,0,w,h)});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(760,20,14),
  new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));
+sky.frustumCulled=false;sky.renderOrder=-10; /* v96: dome centred on camera, never culled/sorted out */
 scene.add(sky);
 const hills=new THREE.Group();
 {const hm=new THREE.MeshLambertMaterial({color:0x6f9e7e,fog:false});
@@ -12079,34 +12081,57 @@ function v70StadiumBuild(){
  };
  const boxGeo=new THREE.BoxGeometry(1,1,1);
  const benchMat=new THREE.MeshStandardMaterial({roughness:.6});
- const bodyGeo=new THREE.CylinderGeometry(.3,.42,.95,9);
- const headGeo=new THREE.SphereGeometry(.34,10,8);
- const hatGeo=new THREE.CylinderGeometry(.15,.17,.58,9);
- const earGeo=new THREE.ConeGeometry(.13,.3,6);
- const crowdMat=new THREE.MeshStandardMaterial({roughness:.55});
+ const bodyGeo=new THREE.CylinderGeometry(.3,.42,.95,6); /* v96 LOD */
+ const headGeo=new THREE.SphereGeometry(.34,6,5);
+ const hatGeo=new THREE.CylinderGeometry(.15,.17,.58,6);
+ const earGeo=new THREE.ConeGeometry(.13,.3,4);
+ const crowdMat=new THREE.MeshLambertMaterial({});
  chunkData.forEach((ch,ci)=>{
   const cg=new THREE.Group();cg.name='stadiumChunk'+ci;g.add(cg);
+  const shuf=(a,b)=>{const r=rng(96000+ci*131+a.length);
+   for(let i=a.length-1;i>0;i--){const j=(r()*(i+1))|0;
+    [a[i],a[j]]=[a[j],a[i]];if(b)[b[i],b[j]]=[b[j],b[i]]}};
+  shuf(ch.body,ch.head);shuf(ch.hat);shuf(ch.ear); /* v96 uniform thinning */
   make(cg,boxGeo,benchMat,ch.bench);
   make(cg,boxGeo,new THREE.MeshStandardMaterial({roughness:.8}),ch.fascia);
   make(cg,boxGeo,new THREE.MeshStandardMaterial({roughness:.4,
    emissive:0x222222}),ch.rail);
   make(cg,boxGeo,new THREE.MeshStandardMaterial({roughness:.85}),ch.support);
-  make(cg,bodyGeo,crowdMat,ch.body);
-  make(cg,headGeo,crowdMat,ch.head);
-  make(cg,hatGeo,crowdMat,ch.hat);
-  make(cg,earGeo,crowdMat,ch.ear);
+  cg.userData.crowd=[make(cg,bodyGeo,crowdMat,ch.body),
+   make(cg,headGeo,crowdMat,ch.head),make(cg,hatGeo,crowdMat,ch.hat),
+   make(cg,earGeo,crowdMat,ch.ear)].filter(Boolean)
+   .map(im=>({im,full:im.count}));
+  cg.userData.lodFrac=1;
   V70.chunks.push({g:cg,x:ch.n?ch.x/ch.n:0,z:ch.n?ch.z/ch.n:0});
  });
 }
+let crowdIntroFrac=1; /* v96: 1 race, .45 intro orbit - thinned, never hidden */
+function crowdApplyLOD(){
+ for(const c of V70.chunks){
+  const f=Math.min(c.g.userData.lodFrac??1,crowdIntroFrac);
+  for(const e of c.g.userData.crowd||[])
+   e.im.count=Math.max(1,Math.round(e.full*f));
+ }
+}
+window.__crowdLOD=f=>{crowdIntroFrac=f;crowdApplyLOD();
+ return{frac:f,shown:V70.chunks.reduce((a,c)=>a+(c.g.userData.crowd||[])
+  .reduce((x,e)=>x+e.im.count,0),0),
+  full:V70.chunks.reduce((a,c)=>a+(c.g.userData.crowd||[])
+  .reduce((x,e)=>x+e.full,0),0)}};
 function v70StadiumCull(){
  if(!V70.stadium||!V70.stadium.visible)return;
- const px=FR.x,pz=FR.z;
- const hx=Math.sin(FR.heading),hz=-Math.cos(FR.heading);
+ let px=FR.x,pz=FR.z;
+ let hx=Math.sin(FR.heading),hz=-Math.cos(FR.heading);
+ if(crowdIntroFrac<1){px=camera.position.x;pz=camera.position.z;
+  const d=new THREE.Vector3();camera.getWorldDirection(d);
+  const l=Math.hypot(d.x,d.z)||1;hx=d.x/l;hz=d.z/l;} /* v96 intro cull from camera */
  for(const c of V70.chunks){
   const dx=c.x-px,dz=c.z-pz,d=Math.hypot(dx,dz);
   const dot=d?(dx*hx+dz*hz)/d:1;
   c.g.visible=d<260||(d<680&&dot>-.25);
+  c.g.userData.lodFrac=d<300?1:d<680?.55:.35; /* v96 far stands thinner */
  }
+ crowdApplyLOD();
 }
 const _v70RaceBuild=raceBuild;
 raceBuild=function(){
@@ -13555,15 +13580,15 @@ function v78BuildPipe(){
  const lats=[-10.5,-9,-7.2,-5.4,-3.8,-2.8,-1.4,0,1.4,2.8,3.8,5.4,7.2,9,10.5];
  const N=V67.pts.length,step=2,rows=Math.floor(N/step);
  const pos=[],col=[],uvs=[],idx=[];
- const cCenter=new THREE.Color(0xffffff),cLow=new THREE.Color(0xf5e6cf),
-  cHigh=new THREE.Color(0xdcbc94),cEdge=new THREE.Color(0xb0895c),
+ const cCenter=new THREE.Color(0xf7ead2),cLow=new THREE.Color(0xe8d3ae),
+  cHigh=new THREE.Color(0xd9ba8a),cEdge=new THREE.Color(0xb0895c), /* v96 darker worn wood */
   tmp=new THREE.Color();
  for(let r=0;r<=rows;r++){
   const s=(r%rows)/rows*V67.len;
   for(const lat of lats){
    const p=racePosAt(s,lat);
    pos.push(p.x,p.y+v78PipeY(lat)-.12,p.z);
-   uvs.push(s/18,(lat+V78_PIPE_W)/(2*V78_PIPE_W));
+   uvs.push((lat+V78_PIPE_W)/(2*V78_PIPE_W),s/24); /* v96 plank grain visible from orbit */
    const a=Math.abs(lat);
    if(a<=2.8)tmp.copy(cCenter); /* worn centre sweet spot */
    else if(a>=9.5)tmp.copy(cEdge);
@@ -13587,7 +13612,7 @@ function v78BuildPipe(){
   const wr=rng(79001);
   for(let plank=0;plank<8;plank++){
    const y0=plank*64;
-   gg.fillStyle=['#c9975f','#b57f47','#cfa06a','#ab7742'][plank%4];
+   gg.fillStyle=['#a97a44','#8a5f30','#b98a52','#7d5527'][plank%4]; /* v96 contrast */
    gg.fillRect(0,y0,w,64);
    for(let i=0;i<46;i++){ /* long grain streaks */
     gg.strokeStyle='rgba('+(70+wr()*60|0)+','+(42+wr()*34|0)+',18,'+
@@ -13600,13 +13625,13 @@ function v78BuildPipe(){
     const kx=wr()*w,ky=y0+12+wr()*40;
     gg.strokeStyle='rgba(74,44,18,.35)';gg.lineWidth=1.4;
     gg.beginPath();gg.ellipse(kx,ky,4+wr()*5,2+wr()*2,0,0,7);gg.stroke();}
-   gg.fillStyle='rgba(46,26,10,.55)';gg.fillRect(0,y0,w,2); /* seam */
+   gg.fillStyle='rgba(40,22,8,.85)';gg.fillRect(0,y0,w,6); /* v96 seam */
    gg.fillStyle='rgba(255,220,170,.20)';gg.fillRect(0,y0+3,w,2);}
  });
  woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;
- const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
-  map:woodTex,vertexColors:true,roughness:.22,metalness:.02,
-  side:THREE.DoubleSide}));
+ woodTex.generateMipmaps=false;woodTex.minFilter=THREE.LinearFilter; /* v96 mip blur erased planks */
+ const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({
+  map:woodTex,vertexColors:true,side:THREE.DoubleSide})); /* v96 Standard .22 mirrored sky = blue strip; Lambert = brown wood */
  mesh.receiveShadow=true;g.add(mesh);
  /* no coping/ledge: fly straight off the lip */
  /* sparse rails in the middle */
@@ -13728,7 +13753,9 @@ function v78SkateStart(){
  $('endOverlay').classList.add('hidden');
  $('frHud').classList.remove('hidden');
  if(V67.group)V67.group.visible=false; /* road out, halfpipe in */
+ if(V72.river)V72.river.visible=false; /* v96 blue river ribbon sliced across pipe intro */
  V78.pipe.visible=true;
+ if(V70.stadium){V70.stadium.visible=true;v70StadiumCull();} /* v96 crowd stands in skate */
  if(V72.fans)V72.fans.visible=true;
  if(typeof v70Clear==='function')v70Clear();
  /* player skater + board */
@@ -13752,7 +13779,8 @@ function v78SkateStart(){
   lat:0,latVel:0,speed:0,airY:0,vy:0,grounded:true,grind:null,
   boost:0,finished:false,sweetT:0};
  camera.far=4200;camera.updateProjectionMatrix();
- scene.fog.far=3200;scene.fog.near=200;
+ scene.fog.far=2400;scene.fog.near=350; /* v96 less white wash over pipe */
+ scene.fog.color.set(0xa8d4f0);sky.material.color.set(0xffffff);
  $('raceResults').style.display='none';
  v78SkateHud();
 }
@@ -13838,6 +13866,7 @@ function v78SkateCleanup(){
  V78.skate=null;
  document.body.classList.remove('skaterace','race');
  if(V78.pipe)V78.pipe.visible=false;
+ if(V72.river)V72.river.visible=true; /* v96 river back for QU33PHCAR/world */
  if(V67.group)V67.group.visible=true;
  if(V78.board)V78.board.group.visible=false;
  for(const c of V78.cpus)c.sk.group.visible=false;
@@ -13862,17 +13891,26 @@ function v78SkateStep(dt){
   v78PlaceSkater(V78.board,r.progress,r.lat,0,0);
   for(const c of V78.cpus)v78PlaceSkater(c.sk,c.s,c.lat,0,0);
   const u=clamp(r.introT/5.2,0,1),sm=t=>t*t*(3-2*t);
-  const a=lerp(-2.55,-.55,sm(Math.min(1,u/.66)));
-  const orb=new THREE.Vector3(Math.sin(a)*540,
-   lerp(660,270,sm(Math.min(1,u/.66))),365+Math.cos(a)*1010);
+  /* v96: was 660 high on a 540x1010 ellipse (car-race framing) - in
+     portrait the pipe was a thin diagonal strip under black sky.
+     Lower, closer, tighter sweep so the brown loop fills the frame. */
   const p=racePosAt(r.progress,0);
   const fx=Math.sin(p.yaw),fz=-Math.cos(p.yaw);
+  /* orbit the start straight: pipe + stands + skaters fill frame,
+     whole-world orbit was empty terrain in portrait */
+  const t=lerp(-1.05,.25,sm(Math.min(1,u/.72)));
+  const R=lerp(125,68,sm(Math.min(1,u/.72)));
+  const orb=new THREE.Vector3(
+   p.x-fx*Math.cos(t)*R+fz*Math.sin(t)*R,
+   p.y+lerp(58,30,sm(Math.min(1,u/.72))),
+   p.z-fz*Math.cos(t)*R-fx*Math.sin(t)*R);
   const behind=new THREE.Vector3(p.x-fx*13,p.y+6,p.z-fz*13);
-  const blend=sm(clamp((u-.62)/.38,0,1));
+  const blend=sm(clamp((u-.6)/.4,0,1));
   camera.position.copy(orb).lerp(behind,blend);
-  const look=new THREE.Vector3(0,8,365)
+  const look=new THREE.Vector3(p.x+fx*34,p.y+2,p.z+fz*34)
    .lerp(new THREE.Vector3(p.x+fx*16,p.y+1.6,p.z+fz*16),blend);
   camera.lookAt(look);sky.position.copy(camera.position);
+  camera.fov=lerp(58,64,blend);camera.updateProjectionMatrix();
   camPos.copy(camera.position);camLook.copy(look);
   for(const fn of FR.anims)fn(elapsed);
   updateParticles(dt);v78SkateMap();
@@ -17101,17 +17139,13 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
   try{
    const intro=!!(V67.race&&V67.race.intro>0);
    if(V72.fans){
-    V72.fans.visible=!!V67.race&&!intro;
-    if(V67.race&&!intro)for(const f of V72.fanList||[]){
-     if(f.wrap)f.wrap.visible=Math.hypot(f.x-FR.x,f.z-FR.z)<150;
+    V72.fans.visible=!!V67.race; /* v96 fans visible intro too, near LOD */
+    if(V67.race)for(const f of V72.fanList||[]){
+     if(f.wrap)f.wrap.visible=Math.hypot(f.x-FR.x,f.z-FR.z)<(intro?340:150);
     }
    }
-   if(V70.stadium&&V70.stadium.visible){
-    for(const c of V70.chunks){
-     const kids=c.g.children;
-     for(let i=4;i<kids.length;i++)kids[i].visible=!intro;
-    }
-   }
+   if(V70.stadium&&V70.stadium.visible&&window.__crowdLOD)
+    window.__crowdLOD(intro?.45:1); /* v96 thinned crowd, never removed */
   }catch(e){}
   if(FR.active&&FR.walk.on&&G.mode==='free'){
    if(resolve(FR.walk,.45)){/* nudged out, objects untouched */}
@@ -17294,12 +17328,8 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
  };
 
  function setCrowd(on){
-  if(!V70.stadium)return;
-  for(const c of V70.chunks){
-   const kids=c.g.children;
-   for(let i=4;i<kids.length;i++)kids[i].visible=on;
-  }
-  crowdHidden=!on;state.introCrowdHidden=!on;
+  if(window.__crowdLOD)window.__crowdLOD(on?1:.45); /* v96 LOD not removal */
+  crowdHidden=!on;state.introCrowdHidden=!on;state.crowdFrac=on?1:.45;
  }
 
  const _skateStart=v78SkateStart;
@@ -17315,7 +17345,7 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
      sub-pixel from up there; benches/fascia/rails stay so the stadium
      still reads. Restored for countdown when camera is behind player. */
   setCrowd(false);
-  if(V72.fans)V72.fans.visible=false;
+  if(V72.fans)V72.fans.visible=true; /* v96 fans in intro, near LOD */
  };
 
  const _step=step;
@@ -17329,9 +17359,9 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
      player, not around wherever the menu left FR */
   if((r.intro>0||r.count>0)&&V78.board){
    const p=V78.board.group.position;
-   FR.x=p.x;FR.z=p.z;FR.y=p.y;
+   FR.x=p.x;FR.z=p.z;FR.y=p.y;FR.heading=racePosAt(r.progress,0).yaw; /* v96 stands cull heading */
   }
-  if(r.intro<=0&&crowdHidden)setCrowd(true);
+  if(crowdHidden&&(r.intro<=0||r.introT>4.4))setCrowd(true); /* v96 restore on descent */
   /* stadium chunk culling, throttled like raceStep's 0.25s */
   if(frame%15===0&&typeof v70StadiumCull==='function'){
    v70StadiumCull();state.cullRuns++;
@@ -17339,16 +17369,17 @@ window.__qa={G,input,startRun,toMenu,frameAt,step,markers:()=>markers,traffic,
   /* fans: back for countdown/race (v94 wrapper hid them all skate
      race), near ones only, same 150u rule as QU33PHCAR */
   if(V72.fans){
-   V72.fans.visible=r.intro<=0;
-   if(r.intro<=0&&(frame%15===0)){
+   V72.fans.visible=true; /* v96 */
+   if(frame%15===0){
     for(const f of V72.fanList||[]){
-     if(f.wrap)f.wrap.visible=Math.hypot(f.x-FR.x,f.z-FR.z)<150;
+     if(f.wrap)f.wrap.visible=Math.hypot(f.x-FR.x,f.z-FR.z)<(r.intro>0?340:150);
     }
    }
   }
  };
  if(window.__qa)window.__qa.step=step;
- window.__v95={state:()=>({...state,prCapped,crowdHidden,
+ window.__v96={state:()=>({crowdHidden,skyBg:scene.background?scene.background.getHexString():null,skyCulled:sky.frustumCulled,crowd:window.__crowdLOD?window.__crowdLOD(crowdHidden?.45:1):null,cam:camera.position.toArray().map(v=>Math.round(v)),fov:Math.round(camera.fov)})};
+window.__v95={state:()=>({...state,prCapped,crowdHidden,
    fansVisible:!!(V72.fans&&V72.fans.visible),
    chunksVisible:V70.chunks?V70.chunks.filter(c=>c.g.visible).length:0,
    chunks:V70.chunks?V70.chunks.length:0})};
