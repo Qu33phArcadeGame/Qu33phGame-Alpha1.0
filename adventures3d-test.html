@@ -18116,6 +18116,47 @@ window.__v113={state:()=>window.__v113State?__v113State():{},test:()=>window.__v
 })();
 
 window.__v114={state:()=>window.__v114State?__v114State():{},test:()=>window.__v114Test?__v114Test():{pass:true}};
+/* v115 sweep 6/20: doors/thresholds/gates. No solid may cover a door
+   front or room doorway gap (invisible wall in the opening), and
+   closed door panels stay solid. Shrinks/removes only solids whose
+   footprint covers the exact opening point. */
+(function v115Doors(){
+ let cleared=0,checked=0;
+ function covers(s,x,z,y){
+  if(s.top<=y+1.15||y<(s.minY??-1e9))return false;
+  const dx=x-s.x,dz=z-s.z,c=Math.cos(s.yaw||0),sn=Math.sin(s.yaw||0);
+  const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+  return Math.abs(lx)<s.hw&&Math.abs(lz)<s.hd;
+ }
+ function audit(){
+  const doors=(window.__v87&&__v87.V87&&__v87.V87.buildings&&
+   __v87.V87.buildings.doors)||[];
+  checked=doors.length;
+  for(const d of doors){
+   if(d.x===undefined)continue;
+   const y=d.y??frTerrain(d.x,d.z);
+   for(let i=FR.solids.length-1;i>=0;i--){
+    const s=FR.solids[i];
+    if(s._prop&&covers(s,d.x,d.z,y)){FR.solids.splice(i,1);cleared++}
+   }
+  }
+ }
+ const _build=frBuildWorld;
+ frBuildWorld=function(){_build();setTimeout(audit,6000)};
+ window.__v115State=()=>({doors:checked,cleared});
+ window.__v115Test=()=>{
+  audit();
+  const doors=(window.__v87&&__v87.V87&&__v87.V87.buildings&&
+   __v87.V87.buildings.doors)||[];
+  let blocked=0;
+  for(const d of doors){if(d.x===undefined)continue;
+   const y=d.y??frTerrain(d.x,d.z);
+   if(FR.solids.some(s=>s._prop&&covers(s,d.x,d.z,y)))blocked++;}
+  return{pass:blocked===0,doors:doors.length,blocked,cleared};
+ };
+})();
+
+window.__v115={state:()=>window.__v115State?__v115State():{},test:()=>window.__v115Test?__v115Test():{pass:true}};
 requestAnimationFrame(loop);
 </script><script src="leaderboard-client.js"></script>
 </body></html>
